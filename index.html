@@ -9,7 +9,7 @@
 <body>
 <header>
   <h1>DRONE<span>FORGE</span></h1>
-  <p>Describe the drone you want in plain words. Get back a system-engineering requirements set, a priced bill of materials, and a picture of the machine.</p>
+  <p>Describe the drone you want in plain words. Get back a system-engineering requirements set, a priced bill of materials, and a picture of the machine. <strong>No limits:</strong> push any parameter as far as you like — the designer is generative, so it will scale the machine up or down, invent the parts it needs, and tell you honestly when you hit a wall of physics.</p>
 </header>
 
 <main>
@@ -17,18 +17,21 @@
     <h2>1 · Broad requirements</h2>
 
     <label>Target top speed <output id="speedOut">180 km/h</output>
-      <input type="range" id="topSpeed" min="60" max="260" step="5" value="180">
-      <span class="hint">The design goal. Everything else is sized to hit this.</span>
+      <input type="range" id="topSpeed" min="20" max="600" step="5" value="180">
+      <span class="hint">Type any number — the slider is just a shortcut.</span>
+      <input type="number" id="topSpeedNum" min="1" step="10" value="180"> km/h, no cap
     </label>
 
     <label>Flight time at cruise <output id="timeOut">8 min</output>
-      <input type="range" id="flightTime" min="3" max="30" step="1" value="8">
-      <span class="hint">Full-throttle speed runs drain a pack in 2–3 min no matter what — this is cruise endurance.</span>
+      <input type="range" id="flightTime" min="1" max="240" step="1" value="8">
+      <span class="hint">Endurance is where battery physics bites hardest.</span>
+      <input type="number" id="flightTimeNum" min="1" step="5" value="8"> min, no cap
     </label>
 
     <label>Payload (camera / gear) <output id="payloadOut">120 g</output>
-      <input type="range" id="payload" min="0" max="600" step="10" value="120">
-      <span class="hint">An action camera is ~120–160 g. Zero = pure speed build.</span>
+      <input type="range" id="payload" min="0" max="5000" step="10" value="120">
+      <span class="hint">Grams. An action camera is ~120–160 g; type any number for cargo-scale loads.</span>
+      <input type="number" id="payloadNum" min="0" step="100" value="120"> g, no cap
     </label>
 
     <label>Mission style
@@ -57,6 +60,7 @@
 
   <section class="panel visual">
     <h2>2 · The machine</h2>
+    <div id="verdict" class="verdict lvl0"></div>
     <div id="droneSvg" class="svgwrap"></div>
     <div id="headlineStats" class="stats"></div>
   </section>

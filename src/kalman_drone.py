@@ -1,1 +1,94 @@
-IiIiCmthbG1hbl9kcm9uZS5weSDigJQgR1BTICsgSU1VIEthbG1hbiBmaWx0ZXIgZm9yIGRyb25lIHNwZWVkLXJ1biB0ZWxlbWV0cnkuCgpXaHkgdGhpcyBleGlzdHM6IGEgdG9wLXNwZWVkIGNsYWltIGlzIG9ubHkgYXMgZ29vZCBhcyBpdHMgbWVhc3VyZW1lbnQuCkdQUyBwb3NpdGlvbiBhbG9uZSBpcyBub2lzeSAofjEuNSBtKSBhbmQgc2xvdyAoMTAgSHopOyBhbiBhY2NlbGVyb21ldGVyIGlzCmZhc3QgKDIwMCBIeikgYnV0IGRyaWZ0cy4gQSBLYWxtYW4gZmlsdGVyIGZ1c2VzIHRoZSB0d28gYW5kIHByb2R1Y2VzIGEKdmVsb2NpdHkgZXN0aW1hdGUgc21vb3RoIGVub3VnaCB0byBjYWxsIGEgdG9wIHNwZWVkIGhvbmVzdGx5LgoKTW9kZWwgKDEtRCwgYWxvbmctdHJhY2spLCBzdGF0ZSB4ID0gW3Bvc2l0aW9uLCB2ZWxvY2l0eV06CiAgICBwcmVkaWN0OiAgeCcgPSBGIHggKyBCIGFfaW11ICAgICAoSU1VIGFjY2VsZXJhdGlvbiBpcyB0aGUgY29udHJvbCBpbnB1dCkKICAgIHVwZGF0ZTogICBHUFMgcG9zaXRpb24gYW5kLCB3aGVuIHRoZSByZWNlaXZlciBwcm92aWRlcyBpdCwgR1BTCiAgICAgICAgICAgICAgRG9wcGxlciB2ZWxvY2l0eSBjb3JyZWN0IHRoZSBwcmVkaWN0aW9uLgoKQXBwcm9hY2ggZm9sbG93cyBSb2dlciBMYWJiZSwgIkthbG1hbiBhbmQgQmF5ZXNpYW4gRmlsdGVycyBpbiBQeXRob24iCihDQyBCWSA0LjApIOKAlCBodHRwczovL2dpdGh1Yi5jb20vcmxhYmJlL0thbG1hbi1hbmQtQmF5ZXNpYW4tRmlsdGVycy1pbi1QeXRob24KKGNoYXB0ZXJzIDQtNjogZy1oIGZpbHRlcnMgLT4gS2FsbWFuIGZpbHRlciBkZXNpZ24pLgoKUnVuIHRoZSBkZW1vOiAgcHl0aG9uMyBrYWxtYW5fZHJvbmUucHkKSXQgc2ltdWxhdGVzIGEgZHJhZy1saW1pdGVkIHNwZWVkIHJ1biwgY29ycnVwdHMgdGhlIHRydXRoIHdpdGggcmVhbGlzdGljCkdQUy9JTVUgbm9pc2UsIGFuZCBwcmludHMgdHJ1ZSB2cy4gZXN0aW1hdGVkIHRvcCBzcGVlZC4KIiIiCgppbXBvcnQgbnVtcHkgYXMgbnAKCgpjbGFzcyBTcGVlZEthbG1hbkZpbHRlcjoKICAgICIiIkthbG1hbiBmaWx0ZXIgZnVzaW5nIElNVSBhY2NlbGVyYXRpb24gKGlucHV0KSB3aXRoIEdQUyBmaXhlcy4iIiIKCiAgICBkZWYgX19pbml0X18oc2VsZiwgZHQsIGdwc19wb3Nfc3RkPTEuNSwgZ3BzX3ZlbF9zdGQ9MC40LCBpbXVfc3RkPTAuNik6CiAgICAgICAgc2VsZi5kdCA9IGR0CiAgICAgICAgc2VsZi54ID0gbnAuemVyb3MoMikgICAgICAgICAgICAgICAgICAgICAgICMgcG9zLCB2ZWwKICAgICAgICBzZWxmLlAgPSBucC5kaWFnKFtncHNfcG9zX3N0ZCoqMiwgNC4wXSkKICAgICAgICBzZWxmLkYgPSBucC5hcnJheShbWzEsIGR0XSwKICAgICAgICAgICAgICAgICAgICAgICAgICAgWzAsIDFdXSkKICAgICAgICBzZWxmLkIgPSBucC5hcnJheShbMC41ICogZHQgKiBkdCwgZHRdKQogICAgICAgICMgcHJvY2VzcyBub2lzZSBjb21lcyBmcm9tIHRoZSBub2lzeSBJTVUgaW5wdXQgaXRzZWxmCiAgICAgICAgcSA9IGltdV9zdGQqKjIKICAgICAgICBzZWxmLlEgPSBxICogbnAuYXJyYXkoW1tkdCoqNCAvIDQsIGR0KiozIC8gMl0sCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBbZHQqKjMgLyAyLCBkdCoqMl1dKQogICAgICAgIHNlbGYuUl9wb3MgPSBncHNfcG9zX3N0ZCoqMgogICAgICAgIHNlbGYuUl92ZWwgPSBncHNfdmVsX3N0ZCoqMgoKICAgIGRlZiBwcmVkaWN0KHNlbGYsIGltdV9hY2NlbCk6CiAgICAgICAgc2VsZi54ID0gc2VsZi5GIEAgc2VsZi54ICsgc2VsZi5CICogaW11X2FjY2VsCiAgICAgICAgc2VsZi5QID0gc2VsZi5GIEAgc2VsZi5QIEAgc2VsZi5GLlQgKyBzZWxmLlEKCiAgICBkZWYgdXBkYXRlX2dwcyhzZWxmLCBwb3M9Tm9uZSwgdmVsPU5vbmUpOgogICAgICAgICIiIkFwcGx5IHdoaWNoZXZlciBHUFMgbWVhc3VyZW1lbnRzIGFycml2ZWQgdGhpcyBzdGVwLiIiIgogICAgICAgIGZvciB6LCBpZHgsIHIgaW4gKChwb3MsIDAsIHNlbGYuUl9wb3MpLCAodmVsLCAxLCBzZWxmLlJfdmVsKSk6CiAgICAgICAgICAgIGlmIHogaXMgTm9uZToKICAgICAgICAgICAgICAgIGNvbnRpbnVlCiAgICAgICAgICAgIEggPSBucC56ZXJvcygoMSwgMikpOyBIWzAsIGlkeF0gPSAxLjAKICAgICAgICAgICAgeSA9IHogLSAoSCBAIHNlbGYueClbMF0KICAgICAgICAgICAgUyA9IChIIEAgc2VsZi5QIEAgSC5UKVswLCAwXSArIHIKICAgICAgICAgICAgSyA9IChzZWxmLlAgQCBILlQpIC8gUwogICAgICAgICAgICBzZWxmLnggPSBzZWxmLnggKyAoSy5mbGF0dGVuKCkgKiB5KQogICAgICAgICAgICBzZWxmLlAgPSAobnAuZXllKDIpIC0gSyBAIEgpIEAgc2VsZi5QCgogICAgQHByb3BlcnR5CiAgICBkZWYgdmVsb2NpdHlfa21oKHNlbGYpOgogICAgICAgIHJldHVybiBzZWxmLnhbMV0gKiAzLjYKCgpkZWYgc2ltdWxhdGVfc3BlZWRfcnVuKHNlZWQ9Nyk6CiAgICAiIiJUcnV0aCBtb2RlbDogdGhydXN0LWxpbWl0ZWQgYWNjZWxlcmF0aW9uIGFnYWluc3QgcXVhZHJhdGljIGRyYWcuIiIiCiAgICBybmcgPSBucC5yYW5kb20uZGVmYXVsdF9ybmcoc2VlZCkKICAgIGR0ID0gMC4wMDUgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICMgMjAwIEh6IElNVQogICAgdF9tYXgsIHZfdG9wID0gMTQuMCwgNTIuMCAgICAgICAgICAgICAgICAgICAgIyBwcm9wIHBpdGNoLXNwZWVkIGNlaWxpbmcsIG0vcwogICAgbWFzcywgdGhydXN0LCBjZF9hID0gMS4wNSwgNjIuMCwgMC4wMDc4ICAgICAgIyBrZywgTiwgQ2QqQSAobV4yKQogICAgc3RlcHMgPSBpbnQodF9tYXggLyBkdCkKICAgIHBvcywgdmVsID0gMC4wLCAwLjAKICAgIGtmID0gU3BlZWRLYWxtYW5GaWx0ZXIoZHQpCiAgICBlc3RfdG9wLCB0cnVlX3RvcCA9IDAuMCwgMC4wCiAgICBncHNfZXZlcnkgPSBpbnQoMC4xIC8gZHQpICAgICAgICAgICAgICAgICAgICAjIEdQUyBhdCAxMCBIegogICAgZm9yIGkgaW4gcmFuZ2Uoc3RlcHMpOgogICAgICAgIGRyYWcgPSAwLjUgKiAxLjIyNSAqIGNkX2EgKiB2ZWwgKiBhYnModmVsKQogICAgICAgIGFjY2VsID0gKHRocnVzdCAqIG1heCgwLjAsIDEgLSB2ZWwgLyB2X3RvcCkgLSBkcmFnKSAvIG1hc3MKICAgICAgICB2ZWwgKz0gYWNjZWwgKiBkdAogICAgICAgIHBvcyArPSB2ZWwgKiBkdAogICAgICAgIHRydWVfdG9wID0gbWF4KHRydWVfdG9wLCB2ZWwpCiAgICAgICAgaW11ID0gYWNjZWwgKyBybmcubm9ybWFsKDAsIDAuNikKICAgICAgICBrZi5wcmVkaWN0KGltdSkKICAgICAgICBpZiBpICUgZ3BzX2V2ZXJ5ID09IDA6CiAgICAgICAgICAgIGtmLnVwZGF0ZV9ncHMocG9zPXBvcyArIHJuZy5ub3JtYWwoMCwgMS41KSwKICAgICAgICAgICAgICAgICAgICAgICAgICB2ZWw9dmVsICsgcm5nLm5vcm1hbCgwLCAwLjQpKQogICAgICAgIGVzdF90b3AgPSBtYXgoZXN0X3RvcCwga2YueFsxXSkKICAgIHJldHVybiB0cnVlX3RvcCAqIDMuNiwgZXN0X3RvcCAqIDMuNgoKCmlmIF9fbmFtZV9fID09ICJfX21haW5fXyI6CiAgICB0cnVlX2ttaCwgZXN0X2ttaCA9IHNpbXVsYXRlX3NwZWVkX3J1bigpCiAgICBwcmludChmIlRydWUgdG9wIHNwZWVkIChzaW11bGF0aW9uKTogICAgICB7dHJ1ZV9rbWg6Ni4xZn0ga20vaCIpCiAgICBwcmludChmIkthbG1hbi1lc3RpbWF0ZWQgdG9wIHNwZWVkOiAgICAgICB7ZXN0X2ttaDo2LjFmfSBrbS9oIikKICAgIHByaW50KGYiRXN0aW1hdGlvbiBlcnJvcjogICAgICAgICAgICAgICAgIHthYnMoZXN0X2ttaCAtIHRydWVfa21oKTo2LjJmfSBrbS9oIikK
+"""
+kalman_drone.py — GPS + IMU Kalman filter for drone speed-run telemetry.
+
+Why this exists: a top-speed claim is only as good as its measurement.
+GPS position alone is noisy (~1.5 m) and slow (10 Hz); an accelerometer is
+fast (200 Hz) but drifts. A Kalman filter fuses the two and produces a
+velocity estimate smooth enough to call a top speed honestly.
+
+Model (1-D, along-track), state x = [position, velocity]:
+    predict:  x' = F x + B a_imu     (IMU acceleration is the control input)
+    update:   GPS position and, when the receiver provides it, GPS
+              Doppler velocity correct the prediction.
+
+Approach follows Roger Labbe, "Kalman and Bayesian Filters in Python"
+(CC BY 4.0) — https://github.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python
+(chapters 4-6: g-h filters -> Kalman filter design).
+
+Run the demo:  python3 kalman_drone.py
+It simulates a drag-limited speed run, corrupts the truth with realistic
+GPS/IMU noise, and prints true vs. estimated top speed.
+"""
+
+import numpy as np
+
+
+class SpeedKalmanFilter:
+    """Kalman filter fusing IMU acceleration (input) with GPS fixes."""
+
+    def __init__(self, dt, gps_pos_std=1.5, gps_vel_std=0.4, imu_std=0.6):
+        self.dt = dt
+        self.x = np.zeros(2)                       # pos, vel
+        self.P = np.diag([gps_pos_std**2, 4.0])
+        self.F = np.array([[1, dt],
+                           [0, 1]])
+        self.B = np.array([0.5 * dt * dt, dt])
+        # process noise comes from the noisy IMU input itself
+        q = imu_std**2
+        self.Q = q * np.array([[dt**4 / 4, dt**3 / 2],
+                               [dt**3 / 2, dt**2]])
+        self.R_pos = gps_pos_std**2
+        self.R_vel = gps_vel_std**2
+
+    def predict(self, imu_accel):
+        self.x = self.F @ self.x + self.B * imu_accel
+        self.P = self.F @ self.P @ self.F.T + self.Q
+
+    def update_gps(self, pos=None, vel=None):
+        """Apply whichever GPS measurements arrived this step."""
+        for z, idx, r in ((pos, 0, self.R_pos), (vel, 1, self.R_vel)):
+            if z is None:
+                continue
+            H = np.zeros((1, 2)); H[0, idx] = 1.0
+            y = z - (H @ self.x)[0]
+            S = (H @ self.P @ H.T)[0, 0] + r
+            K = (self.P @ H.T) / S
+            self.x = self.x + (K.flatten() * y)
+            self.P = (np.eye(2) - K @ H) @ self.P
+
+    @property
+    def velocity_kmh(self):
+        return self.x[1] * 3.6
+
+
+def simulate_speed_run(seed=7):
+    """Truth model: thrust-limited acceleration against quadratic drag."""
+    rng = np.random.default_rng(seed)
+    dt = 0.005                                   # 200 Hz IMU
+    t_max, v_top = 14.0, 52.0                    # prop pitch-speed ceiling, m/s
+    mass, thrust, cd_a = 1.05, 62.0, 0.0078      # kg, N, Cd*A (m^2)
+    steps = int(t_max / dt)
+    pos, vel = 0.0, 0.0
+    kf = SpeedKalmanFilter(dt)
+    est_top, true_top = 0.0, 0.0
+    gps_every = int(0.1 / dt)                    # GPS at 10 Hz
+    for i in range(steps):
+        drag = 0.5 * 1.225 * cd_a * vel * abs(vel)
+        accel = (thrust * max(0.0, 1 - vel / v_top) - drag) / mass
+        vel += accel * dt
+        pos += vel * dt
+        true_top = max(true_top, vel)
+        imu = accel + rng.normal(0, 0.6)
+        kf.predict(imu)
+        if i % gps_every == 0:
+            kf.update_gps(pos=pos + rng.normal(0, 1.5),
+                          vel=vel + rng.normal(0, 0.4))
+        est_top = max(est_top, kf.x[1])
+    return true_top * 3.6, est_top * 3.6
+
+
+if __name__ == "__main__":
+    true_kmh, est_kmh = simulate_speed_run()
+    print(f"True top speed (simulation):      {true_kmh:6.1f} km/h")
+    print(f"Kalman-estimated top speed:       {est_kmh:6.1f} km/h")
+    print(f"Estimation error:                 {abs(est_kmh - true_kmh):6.2f} km/h")

@@ -1,1 +1,62 @@
-IyBEcm9uZUZvcmdlCgoqKkRlc2NyaWJlIHRoZSBkcm9uZSB5b3Ugd2FudCBpbiBwbGFpbiB3b3Jkcy4gR2V0IGJhY2sgYSBzeXN0ZW0tZW5naW5lZXJpbmcgcmVxdWlyZW1lbnRzIHNldCwgYSBwcmljZWQgYmlsbCBvZiBtYXRlcmlhbHMsIGFuZCBhIHBpY3R1cmUgb2YgdGhlIG1hY2hpbmUuKioKCkRyb25lRm9yZ2UgaXMgYSBkZXNpZ24gdG9vbCBmb3IgZmFzdCwgcHJlY2lzZSBtdWx0aXJvdG9yIGRyb25lcywgYnVpbHQgYXJvdW5kIG9uZSBnb2FsOiAqKnRoZSBoaWdoZXN0IGFjaGlldmFibGUgdG9wIHNwZWVkIGZvciBhIGdpdmVuIHNldCBvZiBicm9hZCByZXF1aXJlbWVudHMuKioKCk9wZW4gYGluZGV4Lmh0bWxgIGluIGEgYnJvd3NlciAob3IgdGhlIEdpdEh1YiBQYWdlcyBzaXRlIGZvciB0aGlzIHJlcG8pIGFuZCBzZXQ6CgotICoqVGFyZ2V0IHRvcCBzcGVlZCoqIOKAlCB0aGUgZGVzaWduIGdvYWwgZXZlcnl0aGluZyBpcyBzaXplZCBhZ2FpbnN0Ci0gKipDcnVpc2UgZmxpZ2h0IHRpbWUqKgotICoqUGF5bG9hZCoqIChlLmcuIGFuIGFjdGlvbiBjYW1lcmEpCi0gKipNaXNzaW9uIHN0eWxlKiog4oCUIHRvcC1zcGVlZCBydW5zLCBwcmVjaXNpb24gcmFjaW5nLCBmcmVlc3R5bGUsIG9yIGxvbmctcmFuZ2Ugc3BlZWQKLSAqKk9wdGlvbnMqKiDigJQgRlBWIHN5c3RlbSwgR1BTIHdpdGggS2FsbWFuLWZ1c2VkIHNwZWVkIHRlbGVtZXRyeSwgYnVkZ2V0IGNhcAoKWW91IGdldCBiYWNrOgoKMS4gKipUaGUgbWFjaGluZSwgZHJhd24qKiDigJQgYSB0b3AtZG93biByZW5kZXJpbmcgb2YgdGhlIHNlbGVjdGVkIGNvbmZpZ3VyYXRpb24gKGZyYW1lIGNsYXNzLCB3aGVlbGJhc2UsIHByb3Agc2l6ZSwgYmF0dGVyeSkgdGhhdCBjaGFuZ2VzIHdpdGggeW91ciBpbnB1dHMKMi4gKipIZWFkbGluZSBudW1iZXJzKiog4oCUIGVzdGltYXRlZCB0b3Agc3BlZWQsIHRocnVzdC10by13ZWlnaHQsIGFsbC11cCB3ZWlnaHQsIGNydWlzZSBlbmR1cmFuY2UKMy4gKipEZXJpdmVkIHJlcXVpcmVtZW50cyoqIOKAlCBSRVEtbnVtYmVyZWQsIHN5c3RlbS1lbmdpbmVlcmluZyBzdHlsZSBzdGF0ZW1lbnRzIChwZXJmb3JtYW5jZSwgc3RydWN0dXJlLCBwb3dlciwgbWFzcywgZXN0aW1hdGlvbiwgc2FmZXR5KSwgZWFjaCB3aXRoIGEgdmVyaWZpY2F0aW9uIG1ldGhvZAo0LiAqKkEgYmlsbCBvZiBtYXRlcmlhbHMqKiDigJQgZXZlcnkgcGFydCBuYW1lZCBhbmQgcHJpY2VkLCBxdWFudGl0aWVzIGluY2x1ZGVkLCB3aXRoIHRoZSAqKnRvdGFsIGNvc3Qga2VwdCBpbiBwbGFpbiBzaWdodCoqCgojIyBIb3cgaXQgc2l6ZXMgYSBkcm9uZQoKVG9wIHNwZWVkIGlzIGRyYWctbGltaXRlZCwgc28gdGhlIGVuZ2luZSB3b3JrcyB0aGUgcGh5c2ljcywgbm90IGEgbG9va3VwIHRhYmxlOgoKLSBSZXF1aXJlZCB0aHJ1c3QgaW4gZm9yd2FyZCBmbGlnaHQ6IGBUX3JlcSh2KSA9IHNxcnQoIEZfZHJhZyh2KV4yICsgKG3Ct2cpXjIgKWAsIHdpdGggYEZfZHJhZyA9IMK9wrfPgcK3Q2TCt0HCt3bCsmAKLSBBdmFpbGFibGUgdGhydXN0IGZhbGxzIG9mZiB3aXRoIGFpcnNwZWVkIHRvd2FyZCB0aGUgcHJvcGVsbGVyJ3MgcGl0Y2ggc3BlZWQgKGZyb20gbW90b3IgS1YsIHBhY2sgdm9sdGFnZSBhbmQgcHJvcCBwaXRjaCkKLSBFc3RpbWF0ZWQgVm1heCBpcyB0aGUgbGFyZ2VzdCBgdmAgd2hlcmUgYXZhaWxhYmxlIHRocnVzdCBzdGlsbCBtZWV0cyByZXF1aXJlZCB0aHJ1c3QKLSBJZiBhIGZyYW1lIGNsYXNzIGNhbid0IHJlYWNoIHlvdXIgdGFyZ2V0LCB0aGUgZW5naW5lIHN0ZXBzIHVwIGEgY2xhc3Mg4oCUIDXigLMg4oaSIDbigLMg4oaSIDfigLMg4oaSIDfigLMgWDggY29heGlhbCDigJQgYW5kIHNheXMgc28gaW4gdGhlIHJlcXVpcmVtZW50cwoKRXN0aW1hdGVzLCBub3QgZ3VhcmFudGVlczogcmVhbCB0b3Agc3BlZWQgZGVwZW5kcyBvbiB0dW5lLCBiYXR0ZXJ5IHNhZywgd2luZCBhbmQgYnVpbGQgcXVhbGl0eS4KCiMjIFNwZWVkIHlvdSBjYW4gcHJvdmU6IHRoZSBLYWxtYW4gZmlsdGVyCgpBIHRvcC1zcGVlZCBjbGFpbSBpcyBvbmx5IGFzIGdvb2QgYXMgaXRzIG1lYXN1cmVtZW50LiBHUFMgcG9zaXRpb24gaXMgbm9pc3kgKH4xLjUgbSkgYW5kIHNsb3cgKDEwIEh6KTsgYW4gYWNjZWxlcm9tZXRlciBpcyBmYXN0ICgyMDAgSHopIGJ1dCBkcmlmdHMuIGBzcmMva2FsbWFuX2Ryb25lLnB5YCBpbXBsZW1lbnRzIGEgS2FsbWFuIGZpbHRlciB0aGF0IGZ1c2VzIElNVSBhY2NlbGVyYXRpb24gKGFzIHRoZSBjb250cm9sIGlucHV0KSB3aXRoIEdQUyBwb3NpdGlvbiBhbmQgRG9wcGxlciB2ZWxvY2l0eSB0byBlc3RpbWF0ZSBncm91bmQgc3BlZWQg4oCUIHRoZSBzYW1lIGVzdGltYXRpb24gc3RhY2sgdGhlIGdlbmVyYXRlZCByZXF1aXJlbWVudHMgY2FsbCBmb3IgKFJFUS1FU1QtMDAxKS4KCmBgYGJhc2gKcHl0aG9uMyBzcmMva2FsbWFuX2Ryb25lLnB5CiMgVHJ1ZSB0b3Agc3BlZWQgKHNpbXVsYXRpb24pOiAgICAgICAxNTkuMCBrbS9oCiMgS2FsbWFuLWVzdGltYXRlZCB0b3Agc3BlZWQ6ICAgICAgICAxNTkuMyBrbS9oCiMgRXN0aW1hdGlvbiBlcnJvcjogICAgICAgICAgICAgICAgICAgMC4yNiBrbS9oCmBgYAoKVGhlIGVzdGltYXRpb24gYXBwcm9hY2ggZm9sbG93cyBSb2dlciBMYWJiZSdzIFsqS2FsbWFuIGFuZCBCYXllc2lhbiBGaWx0ZXJzIGluIFB5dGhvbipdKGh0dHBzOi8vZ2l0aHViLmNvbS9ybGFiYmUvS2FsbWFuLWFuZC1CYXllc2lhbi1GaWx0ZXJzLWluLVB5dGhvbikgKENDIEJZIDQuMCksIGNoYXB0ZXJzIDTigJM2IOKAlCB0aGUgYm9vayB0aGlzIHByb2plY3Qgc3RhcnRlZCBmcm9tLgoKIyMgUHJvamVjdCBsYXlvdXQKCmBgYAppbmRleC5odG1sICAgICAgICAgIFVJIOKAlCBicm9hZC1yZXF1aXJlbWVudHMgZm9ybSwgdmlzdWFsaXNhdGlvbiwgcmVxdWlyZW1lbnRzLCBCT00KYXBwLmpzICAgICAgICAgICAgICBTaXppbmcgZW5naW5lLCBwYXJ0cyBjYXRhbG9nLCBTVkcgZHJvbmUgcmVuZGVyZXIKc3R5bGVzLmNzcyAgICAgICAgICBTdHlsaW5nCnNyYy9rYWxtYW5fZHJvbmUucHkgR1BTK0lNVSBLYWxtYW4gZmlsdGVyICsgc2ltdWxhdGVkIHNwZWVkLXJ1biBkZW1vIChudW1weSkKYGBgCgojIyBOb3RlcwoKLSBCT00gcHJpY2VzIGFyZSByZXByZXNlbnRhdGl2ZSAyMDI2IFVTIHJldGFpbCBmb3IgdGhlIG5hbWVkIGNsYXNzIG9mIHBhcnQg4oCUIHZlcmlmeSBiZWZvcmUgYnV5aW5nLiBBaXJmcmFtZSB0b3RhbCBleGNsdWRlcyB0cmFuc21pdHRlciwgZ29nZ2xlcywgY2hhcmdlciBhbmQgdG9vbHMuCi0gRmx5IGxlZ2FsbHk6IEZBQSByZWdpc3RyYXRpb24gLyBSZW1vdGUgSUQgYW5kIGxvY2FsIHJ1bGVzIGFwcGx5LiBTcGVlZCBidWlsZHMgYmVsb25nIGF0IHNhbmN0aW9uZWQgZmllbGRzLCBub3QgcGFya3MuCgojIyBMaWNlbnNlCgpNSVQg4oCUIHNlZSBgTElDRU5TRWAuIFRoZSBLYWxtYW4gZmlsdGVyIGJvb2sgbGlua2VkIGFib3ZlIGlzIENDIEJZIDQuMCBieSBpdHMgYXV0aG9yOyBubyBjb250ZW50IGZyb20gaXQgaXMgcmVwcm9kdWNlZCBoZXJlIGJleW9uZCB0aGUgY2l0YXRpb24uCg==
+# DroneForge
+
+**Describe the drone you want in plain words. Get back a system-engineering requirements set, a priced bill of materials, and a picture of the machine.**
+
+DroneForge is a design tool for fast, precise multirotor drones, built around one goal: **the highest achievable top speed for a given set of broad requirements.**
+
+Open `index.html` in a browser (or the GitHub Pages site for this repo) and set:
+
+- **Target top speed** — the design goal everything is sized against
+- **Cruise flight time**
+- **Payload** (e.g. an action camera)
+- **Mission style** — top-speed runs, precision racing, freestyle, or long-range speed
+- **Options** — FPV system, GPS with Kalman-fused speed telemetry, budget cap
+
+You get back:
+
+1. **The machine, drawn** — a top-down rendering of the selected configuration (frame class, wheelbase, prop size, battery) that changes with your inputs
+2. **Headline numbers** — estimated top speed, thrust-to-weight, all-up weight, cruise endurance
+3. **Derived requirements** — REQ-numbered, system-engineering style statements (performance, structure, power, mass, estimation, safety), each with a verification method
+4. **A bill of materials** — every part named and priced, quantities included, with the **total cost kept in plain sight**
+
+## How it sizes a drone
+
+Top speed is drag-limited, so the engine works the physics, not a lookup table:
+
+- Required thrust in forward flight: `T_req(v) = sqrt( F_drag(v)^2 + (m·g)^2 )`, with `F_drag = ½·ρ·Cd·A·v²`
+- Available thrust falls off with airspeed toward the propeller's pitch speed (from motor KV, pack voltage and prop pitch)
+- Estimated Vmax is the largest `v` where available thrust still meets required thrust
+- If a frame class can't reach your target, the engine steps up a class — 5″ → 6″ → 7″ → 7″ X8 coaxial — and says so in the requirements
+
+Estimates, not guarantees: real top speed depends on tune, battery sag, wind and build quality.
+
+## Speed you can prove: the Kalman filter
+
+A top-speed claim is only as good as its measurement. GPS position is noisy (~1.5 m) and slow (10 Hz); an accelerometer is fast (200 Hz) but drifts. `src/kalman_drone.py` implements a Kalman filter that fuses IMU acceleration (as the control input) with GPS position and Doppler velocity to estimate ground speed — the same estimation stack the generated requirements call for (REQ-EST-001).
+
+```bash
+python3 src/kalman_drone.py
+# True top speed (simulation):       159.0 km/h
+# Kalman-estimated top speed:        159.3 km/h
+# Estimation error:                   0.26 km/h
+```
+
+The estimation approach follows Roger Labbe's [*Kalman and Bayesian Filters in Python*](https://github.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python) (CC BY 4.0), chapters 4–6 — the book this project started from.
+
+## Project layout
+
+```
+index.html          UI — broad-requirements form, visualisation, requirements, BOM
+app.js              Sizing engine, parts catalog, SVG drone renderer
+styles.css          Styling
+src/kalman_drone.py GPS+IMU Kalman filter + simulated speed-run demo (numpy)
+```
+
+## Notes
+
+- BOM prices are representative 2026 US retail for the named class of part — verify before buying. Airframe total excludes transmitter, goggles, charger and tools.
+- Fly legally: FAA registration / Remote ID and local rules apply. Speed builds belong at sanctioned fields, not parks.
+
+## License
+
+MIT — see `LICENSE`. The Kalman filter book linked above is CC BY 4.0 by its author; no content from it is reproduced here beyond the citation.

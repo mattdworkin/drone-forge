@@ -46,12 +46,24 @@ const REAL = {
 };
 const link = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${text} ↗</a>`;
 
+/* Real builds people actually spec — the practical front door. */
+const PRESETS = {
+  freestyle: { topSpeed:150, flightTime:6,  payload:120, style:"freestyle", fpv:true,  gps:false },
+  race:      { topSpeed:190, flightTime:3,  payload:0,   style:"race",      fpv:true,  gps:false },
+  longrange: { topSpeed:120, flightTime:25, payload:120, style:"longrange", fpv:true,  gps:true  },
+  cinewhoop: { topSpeed:80,  flightTime:6,  payload:250, style:"freestyle", fpv:true,  gps:false },
+  sub250:    { topSpeed:90,  flightTime:12, payload:0,   style:"longrange", fpv:true,  gps:true  },
+  speedrun:  { topSpeed:260, flightTime:4,  payload:0,   style:"speed",     fpv:true,  gps:true  },
+};
+
 /* ---- component models (empirical, calibrated to real builds) ---- */
 const motorThrustKgf = dIn => 0.045 * Math.pow(dIn, 2.15);   // per motor, static
-const motorMassG     = dIn => 32 * Math.pow(dIn / 5.1, 2.4);
+const motorMassG     = dIn => 9 + 26 * Math.pow(dIn / 5.1, 2.2);
+const perMotorPeakA  = (dIn, cells) => 20 * motorThrustKgf(dIn) * Math.pow(5.1 / dIn, 0.8) * (cells / 6);
 const motorPrice     = dIn => 14 + dIn * 2.2;
-const wheelbaseMm    = dIn => Math.round(dIn * 38 + 40);
-const frameMassG     = (wb, n) => 118 * Math.pow(wb / 225, 2.1) * Math.pow(n / 4, 0.45);
+const wheelbaseMm    = (dIn, n = 4) => Math.round(Math.max(dIn * 38 + 40,
+  (dIn * 25.4 * 1.06) / Math.sin(Math.PI / n))); // motor ring must clear the prop discs
+const frameMassG     = (wb, n) => 118 * Math.pow(wb / 225, 2.1) * Math.pow(n / 4, 0.45) * (wb < 190 ? 0.55 : 1);
 const framePrice     = (wb, n, custom) => (45 + wb * 0.2 + Math.max(0, n - 4) * 18) * (custom ? 1.8 : 1);
 const hoverW         = auwKg => 135 * Math.pow(auwKg, 1.35);
 const SLIP = 0.78;
@@ -65,29 +77,30 @@ function tipSpeedMs(dIn, pitchRatio, cells, kv){
 }
 
 function dryMassKg(n, dIn, inp){
-  const wb = wheelbaseMm(dIn);
+  const wb = wheelbaseMm(dIn, n);
+  const micro = dIn < 4; // toothpick class: AIO board, light camera, minimal hardware
   const g = frameMassG(wb, n) + motorMassG(dIn) * n
-          + 95 + (inp.fpv ? 32 : 0) + (inp.gps ? 12 : 0)
-          + 60 + inp.payload;
+          + (micro ? 28 : 95) + (inp.fpv ? (micro ? 18 : 32) : 0) + (inp.gps ? 12 : 0)
+          + (micro ? 22 : 60) + inp.payload;
   return g / 1000;
 }
 
 /* Battery sizing with a damped fixed point (hover power grows faster
    than linearly with mass, so a naive loop diverges on silly inputs —
    divergence is itself the answer: that tier cannot close the design). */
-function sizeBattery(dryKg, flightTimeMin){
+function sizeBattery(dryKg, flightTimeMin, minWh = 0){
   for (const tier of CELL_TIERS){
     let battKg = Math.max(0.2, dryKg * 0.4), prev = 0;
     for (let i = 0; i < 40; i++){
       const auw = dryKg + battKg;
       const wh = hoverW(auw) * 1.25 * (flightTimeMin / 60) / 0.8;
-      const next = Math.min(wh / tier.whkg, dryKg * 6);
+      const next = Math.min(Math.max(wh, minWh) / tier.whkg, dryKg * 6);
       battKg = 0.5 * battKg + 0.5 * next;
       if (Math.abs(battKg - prev) < 0.005) break;
       prev = battKg;
     }
     const auwKg = dryKg + battKg;
-    const wh = hoverW(auwKg) * 1.25 * (flightTimeMin / 60) / 0.8;
+    const wh = Math.max(hoverW(auwKg) * 1.25 * (flightTimeMin / 60) / 0.8, minWh);
     const frac = battKg / auwKg;
     if (frac <= 0.52) return { tier, wh, battKg, auwKg, frac, closed: true };
     if (tier.id === "solid") return { tier, wh, battKg, auwKg, frac, closed: false };
@@ -105,8 +118,11 @@ function fullDesign(n, dIn, pitchRatio, inp, twTarget){
     if (err < bestErr){ bestErr = err; cells = s; kv = Math.max(90, Math.round(kvNeed / 10) * 10); }
   }
   const dryKg = dryMassKg(n, dIn, inp);
-  const bat = sizeBattery(dryKg, inp.flightTime);
-  const wb = wheelbaseMm(dIn);
+  // a pack is sized by discharge as well as energy: full-throttle current
+  // at a best-case 150C rating sets a floor on capacity
+  const minWh = (perMotorPeakA(dIn, cells) * n / 150) * cells * 3.7;
+  const bat = sizeBattery(dryKg, inp.flightTime, minWh);
+  const wb = wheelbaseMm(dIn, n);
   const aero = inp.topSpeed > 200 || inp.style === "longrange";
   const frontal = 0.0038 * Math.pow(bat.auwKg, 0.62) * (aero ? 0.78 : 1);
   const cd = aero ? 0.78 : 0.92;
@@ -127,24 +143,27 @@ function fullDesign(n, dIn, pitchRatio, inp, twTarget){
 
 function solve(inp){
   const twTarget = inp.style === "race" ? 9 : inp.style === "freestyle" ? 8 : 7;
-  let best = null, bestScore = -1;
-  outer:
+  let best = null, bestScore = -1, bestMeet = null;
   for (const n of [4, 6, 8, 12, 16]){
     // base prop size from the thrust need at a provisional mass
     const provKg = dryMassKg(n, 6, inp) * 1.6;
     const dBase = Math.min(20, Math.max(3.5, Math.pow(twTarget * provKg / n / 0.045, 1 / 2.15)));
-    for (const scale of [1, 1.3, 1.7, 2.2, 2.8]){
-      const dIn = Math.min(24, dBase * scale);
+    for (const scale of [0.55, 0.7, 0.85, 1, 1.3, 1.7, 2.2, 2.8]){
+      const dIn = Math.min(24, Math.max(2.5, dBase * scale));
       for (const pr of [0.8, 1.0, 1.25, 1.5]){
         const c = fullDesign(n, dIn, pr, inp, twTarget);
         const meets = c.vmax >= inp.topSpeed && c.tip < 0.85 * MACH && c.bat.closed;
-        if (meets){ best = c; break outer; }
+        // among designs that meet the target, the lightest is the practical
+        // one — with a small penalty per extra motor (fewer, simpler wins ties)
+        const meetScore = c.bat.auwKg + 0.02 * (c.n - 4);
+        if (meets && (!bestMeet || meetScore < bestMeet._meetScore)){ c._meetScore = meetScore; bestMeet = c; }
         // fallback ranking: reward speed, punish supersonic tips and unclosed batteries
         let score = c.vmax - Math.max(0, c.tip - 0.9 * MACH) * 0.9 - (c.bat.closed ? 0 : 60);
         if (score > bestScore){ bestScore = score; best = c; }
       }
     }
   }
+  if (bestMeet) best = bestMeet;
   const c = best, bat = c.bat;
 
   /* ---- feasibility verdict ---- */
@@ -266,13 +285,44 @@ function render(){
   $("realMatches").innerHTML = `<h3>Real-world matches</h3>` + droneHtml +
     (gaps.length ? gaps.map(g => `<div class="match gap"><span>${g}</span></div>`).join("") : `<div class="match"><span>Every major component in this design matched a real product above — follow the ↗ links in the BOM.</span></div>`);
 
+  /* ---- practical build checks: the stuff that decides whether a
+     real build flies well or comes back in a bag ---- */
+  const hoverThrottle = Math.sqrt(1 / Math.max(d.tw, 0.01));
+  const peakA = perMotorPeakA(c.dIn, c.cells);
+  const totalPeakA = peakA * c.n;
+  const packAh = d.bat.wh / (c.cells * 3.7);
+  const reqC = totalPeakA / Math.max(packAh, 0.01);
+  const rpm = c.kv * c.cells * 4.2;
+  const checks = [];
+  const chk = (cls, text) => checks.push(`<div class="check ${cls}">${text}</div>`);
+  chk(hoverThrottle <= 0.5 ? "" : hoverThrottle <= 0.65 ? "warn" : "bad",
+    `<b>Hover throttle ≈ ${Math.round(hoverThrottle * 100)}%.</b> ${hoverThrottle <= 0.5 ? "Healthy margin for payload and wind." : hoverThrottle <= 0.65 ? "Workable, but payload and wind margin are thin." : "Underpowered — this build would feel sluggish and sag under load. Add thrust or cut weight."}`);
+  chk(mStack && peakA > 55 ? "bad" : "",
+    `<b>Current draw:</b> ≈${Math.round(peakA)} A peak per motor (${Math.round(totalPeakA)} A total). ${mStack ? (peakA > 55 ? "That exceeds the SpeedyBee stack's 55 A per-motor rating — step up the ESC." : "Inside the SpeedyBee stack's 55 A per-motor rating.") : `Specify ESCs rated ≥${Math.ceil(peakA)} A per motor.`}`);
+  chk(reqC > 160 ? "warn" : "",
+    `<b>Battery discharge:</b> full throttle needs ≈${Math.round(totalPeakA)} A from a ${packAh.toFixed(1)} Ah pack — a <b>${Math.round(reqC)}C</b> sustained rating. ${battReal ? "The matched Tattu R-Line is rated 150C — covered." : reqC > 160 ? "Beyond quality LiPo ratings; expect voltage sag unless packs are paralleled." : "Within quality LiPo ratings (100–150C class)."}`);
+  if (rpm > 48000) chk("warn", `<b>Motor speed:</b> ${Math.round(rpm).toLocaleString()} RPM unloaded is past typical bell/bearing comfort (~48k). Expect heat and short bearing life.`);
+  if (d.bat.auwKg < 0.25) chk("", `<b>Weight class:</b> ${Math.round(d.bat.auwKg * 1000)} g all-up — under 250 g, so no FAA registration for recreational flight in the US (airspace and safety rules still apply).`);
+  else if (d.bat.auwKg <= 25) chk("warn", `<b>Weight class:</b> ${d.bat.auwKg.toFixed(2)} kg all-up — over 250 g, so FAA registration and Remote ID apply for outdoor flight in the US.`);
+  else chk("bad", `<b>Weight class:</b> ${d.bat.auwKg.toFixed(1)} kg all-up — over the 55 lb recreational/Part 107 ceiling. This is no longer a hobby aircraft in regulatory terms.`);
+  if (inp.payload > 0) chk("", `<b>Payload:</b> ${inp.payload} g carried at ${Math.round(hoverThrottle * 100)}% hover throttle — re-check after weighing the real payload; grams here change everything above.`);
+  $("checks").innerHTML = `<h3>Build checks</h3>` + checks.join("");
+
+  /* shopping list (plain text, for the copy button) */
+  const strip = h => h.replace(/<[^>]+>/g, "");
+  const urlOf = h => { const m = h.match(/href="([^"]+)"/); return m ? `\n    ${m[1]}` : ""; };
+  lastShopping = `DroneForge build — target ${inp.topSpeed} km/h, ${inp.flightTime} min, ${inp.payload} g payload\n` +
+    `Design: ${c.n} motors, ${c.dIn.toFixed(1)}" props, ${c.cells}S ${c.kv}KV, ${c.wb} mm, AUW ${d.bat.auwKg.toFixed(2)} kg, est. ${Math.round(c.vmax)} km/h\n\n` +
+    lines.map(l => `• ${l.part}: ${strip(l.item)} ×${l.qty} — ${money(l.total)}${urlOf(l.item)}`).join("\n") +
+    `\n\nTOTAL: ${money(total)}\nVerdict: ${d.label}`;
+
   /* stats */
   $("headlineStats").innerHTML = [
     [Math.round(c.vmax) + " km/h", "est. top speed"],
     [d.tw.toFixed(1) + " : 1", "thrust-to-weight"],
     [d.bat.auwKg >= 10 ? d.bat.auwKg.toFixed(1) + " kg" : Math.round(d.bat.auwKg * 1000) + " g", "all-up weight"],
     [inp.flightTime + " min", "cruise (sized)"],
-    [c.wb + " mm", "wheelbase"],
+    [Math.round(Math.sqrt(1 / Math.max(d.tw, 0.01)) * 100) + "%", "hover throttle"],
     ["Mach " + (c.tip / MACH).toFixed(2), "prop tip speed"],
   ].map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
 
@@ -337,4 +387,26 @@ for (const id of ["topSpeed", "topSpeedNum", "flightTime", "flightTimeNum", "pay
   });
 }
 $("designBtn").addEventListener("click", render);
+
+let lastShopping = "";
+$("copyBtn").addEventListener("click", async () => {
+  const btn = $("copyBtn");
+  try { await navigator.clipboard.writeText(lastShopping); btn.textContent = "Copied ✓"; }
+  catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = lastShopping; document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); ta.remove(); btn.textContent = "Copied ✓";
+  }
+  setTimeout(() => btn.textContent = "Copy shopping list", 1800);
+});
+
+const presetsEl = $("presets");
+if (presetsEl) presetsEl.addEventListener("click", e => {
+  const p = e.target && e.target.dataset && PRESETS[e.target.dataset.p];
+  if (!p) return;
+  $("topSpeedNum").value = p.topSpeed; $("flightTimeNum").value = p.flightTime; $("payloadNum").value = p.payload;
+  $("style").value = p.style; $("fpv").checked = p.fpv; $("gps").checked = p.gps;
+  render();
+});
+
 render();

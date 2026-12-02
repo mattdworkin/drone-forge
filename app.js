@@ -18,6 +18,34 @@ const CELL_TIERS = [
   { id:"solid", name:"Solid-state prototype packs",    whkg:480, cost:4.0,  tier:2 },
 ];
 
+/* ---- real-world products (verified Dec 2026: names, prices, links) ----
+   When the generated spec lands inside a real product's envelope, the BOM
+   swaps in that product at its real listed price and links its page. */
+const REAL = {
+  frame5: { name:"ImpulseRC Apex EVO 5\" frame kit — Mr Steele Edition", maker:"ImpulseRC / GetFPV", price:142.99,
+            url:"https://www.getfpv.com/impulserc-apex-evo-5-fpv-frame-kit-mr-steele-version.html" },
+  motor5: { name:"T-Motor F60 Pro V 2207.5", maker:"T-Motor (official store)", price:26.90, kvOptions:[1750, 1950, 2020, 2550], thrustKgf:1.99,
+            url:"https://www.t-hobby.com/products/brushless-motor-for-fpv-drones-60pro-v-2207-5?variant=35ddd7e9-2b6a-419f-a056-e13042272b13" },
+  motorsBrowse: { name:"T-Motor motor range (larger stators)", maker:"Pyrodrone", url:"https://pyrodrone.com/collections/t-motor-motors" },
+  stack6: { name:"SpeedyBee F405 V4 BLS 55A stack (3–6S)", maker:"SpeedyBee (official store)", price:65.99,
+            url:"https://www.speedybee.com/speedybee-f405-v4-bls-55a-30x30-fc-esc-stack/?setCurrencyId=2" },
+  props5: { name:"HQProp BMS 5.1x4.3x3 racing propellers (set of 4)", maker:"HQProp / RC-N-Go", price:3.99,
+            url:"https://www.rc-n-go.com/collections/propellers/products/hqprop-bms-racing-5-1x4-3-3-blade-propellers-gray" },
+  batt6: { name:"Tattu R-Line V5 1480mAh 6S 150C LiPo", maker:"Gens Ace / Tattu (official store)", price:36.99, wh:32.9,
+            url:"https://genstattu.com/tattu-r-line-version-5-0-1480mah-6s-150c-22-2v-lipo-battery-pack-with-xt60-plug/" },
+  batt4: { name:"Tattu R-Line V5 1300mAh 4S 150C LiPo", maker:"Gens Ace / Tattu (official store)", price:29.99, wh:19.2,
+            url:"https://genstattu.com/tattu-r-line-version-5-0-1300mah-4s-14-8v-150c-lipo-battery-pack-with-xt60-plug/" },
+  fpvPro: { name:"DJI O4 Air Unit Pro", maker:"DJI (official store)", price:229.00,
+            url:"https://store.dji.com/ph/product/dji-o4-air-unit-pro?from=site-nav&set_region=PH" },
+  drones: [
+    { name:"iFlight Nazgul Evoque F5 V2 6S BNF", maker:"iFlight (official store)", price:329.99, propIn:5, maxSpeed:190, hoverMin:7.5,
+      url:"https://shop.iflight.com/Nazgul-Evoque-F5-V2-6S-Pro1954?search=evoque&page=2" },
+    { name:"iFlight Chimera7 Pro V2 6S BNF", maker:"iFlight (official store)", price:499.99, propIn:7.5, maxSpeed:140, hoverMin:25,
+      url:"https://shop.iflight.com/iflight-quads-cat25/Chimera7-Pro-V2-6S-Pro1947?sort=p.sort_order&order=ASC&limit=15" },
+  ],
+};
+const link = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${text} ↗</a>`;
+
 /* ---- component models (empirical, calibrated to real builds) ---- */
 const motorThrustKgf = dIn => 0.045 * Math.pow(dIn, 2.15);   // per motor, static
 const motorMassG     = dIn => 32 * Math.pow(dIn / 5.1, 2.4);
@@ -174,19 +202,36 @@ function render(){
   vEl.className = "verdict lvl" + d.level;
   vEl.innerHTML = `<b>${d.label}</b><span>${d.binding}</span>`;
 
-  /* BOM */
+  /* BOM — real products are swapped in wherever the generated spec
+     lands inside a real product's envelope (tagged "real", real price). */
+  const inBand = (x, lo, hi) => x >= lo && x <= hi;
+  const mFrame = inBand(c.dIn, 4.6, 5.6) && c.n === 4;
+  const mMotor = inBand(c.dIn, 4.6, 5.6) && c.cells <= 6;
+  const mStack = c.cells <= 6 && c.n === 4;
+  const mProps = inBand(c.dIn, 4.9, 5.3) && c.pitchRatio <= 1.0;
+  const mBatt  = d.bat.tier.id === "lipo" && (c.cells === 6 || c.cells === 4);
   const lines = [];
   const add = (part, item, qty, unit, tag) => lines.push({ part, item, qty, unit, total: qty * unit, tag });
-  add("Airframe", `Carbon frame, ${c.wb} mm wheelbase, ${c.n}-motor layout`, 1,
-      framePrice(c.wb, c.n, custom), custom ? "extrapolated" : "");
-  add("Motors", `Brushless motor, ${c.kv}KV, sized for ${c.dIn.toFixed(1)}" props (${c.cells}S)`, c.n,
-      motorPrice(c.dIn), c.dIn > 8.5 ? "extrapolated" : "");
-  add("Flight controller + ESC", c.n > 4 ? `H7 FC + dual ESC stacks, ${c.cells}S rated` : `H7 FC + 4-in-1 ESC stack, ${c.cells}S rated`,
-      1, 120 + c.cells * 6 + (c.n > 4 ? 90 : 0), c.cells > 8 ? "extrapolated" : "");
-  add("Propellers", `${c.dIn.toFixed(1)}" propellers, pitch ratio ${c.pitchRatio} — 3 sets`, 3, 2 + c.dIn * 0.8, c.pitchRatio > 1.0 ? "custom pitch" : "");
-  add("Battery", `${d.bat.tier.name} — ${Math.round(d.bat.wh)} Wh total, 2 packs`, 2,
-      (d.bat.wh / 2) * 0.62 * d.bat.tier.cost, d.bat.tier.tier > 0 ? "prototype" : "");
-  if (inp.fpv) add("FPV system", inp.topSpeed > 200 ? "Analog FPV camera + 800 mW VTX (digital latency costs control margin at speed)" : "Digital FPV air unit + camera", 1, inp.topSpeed > 200 ? 64.98 : 229.00, "");
+  add("Airframe", mFrame ? `${link(REAL.frame5.url, REAL.frame5.name)} — ${REAL.frame5.maker}`
+                         : `Carbon frame, ${c.wb} mm wheelbase, ${c.n}-motor layout`, 1,
+      mFrame ? REAL.frame5.price : framePrice(c.wb, c.n, custom), mFrame ? "real product" : (custom ? "extrapolated" : ""));
+  const kvReal = mMotor ? REAL.motor5.kvOptions.reduce((a, b) => Math.abs(b - c.kv) < Math.abs(a - c.kv) ? b : a) : null;
+  add("Motors", mMotor ? `${link(REAL.motor5.url, REAL.motor5.name + " " + kvReal + "KV")} — ${REAL.motor5.maker}`
+                       : `Brushless motor, ${c.kv}KV, sized for ${c.dIn.toFixed(1)}" props (${c.cells}S)`, c.n,
+      mMotor ? REAL.motor5.price : motorPrice(c.dIn), mMotor ? "real product" : (c.dIn > 8.5 ? "extrapolated" : ""));
+  add("Flight controller + ESC", mStack ? `${link(REAL.stack6.url, REAL.stack6.name)} — ${REAL.stack6.maker}`
+                       : (c.n > 4 ? `H7 FC + dual ESC stacks, ${c.cells}S rated` : `H7 FC + 4-in-1 ESC stack, ${c.cells}S rated`),
+      1, mStack ? REAL.stack6.price : 120 + c.cells * 6 + (c.n > 4 ? 90 : 0), mStack ? "real product" : (c.cells > 8 ? "extrapolated" : ""));
+  add("Propellers", mProps ? `${link(REAL.props5.url, REAL.props5.name)} — ${REAL.props5.maker}`
+                       : `${c.dIn.toFixed(1)}" propellers, pitch ratio ${c.pitchRatio} — 3 sets`, 3,
+      mProps ? REAL.props5.price : 2 + c.dIn * 0.8, mProps ? "real product" : (c.pitchRatio > 1.0 ? "custom pitch" : ""));
+  const battReal = mBatt ? (c.cells === 6 ? REAL.batt6 : REAL.batt4) : null;
+  add("Battery", battReal ? `${link(battReal.url, battReal.name)} — ${battReal.maker} (×2 packs)`
+                       : `${d.bat.tier.name} — ${Math.round(d.bat.wh)} Wh per pack, 2 packs`, 2,
+      battReal ? battReal.price : d.bat.wh * 0.62 * d.bat.tier.cost, battReal ? "real product" : (d.bat.tier.tier > 0 ? "prototype" : ""));
+  if (inp.fpv) add("FPV system", inp.topSpeed > 200 ? "Analog FPV camera + 800 mW VTX (digital latency costs control margin at speed)"
+                       : `${link(REAL.fpvPro.url, REAL.fpvPro.name)} — ${REAL.fpvPro.maker}`, 1,
+      inp.topSpeed > 200 ? 64.98 : REAL.fpvPro.price, inp.topSpeed > 200 ? "" : "real product");
   if (inp.gps) add("Navigation", "M10 GPS + compass (Kalman speed telemetry)", 1, 29.99, "");
   add("Receiver", "ExpressLRS receiver", 1, 14.99, "");
   add("Safety", "Self-powered lost-model buzzer", 1, 12.99, "");
@@ -202,6 +247,24 @@ function render(){
   $("budgetMsg").textContent = inp.budget > 0 ? (total > inp.budget
     ? `Over your ${money(inp.budget)} cap by ${money(total - inp.budget)}. At extreme targets the physics sets the price — something has to give.`
     : `Inside your ${money(inp.budget)} cap by ${money(inp.budget - total)}.`) : "";
+
+  /* real-world matches panel */
+  const gaps = [];
+  if (!mMotor && c.dIn > 5.6) gaps.push(`Motors for ${c.dIn.toFixed(1)}" props at ${c.kv}KV are industrial/custom — closest buyable range: ${link(REAL.motorsBrowse.url, REAL.motorsBrowse.name)} (${REAL.motorsBrowse.maker}).`);
+  if (!mProps && c.dIn > 5.3) gaps.push(`No production propeller matches ${c.dIn.toFixed(1)}" at pitch ratio ${c.pitchRatio} — this diameter/pitch is CNC or composite custom territory.`);
+  if (d.bat.tier.tier > 0) gaps.push(`${d.bat.tier.name} at ${d.bat.tier.whkg} Wh/kg are not a buyable product yet — prototype/lab cells only.`);
+  if (c.cells > 6) gaps.push(`No mainstream FC/ESC stack is rated ${c.cells}S — high-voltage stacks are low-volume specialty items.`);
+  let droneHtml = "";
+  const sorted = [...REAL.drones].sort((a, b) =>
+    (Math.abs(a.propIn - c.dIn) + Math.abs(Math.min(a.maxSpeed, inp.topSpeed) - inp.topSpeed) / 40) -
+    (Math.abs(b.propIn - c.dIn) + Math.abs(Math.min(b.maxSpeed, inp.topSpeed) - inp.topSpeed) / 40));
+  const nd = sorted[0];
+  const droneNote = inp.topSpeed <= nd.maxSpeed && Math.abs(nd.propIn - c.dIn) <= 1.2
+    ? `Rated at ${nd.maxSpeed} km/h by the manufacturer — a complete drone in this design's class that you can buy today.`
+    : `Closest complete drone you can buy, but it does not reach this design: rated ${nd.maxSpeed} km/h, ${nd.propIn}" props. Your target needs the generated design (or doesn't exist yet).`;
+  droneHtml = `<div class="match"><b>Closest complete drone:</b> ${link(nd.url, nd.name)} — ${nd.maker}, ${money(nd.price)}<br><span>${droneNote}</span></div>`;
+  $("realMatches").innerHTML = `<h3>Real-world matches</h3>` + droneHtml +
+    (gaps.length ? gaps.map(g => `<div class="match gap"><span>${g}</span></div>`).join("") : `<div class="match"><span>Every major component in this design matched a real product above — follow the ↗ links in the BOM.</span></div>`);
 
   /* stats */
   $("headlineStats").innerHTML = [

@@ -9,10 +9,23 @@
 <body>
 <header>
   <h1>DRONE<span>FORGE</span></h1>
-  <p>Describe the drone you want in plain words. Get back a system-engineering requirements set, a priced bill of materials, and a picture of the machine. <strong>No limits:</strong> push any parameter as far as you like — the designer is generative, so it will scale the machine up or down, invent the parts it needs, and tell you honestly when you hit a wall of physics.</p>
+  <p>Describe the drone you want in plain words. Get back a system-engineering requirements set, a priced bill of materials with real buyable parts swapped in wherever they exist, a compatibility check, and a picture of the machine. <strong>No limits:</strong> push any parameter as far as you like — the designer is generative, so it will scale the machine up or down, invent the parts it needs, and tell you honestly when you hit a wall of physics.</p>
 </header>
 
 <main>
+  <section class="panel inputs">
+    <h2>Start from a real build</h2>
+    <div id="presets" class="presets">
+      <button type="button" data-p="freestyle">5″ Freestyle</button>
+      <button type="button" data-p="race">5″ Race</button>
+      <button type="button" data-p="longrange">7″ Long Range</button>
+      <button type="button" data-p="cinewhoop">3.5″ Cinewhoop</button>
+      <button type="button" data-p="sub250">Sub-250 g Explorer</button>
+      <button type="button" data-p="speedrun">Speed Record Attempt</button>
+    </div>
+    <p class="note">Presets load the requirements real builders actually spec — then bend them as far as you want.</p>
+  </section>
+
   <section class="panel inputs">
     <h2>1 · Broad requirements</h2>
 
@@ -81,6 +94,8 @@
     </table>
     <p id="budgetMsg" class="note"></p>
     <div id="realMatches" class="matches"></div>
+    <div id="checks" class="checks"></div>
+    <button id="copyBtn" type="button">Copy shopping list</button>
     <p class="note">Rows tagged <em class="tag">real product</em> are real products from the named maker/store at their listed price (checked Dec 2026) — click the ↗ link to open the product page. Untagged rows are modeled estimates for the generated spec. Airframe total excludes transmitter, goggles, charger and tools. There is no open parts-catalog API for this industry, so real products are a curated, verified set; everything outside their envelope stays generated and labeled.</p>
   </section>
 </main>

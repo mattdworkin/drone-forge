@@ -38,6 +38,16 @@ td a{color:var(--accent2);text-decoration:none} td a:hover{text-decoration:under
 .match span{color:var(--muted)}
 .match a{color:var(--accent2);text-decoration:none;font-weight:600} .match a:hover{text-decoration:underline}
 .match.gap{border-left:3px solid var(--accent)}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+.presets button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px 13px;font-size:13.5px;cursor:pointer}
+.presets button:hover{border-color:var(--accent2);color:var(--accent2)}
+.checks{margin-top:14px}
+.checks h3{font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--accent2);margin:0 0 8px}
+.check{font-size:13.5px;line-height:1.5;padding:6px 10px;border-radius:8px;margin-bottom:6px;background:var(--panel2);border-left:3px solid var(--good)}
+.check.warn{border-left-color:var(--accent)}
+.check.bad{border-left-color:var(--warn)}
+#copyBtn{margin-top:12px;background:var(--accent2);color:#06222e;border:none;border-radius:9px;padding:10px 16px;font-size:14px;font-weight:700;cursor:pointer}
+#copyBtn:hover{filter:brightness(1.1)}
 .inputs input[type=number]{margin-top:6px}
 .svgwrap{background:radial-gradient(circle at 50% 42%,#1d2635 0%,#10151e 70%);border:1px solid var(--line);border-radius:10px;padding:8px}
 .svgwrap svg{width:100%;height:auto;display:block}

@@ -1,1 +1,236 @@
-InVzZSBzdHJpY3QiOwovKiBEcm9uZUZvcmdlIHNpemluZyBlbmdpbmUuCiAgIFBoeXNpY3M6IGRyYWctbGltaXRlZCB0b3Agc3BlZWQuIFJlcXVpcmVkIHRocnVzdCBpbiBmb3J3YXJkIGZsaWdodAogICBUX3JlcSh2KSA9IHNxcnQoIEZfZHJhZyh2KV4yICsgKG0gZyleMiApLCAgRl9kcmFnID0gMC41ICogcmhvICogQ2QgKiBBICogdl4yLgogICBBdmFpbGFibGUgdGhydXN0IGZhbGxzIG9mZiB3aXRoIGFpcnNwZWVkIHRvd2FyZCB0aGUgcHJvcCdzIHBpdGNoIHNwZWVkOgogICBUX2F2KHYpID0gVF9zdGF0aWMgKiBtYXgoMCwgMSAtIHYgLyB2X3BpdGNoKS4KICAgRXN0aW1hdGVkIFZtYXggPSBsYXJnZXN0IHYgd2hlcmUgVF9hdih2KSA+PSBUX3JlcSh2KS4gRXN0aW1hdGVzLCBub3QgZ3VhcmFudGVlcy4gKi8KCmNvbnN0IFJITyA9IDEuMjI1LCBHID0gOS44MTsKCmNvbnN0IENMQVNTRVMgPSBbCiAgeyBpZDoiNWluIiwgbGFiZWw6JzUiIGZyZWVzdHlsZS9yYWNlIGNsYXNzJywgbWF4U3BlZWRLbWg6MTMwLAogICAgZnJhbWU6e25hbWU6J0FwZXgtc3R5bGUgNSIgY2FyYm9uIGZyYW1lLCA1IG1tIGFybXMnLCBwcmljZTo4OS4wMCwgd2hlZWxiYXNlOjIyNSwgd2VpZ2h0OjExOH0sCiAgICBtb3RvcnM6e25hbWU6IjIyMDcgMTk2MEtWIGJydXNobGVzcyBtb3RvciIsIHByaWNlOjI0Ljk5LCBjb3VudDo0LCB3ZWlnaHQ6MzIsIHN0YXRpY1RocnVzdDoxNzUwfSwKICAgIHN0YWNrOntuYW1lOiJGNyBmbGlnaHQgY29udHJvbGxlciArIDYwQSA0LWluLTEgRVNDIHN0YWNrICg2UykiLCBwcmljZToxMzkuMDAsIGVzY0E6NjB9LAogICAgcHJvcHM6e25hbWU6JzUuMSIgdHJpLWJsYWRlIHByb3BlbGxlcnMsIDQuMyIgcGl0Y2ggKHNldCBvZiA0KScsIHByaWNlOjQuNDksIGRpYTo1LjEsIHBpdGNoOjQuM30sCiAgICBjZWxsczo2LCBmcm9udGFsOjAuMDA3NSwgY2Q6MC45NSB9LAogIHsgaWQ6IjZpbiIsIGxhYmVsOic2IiBzcGVlZCBjbGFzcycsIG1heFNwZWVkS21oOjE3NSwKICAgIGZyYW1lOntuYW1lOidTdHJlYW1saW5lZCA2IiBjYXJib24gc3BlZWQgZnJhbWUsIDYgbW0gYXJtcycsIHByaWNlOjExOS4wMCwgd2hlZWxiYXNlOjI2MCwgd2VpZ2h0OjE0Mn0sCiAgICBtb3RvcnM6e25hbWU6IjIzMDYgMTc1MEtWIGJydXNobGVzcyBtb3RvciIsIHByaWNlOjIyLjk5LCBjb3VudDo0LCB3ZWlnaHQ6MzQsIHN0YXRpY1RocnVzdDoxOTgwfSwKICAgIHN0YWNrOntuYW1lOiJGNyBmbGlnaHQgY29udHJvbGxlciArIDY1QSA0LWluLTEgRVNDIHN0YWNrICg2UykiLCBwcmljZToxNDkuMDAsIGVzY0E6NjV9LAogICAgcHJvcHM6e25hbWU6JzYiIGJpLWJsYWRlIHNwZWVkIHByb3BlbGxlcnMsIDQuNiIgcGl0Y2ggKHNldCBvZiA0KScsIHByaWNlOjUuNDksIGRpYTo2LjAsIHBpdGNoOjQuNn0sCiAgICBjZWxsczo2LCBmcm9udGFsOjAuMDA4NSwgY2Q6MC45MiB9LAogIHsgaWQ6IjdpbiIsIGxhYmVsOic3IiBsb25nLXJhbmdlIHNwZWVkIGNsYXNzJywgbWF4U3BlZWRLbWg6MjE1LAogICAgZnJhbWU6e25hbWU6J0Flcm8gNyIgY2FyYm9uIGZyYW1lLCBlbmNsb3NlZCBjYW5vcHknLCBwcmljZToxNDkuMDAsIHdoZWVsYmFzZToyOTUsIHdlaWdodDoxNjh9LAogICAgbW90b3JzOntuYW1lOiIyODA2LjUgMTMwMEtWIGJydXNobGVzcyBtb3RvciIsIHByaWNlOjI5Ljk5LCBjb3VudDo0LCB3ZWlnaHQ6NDgsIHN0YXRpY1RocnVzdDoyNjUwfSwKICAgIHN0YWNrOntuYW1lOiJINyBmbGlnaHQgY29udHJvbGxlciArIDgwQSA0LWluLTEgRVNDIHN0YWNrICg4UykiLCBwcmljZToxODkuMDAsIGVzY0E6ODB9LAogICAgcHJvcHM6e25hbWU6JzciIGJpLWJsYWRlIHByb3BlbGxlcnMsIDUuMiIgcGl0Y2ggKHNldCBvZiA0KScsIHByaWNlOjYuOTksIGRpYTo3LjAsIHBpdGNoOjUuMn0sCiAgICBjZWxsczo4LCBmcm9udGFsOjAuMDA5NSwgY2Q6MC44OCB9LAogIHsgaWQ6Ing4IiwgbGFiZWw6JzciIFg4IGNvbXBldGl0aW9uIHNwZWVkIGNsYXNzJywgbWF4U3BlZWRLbWg6MjgwLAogICAgZnJhbWU6e25hbWU6J1g4IGNvYXhpYWwgc3BlZWQgZnJhbWUsIGZ1bGwgYWVybyBjYW5vcHknLCBwcmljZToyMjkuMDAsIHdoZWVsYmFzZTozMDAsIHdlaWdodDoyMTV9LAogICAgbW90b3JzOntuYW1lOiIyODA2LjUgMTUwMEtWIGJydXNobGVzcyBtb3RvciAoY29heGlhbCBwYWlyKSIsIHByaWNlOjI5Ljk5LCBjb3VudDo4LCB3ZWlnaHQ6NDgsIHN0YXRpY1RocnVzdDoyNDAwfSwKICAgIHN0YWNrOntuYW1lOiJINyBmbGlnaHQgY29udHJvbGxlciArIGR1YWwgODBBIDQtaW4tMSBFU0Mgc3RhY2tzICg4UykiLCBwcmljZTozMjkuMDAsIGVzY0E6ODB9LAogICAgcHJvcHM6e25hbWU6JzciIGJpLWJsYWRlIHByb3BlbGxlcnMsIDUuNiIgcGl0Y2ggKHNldCBvZiA0KScsIHByaWNlOjYuOTksIGRpYTo3LjAsIHBpdGNoOjUuNn0sCiAgICBjZWxsczo4LCBmcm9udGFsOjAuMDEwNSwgY2Q6MC44NSB9LApdOwoKY29uc3QgQkFUVEVSSUVTID0gWyAvLyBwZXIgY2xhc3MgaWQsIGFzY2VuZGluZyBjYXBhY2l0eQogIHsgY2xzOiI1aW4iLCBuYW1lOiI2UyAxMzAwIG1BaCBMaVBvLCAxMzBDIiwgbWFoOjEzMDAsIHByaWNlOjMyLjk5LCB3ZWlnaHQ6MjA4IH0sCiAgeyBjbHM6IjVpbiIsIG5hbWU6IjZTIDE1MDAgbUFoIExpUG8sIDEzMEMiLCBtYWg6MTUwMCwgcHJpY2U6MzYuOTksIHdlaWdodDoyMzggfSwKICB7IGNsczoiNmluIiwgbmFtZToiNlMgMTUwMCBtQWggTGlQbywgMTMwQyIsIG1haDoxNTAwLCBwcmljZTozNi45OSwgd2VpZ2h0OjIzOCB9LAogIHsgY2xzOiI2aW4iLCBuYW1lOiI2UyAxODAwIG1BaCBMaVBvLCAxMjBDIiwgbWFoOjE4MDAsIHByaWNlOjQ0Ljk5LCB3ZWlnaHQ6MjgyIH0sCiAgeyBjbHM6IjdpbiIsIG5hbWU6IjhTIDE4MDAgbUFoIExpUG8sIDEyMEMiLCBtYWg6MTgwMCwgcHJpY2U6NTkuOTksIHdlaWdodDozNDIgfSwKICB7IGNsczoiN2luIiwgbmFtZToiOFMgMjIwMCBtQWggTGlQbywgMTIwQyIsIG1haDoyMjAwLCBwcmljZTo2OS45OSwgd2VpZ2h0OjQwOCB9LAogIHsgY2xzOiJ4OCIsICBuYW1lOiI4UyAyMjAwIG1BaCBMaVBvLCAxMjBDIiwgbWFoOjIyMDAsIHByaWNlOjY5Ljk5LCB3ZWlnaHQ6NDA4IH0sCiAgeyBjbHM6Ing4IiwgIG5hbWU6IjhTIDI2MDAgbUFoIExpUG8sIDExMEMiLCBtYWg6MjYwMCwgcHJpY2U6ODIuOTksIHdlaWdodDo0NzIgfSwKXTsKCmNvbnN0IEVYVFJBUyA9IHsKICBmcHZDYW06e25hbWU6IkRpZ2l0YWwgRlBWIGFpciB1bml0ICsgY2FtZXJhIChESkkgTzQgY2xhc3MpIiwgcHJpY2U6MjI5LjAwLCB3ZWlnaHQ6MzJ9LAogIGZwdkNhbUFuYWxvZzp7bmFtZToiQW5hbG9nIEZQViBjYW1lcmEgKyA4MDAgbVcgVlRYIiwgcHJpY2U6NjQuOTgsIHdlaWdodDoxOH0sCiAgZ3BzOntuYW1lOiJNMTAgR1BTIG1vZHVsZSB3aXRoIGNvbXBhc3MgKGZvciBLYWxtYW4gc3BlZWQgdGVsZW1ldHJ5KSIsIHByaWNlOjI5Ljk5LCB3ZWlnaHQ6MTJ9LAogIHJ4OntuYW1lOiJFeHByZXNzTFJTIDIuNCBHSHogcmVjZWl2ZXIiLCBwcmljZToxNC45OSwgd2VpZ2h0OjJ9LAogIGJ1enplcjp7bmFtZToiU2VsZi1wb3dlcmVkIGxvc3QtbW9kZWwgYnV6emVyIiwgcHJpY2U6MTIuOTksIHdlaWdodDo2fSwKICBoYXJkd2FyZTp7bmFtZToiSGFyZHdhcmUga2l0OiBzdHJhcHMsIFRQVSBtb3VudHMsIHByb3BzIG51dHMsIHRocmVhZGxvY2tlciIsIHByaWNlOjE5Ljk5LCB3ZWlnaHQ6NDB9LAogIG1vdW50OntuYW1lOiJUUFUgYWN0aW9uLWNhbWVyYSBtb3VudCwgMjDCsCB3ZWRnZSIsIHByaWNlOjkuOTksIHdlaWdodDoxNH0sCn07CgpmdW5jdGlvbiBwaXRjaFNwZWVkKGNscyl7CiAgY29uc3Qga3YgPSBjbHMuaWQ9PT0iNWluIj8xOTYwOiBjbHMuaWQ9PT0iNmluIj8xNzUwOiBjbHMuaWQ9PT0iN2luIj8xMzAwOjE1MDA7CiAgY29uc3Qgdm9sdHMgPSBjbHMuY2VsbHMgKiA0LjI7CiAgY29uc3QgcnBtID0ga3YgKiB2b2x0cyAqIDAuODI7ICAgICAgICAgICAgICAgICAvLyBsb2FkZWQgcnBtIGVzdGltYXRlCiAgcmV0dXJuIHJwbSAqIGNscy5wcm9wcy5waXRjaCAqIDAuMDI1NCAvIDYwICogMC42MjsgLy8gbS9zLCB3aXRoIHNsaXAgZmFjdG9yCn0KCmZ1bmN0aW9uIGVzdGltYXRlVm1heChjbHMsIGF1d0tnKXsKICBjb25zdCBUc3RhdGljID0gY2xzLm1vdG9ycy5zdGF0aWNUaHJ1c3QgKiBjbHMubW90b3JzLmNvdW50IC8gMTAwMCAqIEc7IC8vIE4KICBjb25zdCB2cCA9IHBpdGNoU3BlZWQoY2xzKTsKICBsZXQgdm1heCA9IDA7CiAgZm9yIChsZXQgdiA9IDA7IHYgPD0gOTU7IHYgKz0gMC4yNSl7CiAgICBjb25zdCBkcmFnID0gMC41ICogUkhPICogY2xzLmNkICogY2xzLmZyb250YWwgKiB2ICogdjsKICAgIGNvbnN0IHJlcSA9IE1hdGguc3FydChkcmFnKmRyYWcgKyBNYXRoLnBvdyhhdXdLZypHLDIpKTsKICAgIGNvbnN0IGF2ID0gVHN0YXRpYyAqIE1hdGgubWF4KDAsIDEgLSB2IC8gdnApOwogICAgaWYgKGF2ID49IHJlcSkgdm1heCA9IHY7IGVsc2UgaWYgKHYgPiA1KSBicmVhazsKICB9CiAgcmV0dXJuIHZtYXggKiAzLjY7IC8vIGttL2gKfQoKZnVuY3Rpb24gcGlja0NsYXNzKHRhcmdldEttaCwgc3R5bGUpewogIGxldCBzdGFydCA9IHRhcmdldEttaCA8PSAxMzAgPyAwIDogdGFyZ2V0S21oIDw9IDE3NSA/IDEgOiB0YXJnZXRLbWggPD0gMjE1ID8gMiA6IDM7CiAgaWYgKHN0eWxlID09PSAibG9uZ3JhbmdlIikgc3RhcnQgPSBNYXRoLm1heChzdGFydCwgMik7CiAgcmV0dXJuIHN0YXJ0Owp9CgpmdW5jdGlvbiBkZXNpZ24oaW5wKXsKICBsZXQgY2kgPSBwaWNrQ2xhc3MoaW5wLnRvcFNwZWVkLCBpbnAuc3R5bGUpOwogIGxldCByZXN1bHQgPSBudWxsOwogIHdoaWxlIChjaSA8IENMQVNTRVMubGVuZ3RoKXsKICAgIGNvbnN0IGNscyA9IENMQVNTRVNbY2ldOwogICAgLy8gcGljayBiYXR0ZXJ5OiBzbWFsbGVzdCB0aGF0IG1lZXRzIGNydWlzZSB0aW1lLCBlbHNlIGxhcmdlc3QKICAgIGNvbnN0IGJhdHMgPSBCQVRURVJJRVMuZmlsdGVyKGIgPT4gYi5jbHMgPT09IGNscy5pZCk7CiAgICBsZXQgY2hvc2VuID0gbnVsbCwgYXV3ID0gMCwgY3J1aXNlTWluID0gMDsKICAgIGZvciAoY29uc3QgYmF0IG9mIGJhdHMpewogICAgICBjb25zdCBhID0gYXV3S2coY2xzLCBiYXQsIGlucCk7CiAgICAgIGNvbnN0IHQgPSBjcnVpc2VNaW51dGVzKGNscywgYmF0LCBhKTsKICAgICAgaWYgKHQgPj0gaW5wLmZsaWdodFRpbWUpeyBjaG9zZW4gPSBiYXQ7IGF1dyA9IGE7IGNydWlzZU1pbiA9IHQ7IGJyZWFrOyB9CiAgICAgIGlmICghY2hvc2VuIHx8IHQgPiBjcnVpc2VNaW4peyBjaG9zZW4gPSBiYXQ7IGF1dyA9IGE7IGNydWlzZU1pbiA9IHQ7IH0KICAgIH0KICAgIGNvbnN0IHZtYXggPSBlc3RpbWF0ZVZtYXgoY2xzLCBhdXcpOwogICAgcmVzdWx0ID0geyBjbHMsIGJhdDogY2hvc2VuLCBhdXcsIGNydWlzZU1pbiwgdm1heCB9OwogICAgaWYgKHZtYXggPj0gaW5wLnRvcFNwZWVkIHx8IGNpID09PSBDTEFTU0VTLmxlbmd0aCAtIDEpIGJyZWFrOwogICAgY2krKzsKICB9CiAgcmV0dXJuIHJlc3VsdDsKfQoKZnVuY3Rpb24gYXV3S2coY2xzLCBiYXQsIGlucCl7CiAgbGV0IGcgPSBjbHMuZnJhbWUud2VpZ2h0ICsgY2xzLm1vdG9ycy53ZWlnaHQgKiBjbHMubW90b3JzLmNvdW50ICsgOTUgLypzdGFjaytyeCt3aXJpbmcqLwogICAgICAgICsgYmF0LndlaWdodCArIGlucC5wYXlsb2FkICsgNjAgLypwcm9wcywgaGFyZHdhcmUsIG1pc2MqLzsKICBpZiAoaW5wLmZwdikgZyArPSBFWFRSQVMuZnB2Q2FtLndlaWdodDsKICBpZiAoaW5wLmdwcykgZyArPSBFWFRSQVMuZ3BzLndlaWdodDsKICByZXR1cm4gZyAvIDEwMDA7Cn0KCmZ1bmN0aW9uIGNydWlzZU1pbnV0ZXMoY2xzLCBiYXQsIGF1dyl7CiAgY29uc3Qgdm9sdHMgPSBjbHMuY2VsbHMgKiAzLjc7CiAgY29uc3Qgd2ggPSBiYXQubWFoIC8gMTAwMCAqIHZvbHRzOwogIGNvbnN0IGhvdmVyVyA9IDEzNSAqIE1hdGgucG93KGF1dywgMS4zNSk7ICAgICAgLy8gZW1waXJpY2FsIGZvciA14oCTNyIgYnVpbGRzCiAgY29uc3QgY3J1aXNlVyA9IGhvdmVyVyAqIDEuMzsKICByZXR1cm4gd2ggKiAwLjggLyBjcnVpc2VXICogNjA7Cn0KCmZ1bmN0aW9uIG1vbmV5KG4peyByZXR1cm4gIiQiICsgbi50b0ZpeGVkKDIpOyB9CgpmdW5jdGlvbiByZW5kZXIoKXsKICBjb25zdCBpbnAgPSB7CiAgICB0b3BTcGVlZDorZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoInRvcFNwZWVkIikudmFsdWUsCiAgICBmbGlnaHRUaW1lOitkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgiZmxpZ2h0VGltZSIpLnZhbHVlLAogICAgcGF5bG9hZDorZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoInBheWxvYWQiKS52YWx1ZSwKICAgIHN0eWxlOmRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJzdHlsZSIpLnZhbHVlLAogICAgZnB2OmRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJmcHYiKS5jaGVja2VkLAogICAgZ3BzOmRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJncHMiKS5jaGVja2VkLAogICAgYnVkZ2V0OnBhcnNlRmxvYXQoZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoImJ1ZGdldCIpLnZhbHVlKSB8fCAwLAogIH07CiAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoInNwZWVkT3V0IikudGV4dENvbnRlbnQgPSBpbnAudG9wU3BlZWQgKyAiIGttL2giOwogIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJ0aW1lT3V0IikudGV4dENvbnRlbnQgPSBpbnAuZmxpZ2h0VGltZSArICIgbWluIjsKICBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgicGF5bG9hZE91dCIpLnRleHRDb250ZW50ID0gaW5wLnBheWxvYWQgKyAiIGciOwoKICBjb25zdCBkID0gZGVzaWduKGlucCksIGNscyA9IGQuY2xzOwogIGNvbnN0IFRzdGF0aWMgPSBjbHMubW90b3JzLnN0YXRpY1RocnVzdCAqIGNscy5tb3RvcnMuY291bnQgLyAxMDAwOyAvLyBrZ2YKICBjb25zdCB0dyA9IFRzdGF0aWMgLyBkLmF1dzsKICBjb25zdCBzaG9ydGZhbGwgPSBkLnZtYXggPCBpbnAudG9wU3BlZWQ7CgogIC8qIC0tLS0gQk9NIC0tLS0gKi8KICBjb25zdCBsaW5lcyA9IFtdOwogIGNvbnN0IGFkZCA9IChwYXJ0LCBpdGVtLCBxdHksIHVuaXQpID0+IGxpbmVzLnB1c2goe3BhcnQsIGl0ZW0sIHF0eSwgdW5pdCwgdG90YWw6IHF0eSAqIHVuaXR9KTsKICBhZGQoIkFpcmZyYW1lIiwgY2xzLmZyYW1lLm5hbWUsIDEsIGNscy5mcmFtZS5wcmljZSk7CiAgYWRkKCJNb3RvcnMiLCBjbHMubW90b3JzLm5hbWUsIGNscy5tb3RvcnMuY291bnQsIGNscy5tb3RvcnMucHJpY2UpOwogIGFkZCgiRmxpZ2h0IGNvbnRyb2xsZXIgKyBFU0MiLCBjbHMuc3RhY2submFtZSwgMSwgY2xzLnN0YWNrLnByaWNlKTsKICBhZGQoIlByb3BlbGxlcnMiLCBjbHMucHJvcHMubmFtZSArICIg4oCUIDMgc2V0cyAoMSBmaXR0ZWQgKyAyIHNwYXJlcykiLCAzLCBjbHMucHJvcHMucHJpY2UpOwogIGFkZCgiQmF0dGVyeSIsIGQuYmF0Lm5hbWUgKyAiIOKAlCAyIHBhY2tzIiwgMiwgZC5iYXQucHJpY2UpOwogIGlmIChpbnAuZnB2KSBhZGQoIkZQViBzeXN0ZW0iLCBpbnAudG9wU3BlZWQgPiAyMDAgPyBFWFRSQVMuZnB2Q2FtQW5hbG9nLm5hbWUgOiBFWFRSQVMuZnB2Q2FtLm5hbWUsIDEsCiAgICAgICAgICAgICAgICAgICBpbnAudG9wU3BlZWQgPiAyMDAgPyBFWFRSQVMuZnB2Q2FtQW5hbG9nLnByaWNlIDogRVhUUkFTLmZwdkNhbS5wcmljZSk7CiAgaWYgKGlucC5ncHMpIGFkZCgiTmF2aWdhdGlvbiIsIEVYVFJBUy5ncHMubmFtZSwgMSwgRVhUUkFTLmdwcy5wcmljZSk7CiAgYWRkKCJSZWNlaXZlciIsIEVYVFJBUy5yeC5uYW1lLCAxLCBFWFRSQVMucngucHJpY2UpOwogIGFkZCgiU2FmZXR5IiwgRVhUUkFTLmJ1enplci5uYW1lLCAxLCBFWFRSQVMuYnV6emVyLnByaWNlKTsKICBpZiAoaW5wLnBheWxvYWQgPj0gMTAwKSBhZGQoIlBheWxvYWQgbW91bnQiLCBFWFRSQVMubW91bnQubmFtZSwgMSwgRVhUUkFTLm1vdW50LnByaWNlKTsKICBhZGQoIkNvbnN1bWFibGVzIiwgRVhUUkFTLmhhcmR3YXJlLm5hbWUsIDEsIEVYVFJBUy5oYXJkd2FyZS5wcmljZSk7CgogIGNvbnN0IHRvdGFsID0gbGluZXMucmVkdWNlKChzLGwpID0+IHMgKyBsLnRvdGFsLCAwKTsKICBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgiYm9tQm9keSIpLmlubmVySFRNTCA9IGxpbmVzLm1hcChsID0+CiAgICBgPHRyPjx0ZD4ke2wucGFydH08L3RkPjx0ZD4ke2wuaXRlbX08L3RkPjx0ZD4ke2wucXR5fTwvdGQ+PHRkPiR7bW9uZXkobC51bml0KX08L3RkPjx0ZD4ke21vbmV5KGwudG90YWwpfTwvdGQ+PC90cj5gKS5qb2luKCIiKTsKICBjb25zdCB0b3RFbCA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJib21Ub3RhbCIpOwogIHRvdEVsLnRleHRDb250ZW50ID0gbW9uZXkodG90YWwpOwogIHRvdEVsLmNsYXNzTGlzdC50b2dnbGUoIm92ZXIiLCBpbnAuYnVkZ2V0ID4gMCAmJiB0b3RhbCA+IGlucC5idWRnZXQpOwogIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJidWRnZXRNc2ciKS50ZXh0Q29udGVudCA9CiAgICBpbnAuYnVkZ2V0ID4gMCA/ICh0b3RhbCA+IGlucC5idWRnZXQKICAgICAgPyBgT3ZlciB5b3VyICR7bW9uZXkoaW5wLmJ1ZGdldCl9IGNhcCBieSAke21vbmV5KHRvdGFsIC0gaW5wLmJ1ZGdldCl9LiBNZWV0aW5nIHRoZSBzcGVlZCB0YXJnZXQgZHJpdmVzIHRoZSBjb3N0IOKAlCBsb3dlciB0aGUgdGFyZ2V0IG9yIHJhaXNlIHRoZSBjYXAuYAogICAgICA6IGBJbnNpZGUgeW91ciAke21vbmV5KGlucC5idWRnZXQpfSBjYXAgYnkgJHttb25leShpbnAuYnVkZ2V0IC0gdG90YWwpfS5gKSA6ICIiOwoKICAvKiAtLS0tIEhlYWRsaW5lIHN0YXRzIC0tLS0gKi8KICBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgiaGVhZGxpbmVTdGF0cyIpLmlubmVySFRNTCA9IFsKICAgIFtNYXRoLnJvdW5kKGQudm1heCkgKyAiIGttL2giLCAiZXN0LiB0b3Agc3BlZWQiXSwKICAgIFt0dy50b0ZpeGVkKDEpICsgIiA6IDEiLCAidGhydXN0LXRvLXdlaWdodCJdLAogICAgW01hdGgucm91bmQoZC5hdXcgKiAxMDAwKSArICIgZyIsICJhbGwtdXAgd2VpZ2h0Il0sCiAgICBbZC5jcnVpc2VNaW4udG9GaXhlZCgwKSArICIgbWluIiwgImNydWlzZSBlbmR1cmFuY2UiXSwKICAgIFtjbHMuZnJhbWUud2hlZWxiYXNlICsgIiBtbSIsICJ3aGVlbGJhc2UiXSwKICAgIFtjbHMuY2VsbHMgKyAiUyIsICJiYXR0ZXJ5Il0sCiAgXS5tYXAoKFtiLHNdKSA9PiBgPGRpdiBjbGFzcz0ic3RhdCI+PGI+JHtifTwvYj48c3Bhbj4ke3N9PC9zcGFuPjwvZGl2PmApLmpvaW4oIiIpOwoKICAvKiAtLS0tIFJlcXVpcmVtZW50cyAtLS0tICovCiAgY29uc3QgcmVxcyA9IFsKICAgIFsiUkVRLVBSRi0wMDEiLCBgVGhlIGFpcmNyYWZ0IFNIQUxMIGFjaGlldmUgYSBsZXZlbC1mbGlnaHQgdG9wIHNwZWVkIG9mIGF0IGxlYXN0ICR7aW5wLnRvcFNwZWVkfSBrbS9oIGF0IG1heGltdW0gdGFrZS1vZmYgd2VpZ2h0LCBzZWEgbGV2ZWwsIElTQSBjb25kaXRpb25zLiBFc3RpbWF0ZWQgcGVyZm9ybWFuY2Ugb2YgdGhpcyBjb25maWd1cmF0aW9uOiAke01hdGgucm91bmQoZC52bWF4KX0ga20vaCAoJHtzaG9ydGZhbGwgPyAiU0hPUlRGQUxMIOKAlCBubyBjYXRhbG9nIGNvbmZpZ3VyYXRpb24gcmVhY2hlcyB0aGUgdGFyZ2V0OyB0cmVhdCB0YXJnZXQgYXMgYSBzdHJldGNoIGdvYWwgb3IgcmVsYXggaXQiIDogIm1hcmdpbiAiICsgTWF0aC5yb3VuZChkLnZtYXggLSBpbnAudG9wU3BlZWQpICsgIiBrbS9oIn0pLiBWZXJpZmljYXRpb246IGZsaWdodCB0ZXN0IHdpdGggR1BTIGdyb3VuZC1zcGVlZCBsb2dnaW5nLmBdLAogICAgWyJSRVEtUFJGLTAwMiIsIGBTdGF0aWMgdGhydXN0LXRvLXdlaWdodCByYXRpbyBTSEFMTCBiZSBhdCBsZWFzdCAke01hdGgubWF4KDQsIE1hdGguZmxvb3IodHcpKX06MSBhdCBmdWxsIHRocm90dGxlLiBUaGlzIGNvbmZpZ3VyYXRpb246ICR7dHcudG9GaXhlZCgxKX06MSAoJHtjbHMubW90b3JzLmNvdW50fSDDlyAke2Nscy5tb3RvcnMuc3RhdGljVGhydXN0fSBnIG1vdG9ycykuIFZlcmlmaWNhdGlvbjogYmVuY2ggdGhydXN0IHN0YW5kLmBdLAogICAgWyJSRVEtUFJGLTAwMyIsIGBDcnVpc2UgZW5kdXJhbmNlIFNIQUxMIGJlIGF0IGxlYXN0ICR7aW5wLmZsaWdodFRpbWV9IG1pbiBhdCA0MCUgdGhyb3R0bGUgd2l0aCB0aGUgc2VsZWN0ZWQgcGFjay4gRXN0aW1hdGVkOiAke2QuY3J1aXNlTWluLnRvRml4ZWQoMCl9IG1pbiBvbiB0aGUgJHtkLmJhdC5uYW1lfS4gVmVyaWZpY2F0aW9uOiB0aW1lZCBmbGlnaHQgdGVzdC5gXSwKICAgIFsiUkVRLVNUUi0wMDEiLCBgVGhlIGFpcmZyYW1lIFNIQUxMIGJlIGEgJHtjbHMubGFiZWx9IHdpdGggJHtjbHMuZnJhbWUud2hlZWxiYXNlfSBtbSB3aGVlbGJhc2UsIGNhcmJvbiBjb25zdHJ1Y3Rpb24sIHNpemVkIGZvciAke2Nscy5wcm9wcy5kaWF9IiBwcm9wZWxsZXJzIHdpdGggYXQgbGVhc3QgOCBtbSB0aXAgY2xlYXJhbmNlLiBWZXJpZmljYXRpb246IGluc3BlY3Rpb24uYF0sCiAgICBbIlJFUS1QV1ItMDAxIiwgYFRoZSBwb3dlciBzeXN0ZW0gU0hBTEwgdXNlIGEgJHtjbHMuY2VsbHN9UyBMaVBvIG9mIGF0IGxlYXN0ICR7ZC5iYXQubWFofSBtQWggYW5kIDExMEMgZGlzY2hhcmdlIHJhdGluZzsgdGhlIEVTQyBzdGFjayBTSEFMTCBzdXN0YWluICR7Y2xzLnN0YWNrLmVzY0F9IEEgcGVyIGNoYW5uZWwgd2l0aCBhY3RpdmUgY3VycmVudCBsaW1pdGluZy4gVmVyaWZpY2F0aW9uOiBhbmFseXNpcyArIGJlbmNoIGxvYWQgdGVzdC5gXSwKICAgIFsiUkVRLU1BU1MtMDAxIiwgYEFsbC11cCB3ZWlnaHQgU0hBTEwgTk9UIGV4Y2VlZCAke01hdGgucm91bmQoZC5hdXcgKiAxMDAwKX0gZyBpbmNsdWRpbmcgYSAke2lucC5wYXlsb2FkfSBnIHBheWxvYWQuIFZlcmlmaWNhdGlvbjogc2NhbGUuYF0sCiAgXTsKICBpZiAoaW5wLmdwcykgcmVxcy5wdXNoKFsiUkVRLUVTVC0wMDEiLCAiU3RhdGUgZXN0aW1hdGlvbiBTSEFMTCBmdXNlIEdQUyBwb3NpdGlvbi92ZWxvY2l0eSB3aXRoIElNVSBhY2NlbGVyYXRpb24gaW4gYSBLYWxtYW4gZmlsdGVyIChjb25zdGFudC1hY2NlbGVyYXRpb24gbW9kZWwsIEdQUyBhdCAxMCBIeiwgSU1VIGF0IDIwMCBIeikgYW5kIFNIQUxMIHJlcG9ydCBncm91bmQgc3BlZWQgYWNjdXJhdGUgdG8gwrEwLjUgbS9zIGZvciB0b3Atc3BlZWQgdmVyaWZpY2F0aW9uIHJ1bnMuIFJlZmVyZW5jZSBpbXBsZW1lbnRhdGlvbjogc3JjL2thbG1hbl9kcm9uZS5weS4gVmVyaWZpY2F0aW9uOiBsb2dnZWQgY29tcGFyaXNvbiBhZ2FpbnN0IEdQUyBEb3BwbGVyIHNwZWVkLiJdKTsKICBpZiAoaW5wLmZwdikgcmVxcy5wdXNoKFsiUkVRLUNUTC0wMDIiLCAiVGhlIEZQViBsaW5rIFNIQUxMIHN1c3RhaW4gdXNhYmxlIHZpZGVvIGF0IDEga20gbGluZS1vZi1zaWdodCBpbiBhbiBvcGVuIGZpZWxkOyBjb250cm9sIGxpbmsgU0hBTEwgYmUgRXhwcmVzc0xSUyAyLjQgR0h6IHdpdGggZmFpbHNhZmUgc2V0IHRvIGRyb3AtYW5kLWRpc2FybSBvbiBsaW5rIGxvc3MuIFZlcmlmaWNhdGlvbjogcmFuZ2UgdGVzdC4iXSk7CiAgcmVxcy5wdXNoKFsiUkVRLVNBRi0wMDEiLCAiVGhlIGFpcmNyYWZ0IFNIQUxMIGltcGxlbWVudCBwcmUtYXJtIGNoZWNrcywgYSBjb25maWd1cmFibGUgZ2VvZmVuY2UvbWF4LWRpc3RhbmNlIGZhaWxzYWZlIHdoZXJlIEdQUyBpcyBmaXR0ZWQsIGFuZCBTSEFMTCBiZSBvcGVyYXRlZCB1bmRlciBGQUEgcmVnaXN0cmF0aW9uIGFuZCBSZW1vdGUgSUQgcnVsZXMgYXQgYSBzYW5jdGlvbmVkIHNpdGUgZm9yIHNwZWVkIHJ1bnMuIFZlcmlmaWNhdGlvbjogaW5zcGVjdGlvbiArIGZhaWxzYWZlIHRlc3QuIl0pOwogIGlmIChpbnAuc3R5bGUgPT09ICJyYWNlIikgcmVxcy5wdXNoKFsiUkVRLVBSRi0wMDQiLCAiRm9yIHByZWNpc2lvbiByYWNpbmcsIHRoZSB0dW5lIFNIQUxMIHByaW9yaXRpc2Ugcm90YXRpb25hbCByZXNwb25zZTogZ3lybyBsb29wIDgga0h6LCBQSUQgbG9vcCA4IGtIeiwgZHluYW1pYyBpZGxlIGVuYWJsZWQsIGFuZCBwcm9wZWxsZXJzIFNIQUxMIGJlIHRyaS1ibGFkZSBmb3IgY29ybmVyaW5nIGJpdGUuIFZlcmlmaWNhdGlvbjogcGlsb3QgZXZhbHVhdGlvbiBvbiBhIHRpbWVkIGNvdXJzZS4iXSk7CiAgaWYgKGlucC5zdHlsZSA9PT0gImxvbmdyYW5nZSIpIHJlcXMucHVzaChbIlJFUS1QUkYtMDA1IiwgIkZvciBsb25nLXJhbmdlIHNwZWVkLCB0aGUgYnVpbGQgU0hBTEwgY2FycnkgYSBkaXJlY3Rpb25hbCBvciBoaWdoLWdhaW4gcGF0Y2ggYW50ZW5uYSBvcHRpb24gYW5kIHJldHVybi10by1ob21lIFNIQUxMIGJlIGNvbmZpZ3VyZWQgYW5kIHRlc3RlZCBiZWZvcmUgYW55IGJleW9uZC12aXN1YWwtcmFuZ2UtYWRqYWNlbnQgZmxpZ2h0ICh3aXRoaW4gbGVnYWwgbGltaXRzKS4gVmVyaWZpY2F0aW9uOiBSVEggdGVzdCBhdCA1MDAgbS4iXSk7CiAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoInJlcUxpc3QiKS5pbm5lckhUTUwgPSByZXFzLm1hcCgoW2lkLCB0eHRdKSA9PgogICAgYDxsaT48c3BhbiBjbGFzcz0icmlkIj4ke2lkfTwvc3Bhbj4g4oCUICR7dHh0fTwvbGk+YCkuam9pbigiIik7CgogIGRyYXdEcm9uZShjbHMsIGlucCk7Cn0KCmZ1bmN0aW9uIGRyYXdEcm9uZShjbHMsIGlucCl7CiAgY29uc3QgVyA9IDUyMCwgSCA9IDQzMCwgY3ggPSBXLzIsIGN5ID0gSC8yICsgNjsKICBjb25zdCBweFBlck1tID0gMS4wNTsKICBjb25zdCBoYWxmID0gY2xzLmZyYW1lLndoZWVsYmFzZSAvIDIgKiBweFBlck1tICogMC43MDcxOyAvLyBYLXF1YWQgYXJtIGVuZHBvaW50cwogIGNvbnN0IHByb3BSID0gY2xzLnByb3BzLmRpYSAqIDI1LjQgLyAyICogcHhQZXJNbSAqIDAuOTI7CiAgY29uc3QgbW90b3JzID0gW1stMSwtMV0sWzEsLTFdLFstMSwxXSxbMSwxXV0ubWFwKChbc3gsc3ldKSA9PiBbY3ggKyBzeCpoYWxmLCBjeSArIHN5KmhhbGZdKTsKICBjb25zdCBzcGVlZEh1ZSA9IGlucC50b3BTcGVlZCA+IDIxMCA/ICIjZmY1ZDVkIiA6IGlucC50b3BTcGVlZCA+IDE2MCA/ICIjZmZiMDIwIiA6ICIjMzlkMGZmIjsKICBsZXQgcyA9IGA8c3ZnIHZpZXdCb3g9IjAgMCAke1d9ICR7SH0iIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0iVG9wLWRvd24gdmlldyBvZiB0aGUgZGVzaWduZWQgZHJvbmUiPmA7CiAgcyArPSBgPGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJkaXNjIiBjeD0iNTAlIiBjeT0iNTAlIj48c3RvcCBvZmZzZXQ9IjcwJSIgc3RvcC1jb2xvcj0iI2ZmZmZmZiIgc3RvcC1vcGFjaXR5PSIwLjA1Ii8+PHN0b3Agb2Zmc2V0PSI5NiUiIHN0b3AtY29sb3I9IiNmZmZmZmYiIHN0b3Atb3BhY2l0eT0iMC4xNiIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2ZmZmZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD48L2RlZnM+YDsKICAvLyBhcm1zCiAgZm9yIChjb25zdCBbbXgsbXldIG9mIG1vdG9ycykgcyArPSBgPGxpbmUgeDE9IiR7Y3h9IiB5MT0iJHtjeX0iIHgyPSIke214fSIgeTI9IiR7bXl9IiBzdHJva2U9IiMzYTQ2NWEiIHN0cm9rZS13aWR0aD0iMTMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPmA7CiAgLy8gcHJvcCBkaXNjcwogIGZvciAoY29uc3QgW214LG15XSBvZiBtb3RvcnMpIHMgKz0gYDxjaXJjbGUgY3g9IiR7bXh9IiBjeT0iJHtteX0iIHI9IiR7cHJvcFJ9IiBmaWxsPSJ1cmwoI2Rpc2MpIiBzdHJva2U9IiM4ZmEzYmYiIHN0cm9rZS1vcGFjaXR5PSIwLjM1Ii8+YDsKICBpZiAoY2xzLm1vdG9ycy5jb3VudCA9PT0gOCkgZm9yIChjb25zdCBbbXgsbXldIG9mIG1vdG9ycykgcyArPSBgPGNpcmNsZSBjeD0iJHtteH0iIGN5PSIke215fSIgcj0iJHtwcm9wUiowLjU1fSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOGZhM2JmIiBzdHJva2Utb3BhY2l0eT0iMC40IiBzdHJva2UtZGFzaGFycmF5PSI0IDQiLz5gOwogIC8vIGJvZHkgKyBjYW5vcHkKICBzICs9IGA8cmVjdCB4PSIke2N4LTUyfSIgeT0iJHtjeS0zMH0iIHdpZHRoPSIxMDQiIGhlaWdodD0iNjAiIHJ4PSIxNiIgZmlsbD0iIzIzMmQzZiIgc3Ryb2tlPSIke3NwZWVkSHVlfSIgc3Ryb2tlLXdpZHRoPSIyIi8+YDsKICBzICs9IGA8ZWxsaXBzZSBjeD0iJHtjeH0iIGN5PSIke2N5LTR9IiByeD0iMzAiIHJ5PSIxNyIgZmlsbD0iIzJlM2E0ZiIgc3Ryb2tlPSIjNGE1YTc1Ii8+YDsKICAvLyBiYXR0ZXJ5CiAgcyArPSBgPHJlY3QgeD0iJHtjeC0xNX0iIHk9IiR7Y3ktMjR9IiB3aWR0aD0iMzAiIGhlaWdodD0iNDgiIHJ4PSI0IiBmaWxsPSIjMzk0NjVlIiBzdHJva2U9IiM1YTZjOGEiLz48dGV4dCB4PSIke2N4fSIgeT0iJHtjeSs0fSIgZmlsbD0iI2NmZTBmNCIgZm9udC1zaXplPSIxMCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+JHtjbHMuY2VsbHN9UzwvdGV4dD5gOwogIC8vIG1vdG9ycwogIGZvciAoY29uc3QgW214LG15XSBvZiBtb3RvcnMpIHMgKz0gYDxjaXJjbGUgY3g9IiR7bXh9IiBjeT0iJHtteX0iIHI9IjkiIGZpbGw9IiMxNjFjMjYiIHN0cm9rZT0iJHtzcGVlZEh1ZX0iIHN0cm9rZS13aWR0aD0iMiIvPmA7CiAgLy8gY2FtZXJhIChmcm9udCA9IHVwKQogIHMgKz0gYDxjaXJjbGUgY3g9IiR7Y3h9IiBjeT0iJHtjeS0zMH0iIHI9IjYiIGZpbGw9IiR7c3BlZWRIdWV9Ii8+PHRleHQgeD0iJHtjeH0iIHk9IiR7Y3ktNDR9IiBmaWxsPSIjOWFhN2JhIiBmb250LXNpemU9IjExIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5GUFYgQ0FNRVJBIMK3IEZST05UPC90ZXh0PmA7CiAgLy8gZGltZW5zaW9uIGxpbmU6IHdoZWVsYmFzZSBkaWFnb25hbCBiZXR3ZWVuIHR3byBtb3RvcnMKICBjb25zdCBbeDEseTFdID0gbW90b3JzWzBdLCBbeDIseTJdID0gbW90b3JzWzNdOwogIHMgKz0gYDxsaW5lIHgxPSIke3gxfSIgeTE9IiR7eTErcHJvcFIrMTR9IiB4Mj0iJHt4Mn0iIHkyPSIke3kyK3Byb3BSKzE0fSIgc3Ryb2tlPSIjNWE2YzhhIiBzdHJva2UtZGFzaGFycmF5PSIzIDMiLz48dGV4dCB4PSIke2N4fSIgeT0iJHt5Mitwcm9wUiszMH0iIGZpbGw9IiM5YWE3YmEiIGZvbnQtc2l6ZT0iMTEiIHRleHQtYW5jaG9yPSJtaWRkbGUiPndoZWVsYmFzZSAke2Nscy5mcmFtZS53aGVlbGJhc2V9IG1tIMK3ICR7Y2xzLnByb3BzLmRpYX0iIHByb3BzPC90ZXh0PmA7CiAgcyArPSBgPHRleHQgeD0iJHtjeH0iIHk9IjI0IiBmaWxsPSIjZThlZGY0IiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iNzAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4ke2Nscy5sYWJlbC50b1VwcGVyQ2FzZSgpfTwvdGV4dD5gOwogIHMgKz0gYDx0ZXh0IHg9IiR7Y3h9IiB5PSI0MiIgZmlsbD0iJHtzcGVlZEh1ZX0iIGZvbnQtc2l6ZT0iMTIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPnRhcmdldCAke2lucC50b3BTcGVlZH0ga20vaCR7aW5wLnBheWxvYWQgPyAiIMK3IHBheWxvYWQgIiArIGlucC5wYXlsb2FkICsgIiBnIiA6ICIifTwvdGV4dD5gOwogIHMgKz0gYDwvc3ZnPmA7CiAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoImRyb25lU3ZnIikuaW5uZXJIVE1MID0gczsKfQoKZm9yIChjb25zdCBpZCBvZiBbInRvcFNwZWVkIiwiZmxpZ2h0VGltZSIsInBheWxvYWQiLCJzdHlsZSIsImZwdiIsImdwcyIsImJ1ZGdldCJdKQogIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKGlkKS5hZGRFdmVudExpc3RlbmVyKCJpbnB1dCIsIHJlbmRlcik7CmRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJkZXNpZ25CdG4iKS5hZGRFdmVudExpc3RlbmVyKCJjbGljayIsIHJlbmRlcik7CnJlbmRlcigpOwo=
+"use strict";
+/* DroneForge sizing engine.
+   Physics: drag-limited top speed. Required thrust in forward flight
+   T_req(v) = sqrt( F_drag(v)^2 + (m g)^2 ),  F_drag = 0.5 * rho * Cd * A * v^2.
+   Available thrust falls off with airspeed toward the prop's pitch speed:
+   T_av(v) = T_static * max(0, 1 - v / v_pitch).
+   Estimated Vmax = largest v where T_av(v) >= T_req(v). Estimates, not guarantees. */
+
+const RHO = 1.225, G = 9.81;
+
+const CLASSES = [
+  { id:"5in", label:'5" freestyle/race class', maxSpeedKmh:130,
+    frame:{name:'Apex-style 5" carbon frame, 5 mm arms', price:89.00, wheelbase:225, weight:118},
+    motors:{name:"2207 1960KV brushless motor", price:24.99, count:4, weight:32, staticThrust:1750},
+    stack:{name:"F7 flight controller + 60A 4-in-1 ESC stack (6S)", price:139.00, escA:60},
+    props:{name:'5.1" tri-blade propellers, 4.3" pitch (set of 4)', price:4.49, dia:5.1, pitch:4.3},
+    cells:6, frontal:0.0075, cd:0.95 },
+  { id:"6in", label:'6" speed class', maxSpeedKmh:175,
+    frame:{name:'Streamlined 6" carbon speed frame, 6 mm arms', price:119.00, wheelbase:260, weight:142},
+    motors:{name:"2306 1750KV brushless motor", price:22.99, count:4, weight:34, staticThrust:1980},
+    stack:{name:"F7 flight controller + 65A 4-in-1 ESC stack (6S)", price:149.00, escA:65},
+    props:{name:'6" bi-blade speed propellers, 4.6" pitch (set of 4)', price:5.49, dia:6.0, pitch:4.6},
+    cells:6, frontal:0.0085, cd:0.92 },
+  { id:"7in", label:'7" long-range speed class', maxSpeedKmh:215,
+    frame:{name:'Aero 7" carbon frame, enclosed canopy', price:149.00, wheelbase:295, weight:168},
+    motors:{name:"2806.5 1300KV brushless motor", price:29.99, count:4, weight:48, staticThrust:2650},
+    stack:{name:"H7 flight controller + 80A 4-in-1 ESC stack (8S)", price:189.00, escA:80},
+    props:{name:'7" bi-blade propellers, 5.2" pitch (set of 4)', price:6.99, dia:7.0, pitch:5.2},
+    cells:8, frontal:0.0095, cd:0.88 },
+  { id:"x8", label:'7" X8 competition speed class', maxSpeedKmh:280,
+    frame:{name:'X8 coaxial speed frame, full aero canopy', price:229.00, wheelbase:300, weight:215},
+    motors:{name:"2806.5 1500KV brushless motor (coaxial pair)", price:29.99, count:8, weight:48, staticThrust:2400},
+    stack:{name:"H7 flight controller + dual 80A 4-in-1 ESC stacks (8S)", price:329.00, escA:80},
+    props:{name:'7" bi-blade propellers, 5.6" pitch (set of 4)', price:6.99, dia:7.0, pitch:5.6},
+    cells:8, frontal:0.0105, cd:0.85 },
+];
+
+const BATTERIES = [ // per class id, ascending capacity
+  { cls:"5in", name:"6S 1300 mAh LiPo, 130C", mah:1300, price:32.99, weight:208 },
+  { cls:"5in", name:"6S 1500 mAh LiPo, 130C", mah:1500, price:36.99, weight:238 },
+  { cls:"6in", name:"6S 1500 mAh LiPo, 130C", mah:1500, price:36.99, weight:238 },
+  { cls:"6in", name:"6S 1800 mAh LiPo, 120C", mah:1800, price:44.99, weight:282 },
+  { cls:"7in", name:"8S 1800 mAh LiPo, 120C", mah:1800, price:59.99, weight:342 },
+  { cls:"7in", name:"8S 2200 mAh LiPo, 120C", mah:2200, price:69.99, weight:408 },
+  { cls:"x8",  name:"8S 2200 mAh LiPo, 120C", mah:2200, price:69.99, weight:408 },
+  { cls:"x8",  name:"8S 2600 mAh LiPo, 110C", mah:2600, price:82.99, weight:472 },
+];
+
+const EXTRAS = {
+  fpvCam:{name:"Digital FPV air unit + camera (DJI O4 class)", price:229.00, weight:32},
+  fpvCamAnalog:{name:"Analog FPV camera + 800 mW VTX", price:64.98, weight:18},
+  gps:{name:"M10 GPS module with compass (for Kalman speed telemetry)", price:29.99, weight:12},
+  rx:{name:"ExpressLRS 2.4 GHz receiver", price:14.99, weight:2},
+  buzzer:{name:"Self-powered lost-model buzzer", price:12.99, weight:6},
+  hardware:{name:"Hardware kit: straps, TPU mounts, props nuts, threadlocker", price:19.99, weight:40},
+  mount:{name:"TPU action-camera mount, 20° wedge", price:9.99, weight:14},
+};
+
+function pitchSpeed(cls){
+  const kv = cls.id==="5in"?1960: cls.id==="6in"?1750: cls.id==="7in"?1300:1500;
+  const volts = cls.cells * 4.2;
+  const rpm = kv * volts * 0.82;                 // loaded rpm estimate
+  return rpm * cls.props.pitch * 0.0254 / 60 * 0.62; // m/s, with slip factor
+}
+
+function estimateVmax(cls, auwKg){
+  const Tstatic = cls.motors.staticThrust * cls.motors.count / 1000 * G; // N
+  const vp = pitchSpeed(cls);
+  let vmax = 0;
+  for (let v = 0; v <= 95; v += 0.25){
+    const drag = 0.5 * RHO * cls.cd * cls.frontal * v * v;
+    const req = Math.sqrt(drag*drag + Math.pow(auwKg*G,2));
+    const av = Tstatic * Math.max(0, 1 - v / vp);
+    if (av >= req) vmax = v; else if (v > 5) break;
+  }
+  return vmax * 3.6; // km/h
+}
+
+function pickClass(targetKmh, style){
+  let start = targetKmh <= 130 ? 0 : targetKmh <= 175 ? 1 : targetKmh <= 215 ? 2 : 3;
+  if (style === "longrange") start = Math.max(start, 2);
+  return start;
+}
+
+function design(inp){
+  let ci = pickClass(inp.topSpeed, inp.style);
+  let result = null;
+  while (ci < CLASSES.length){
+    const cls = CLASSES[ci];
+    // pick battery: smallest that meets cruise time, else largest
+    const bats = BATTERIES.filter(b => b.cls === cls.id);
+    let chosen = null, auw = 0, cruiseMin = 0;
+    for (const bat of bats){
+      const a = auwKg(cls, bat, inp);
+      const t = cruiseMinutes(cls, bat, a);
+      if (t >= inp.flightTime){ chosen = bat; auw = a; cruiseMin = t; break; }
+      if (!chosen || t > cruiseMin){ chosen = bat; auw = a; cruiseMin = t; }
+    }
+    const vmax = estimateVmax(cls, auw);
+    result = { cls, bat: chosen, auw, cruiseMin, vmax };
+    if (vmax >= inp.topSpeed || ci === CLASSES.length - 1) break;
+    ci++;
+  }
+  return result;
+}
+
+function auwKg(cls, bat, inp){
+  let g = cls.frame.weight + cls.motors.weight * cls.motors.count + 95 /*stack+rx+wiring*/
+        + bat.weight + inp.payload + 60 /*props, hardware, misc*/;
+  if (inp.fpv) g += EXTRAS.fpvCam.weight;
+  if (inp.gps) g += EXTRAS.gps.weight;
+  return g / 1000;
+}
+
+function cruiseMinutes(cls, bat, auw){
+  const volts = cls.cells * 3.7;
+  const wh = bat.mah / 1000 * volts;
+  const hoverW = 135 * Math.pow(auw, 1.35);      // empirical for 5–7" builds
+  const cruiseW = hoverW * 1.3;
+  return wh * 0.8 / cruiseW * 60;
+}
+
+function money(n){ return "$" + n.toFixed(2); }
+
+function render(){
+  const inp = {
+    topSpeed:+document.getElementById("topSpeed").value,
+    flightTime:+document.getElementById("flightTime").value,
+    payload:+document.getElementById("payload").value,
+    style:document.getElementById("style").value,
+    fpv:document.getElementById("fpv").checked,
+    gps:document.getElementById("gps").checked,
+    budget:parseFloat(document.getElementById("budget").value) || 0,
+  };
+  document.getElementById("speedOut").textContent = inp.topSpeed + " km/h";
+  document.getElementById("timeOut").textContent = inp.flightTime + " min";
+  document.getElementById("payloadOut").textContent = inp.payload + " g";
+
+  const d = design(inp), cls = d.cls;
+  const Tstatic = cls.motors.staticThrust * cls.motors.count / 1000; // kgf
+  const tw = Tstatic / d.auw;
+  const shortfall = d.vmax < inp.topSpeed;
+
+  /* ---- BOM ---- */
+  const lines = [];
+  const add = (part, item, qty, unit) => lines.push({part, item, qty, unit, total: qty * unit});
+  add("Airframe", cls.frame.name, 1, cls.frame.price);
+  add("Motors", cls.motors.name, cls.motors.count, cls.motors.price);
+  add("Flight controller + ESC", cls.stack.name, 1, cls.stack.price);
+  add("Propellers", cls.props.name + " — 3 sets (1 fitted + 2 spares)", 3, cls.props.price);
+  add("Battery", d.bat.name + " — 2 packs", 2, d.bat.price);
+  if (inp.fpv) add("FPV system", inp.topSpeed > 200 ? EXTRAS.fpvCamAnalog.name : EXTRAS.fpvCam.name, 1,
+                   inp.topSpeed > 200 ? EXTRAS.fpvCamAnalog.price : EXTRAS.fpvCam.price);
+  if (inp.gps) add("Navigation", EXTRAS.gps.name, 1, EXTRAS.gps.price);
+  add("Receiver", EXTRAS.rx.name, 1, EXTRAS.rx.price);
+  add("Safety", EXTRAS.buzzer.name, 1, EXTRAS.buzzer.price);
+  if (inp.payload >= 100) add("Payload mount", EXTRAS.mount.name, 1, EXTRAS.mount.price);
+  add("Consumables", EXTRAS.hardware.name, 1, EXTRAS.hardware.price);
+
+  const total = lines.reduce((s,l) => s + l.total, 0);
+  document.getElementById("bomBody").innerHTML = lines.map(l =>
+    `<tr><td>${l.part}</td><td>${l.item}</td><td>${l.qty}</td><td>${money(l.unit)}</td><td>${money(l.total)}</td></tr>`).join("");
+  const totEl = document.getElementById("bomTotal");
+  totEl.textContent = money(total);
+  totEl.classList.toggle("over", inp.budget > 0 && total > inp.budget);
+  document.getElementById("budgetMsg").textContent =
+    inp.budget > 0 ? (total > inp.budget
+      ? `Over your ${money(inp.budget)} cap by ${money(total - inp.budget)}. Meeting the speed target drives the cost — lower the target or raise the cap.`
+      : `Inside your ${money(inp.budget)} cap by ${money(inp.budget - total)}.`) : "";
+
+  /* ---- Headline stats ---- */
+  document.getElementById("headlineStats").innerHTML = [
+    [Math.round(d.vmax) + " km/h", "est. top speed"],
+    [tw.toFixed(1) + " : 1", "thrust-to-weight"],
+    [Math.round(d.auw * 1000) + " g", "all-up weight"],
+    [d.cruiseMin.toFixed(0) + " min", "cruise endurance"],
+    [cls.frame.wheelbase + " mm", "wheelbase"],
+    [cls.cells + "S", "battery"],
+  ].map(([b,s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
+
+  /* ---- Requirements ---- */
+  const reqs = [
+    ["REQ-PRF-001", `The aircraft SHALL achieve a level-flight top speed of at least ${inp.topSpeed} km/h at maximum take-off weight, sea level, ISA conditions. Estimated performance of this configuration: ${Math.round(d.vmax)} km/h (${shortfall ? "SHORTFALL — no catalog configuration reaches the target; treat target as a stretch goal or relax it" : "margin " + Math.round(d.vmax - inp.topSpeed) + " km/h"}). Verification: flight test with GPS ground-speed logging.`],
+    ["REQ-PRF-002", `Static thrust-to-weight ratio SHALL be at least ${Math.max(4, Math.floor(tw))}:1 at full throttle. This configuration: ${tw.toFixed(1)}:1 (${cls.motors.count} × ${cls.motors.staticThrust} g motors). Verification: bench thrust stand.`],
+    ["REQ-PRF-003", `Cruise endurance SHALL be at least ${inp.flightTime} min at 40% throttle with the selected pack. Estimated: ${d.cruiseMin.toFixed(0)} min on the ${d.bat.name}. Verification: timed flight test.`],
+    ["REQ-STR-001", `The airframe SHALL be a ${cls.label} with ${cls.frame.wheelbase} mm wheelbase, carbon construction, sized for ${cls.props.dia}" propellers with at least 8 mm tip clearance. Verification: inspection.`],
+    ["REQ-PWR-001", `The power system SHALL use a ${cls.cells}S LiPo of at least ${d.bat.mah} mAh and 110C discharge rating; the ESC stack SHALL sustain ${cls.stack.escA} A per channel with active current limiting. Verification: analysis + bench load test.`],
+    ["REQ-MASS-001", `All-up weight SHALL NOT exceed ${Math.round(d.auw * 1000)} g including a ${inp.payload} g payload. Verification: scale.`],
+  ];
+  if (inp.gps) reqs.push(["REQ-EST-001", "State estimation SHALL fuse GPS position/velocity with IMU acceleration in a Kalman filter (constant-acceleration model, GPS at 10 Hz, IMU at 200 Hz) and SHALL report ground speed accurate to ±0.5 m/s for top-speed verification runs. Reference implementation: src/kalman_drone.py. Verification: logged comparison against GPS Doppler speed."]);
+  if (inp.fpv) reqs.push(["REQ-CTL-002", "The FPV link SHALL sustain usable video at 1 km line-of-sight in an open field; control link SHALL be ExpressLRS 2.4 GHz with failsafe set to drop-and-disarm on link loss. Verification: range test."]);
+  reqs.push(["REQ-SAF-001", "The aircraft SHALL implement pre-arm checks, a configurable geofence/max-distance failsafe where GPS is fitted, and SHALL be operated under FAA registration and Remote ID rules at a sanctioned site for speed runs. Verification: inspection + failsafe test."]);
+  if (inp.style === "race") reqs.push(["REQ-PRF-004", "For precision racing, the tune SHALL prioritise rotational response: gyro loop 8 kHz, PID loop 8 kHz, dynamic idle enabled, and propellers SHALL be tri-blade for cornering bite. Verification: pilot evaluation on a timed course."]);
+  if (inp.style === "longrange") reqs.push(["REQ-PRF-005", "For long-range speed, the build SHALL carry a directional or high-gain patch antenna option and return-to-home SHALL be configured and tested before any beyond-visual-range-adjacent flight (within legal limits). Verification: RTH test at 500 m."]);
+  document.getElementById("reqList").innerHTML = reqs.map(([id, txt]) =>
+    `<li><span class="rid">${id}</span> — ${txt}</li>`).join("");
+
+  drawDrone(cls, inp);
+}
+
+function drawDrone(cls, inp){
+  const W = 520, H = 430, cx = W/2, cy = H/2 + 6;
+  const pxPerMm = 1.05;
+  const half = cls.frame.wheelbase / 2 * pxPerMm * 0.7071; // X-quad arm endpoints
+  const propR = cls.props.dia * 25.4 / 2 * pxPerMm * 0.92;
+  const motors = [[-1,-1],[1,-1],[-1,1],[1,1]].map(([sx,sy]) => [cx + sx*half, cy + sy*half]);
+  const speedHue = inp.topSpeed > 210 ? "#ff5d5d" : inp.topSpeed > 160 ? "#ffb020" : "#39d0ff";
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Top-down view of the designed drone">`;
+  s += `<defs><radialGradient id="disc" cx="50%" cy="50%"><stop offset="70%" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="96%" stop-color="#ffffff" stop-opacity="0.16"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/></radialGradient></defs>`;
+  // arms
+  for (const [mx,my] of motors) s += `<line x1="${cx}" y1="${cy}" x2="${mx}" y2="${my}" stroke="#3a465a" stroke-width="13" stroke-linecap="round"/>`;
+  // prop discs
+  for (const [mx,my] of motors) s += `<circle cx="${mx}" cy="${my}" r="${propR}" fill="url(#disc)" stroke="#8fa3bf" stroke-opacity="0.35"/>`;
+  if (cls.motors.count === 8) for (const [mx,my] of motors) s += `<circle cx="${mx}" cy="${my}" r="${propR*0.55}" fill="none" stroke="#8fa3bf" stroke-opacity="0.4" stroke-dasharray="4 4"/>`;
+  // body + canopy
+  s += `<rect x="${cx-52}" y="${cy-30}" width="104" height="60" rx="16" fill="#232d3f" stroke="${speedHue}" stroke-width="2"/>`;
+  s += `<ellipse cx="${cx}" cy="${cy-4}" rx="30" ry="17" fill="#2e3a4f" stroke="#4a5a75"/>`;
+  // battery
+  s += `<rect x="${cx-15}" y="${cy-24}" width="30" height="48" rx="4" fill="#39465e" stroke="#5a6c8a"/><text x="${cx}" y="${cy+4}" fill="#cfe0f4" font-size="10" text-anchor="middle">${cls.cells}S</text>`;
+  // motors
+  for (const [mx,my] of motors) s += `<circle cx="${mx}" cy="${my}" r="9" fill="#161c26" stroke="${speedHue}" stroke-width="2"/>`;
+  // camera (front = up)
+  s += `<circle cx="${cx}" cy="${cy-30}" r="6" fill="${speedHue}"/><text x="${cx}" y="${cy-44}" fill="#9aa7ba" font-size="11" text-anchor="middle">FPV CAMERA · FRONT</text>`;
+  // dimension line: wheelbase diagonal between two motors
+  const [x1,y1] = motors[0], [x2,y2] = motors[3];
+  s += `<line x1="${x1}" y1="${y1+propR+14}" x2="${x2}" y2="${y2+propR+14}" stroke="#5a6c8a" stroke-dasharray="3 3"/><text x="${cx}" y="${y2+propR+30}" fill="#9aa7ba" font-size="11" text-anchor="middle">wheelbase ${cls.frame.wheelbase} mm · ${cls.props.dia}" props</text>`;
+  s += `<text x="${cx}" y="24" fill="#e8edf4" font-size="15" font-weight="700" text-anchor="middle">${cls.label.toUpperCase()}</text>`;
+  s += `<text x="${cx}" y="42" fill="${speedHue}" font-size="12" text-anchor="middle">target ${inp.topSpeed} km/h${inp.payload ? " · payload " + inp.payload + " g" : ""}</text>`;
+  s += `</svg>`;
+  document.getElementById("droneSvg").innerHTML = s;
+}
+
+for (const id of ["topSpeed","flightTime","payload","style","fpv","gps","budget"])
+  document.getElementById(id).addEventListener("input", render);
+document.getElementById("designBtn").addEventListener("click", render);
+render();

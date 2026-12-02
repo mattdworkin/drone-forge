@@ -12,6 +12,13 @@ Open `index.html` in a browser (or the GitHub Pages site for this repo) and set:
 - **Mission style** — top-speed runs, precision racing, freestyle, or long-range speed
 - **Options** — FPV system, GPS with Kalman-fused speed telemetry, budget cap
 
+**There are no limits on the inputs.** The designer is *generative*, not a catalog picker: prop diameter and pitch, motor count (4–16), cell count, frame size and even battery chemistry are all derived from your numbers. Push a parameter to an extreme and the machine bends to compensate — more motors, bigger props, higher-pitch propellers, prototype lithium-sulfur or solid-state packs. Push far enough and it tells you, in a **feasibility verdict**, exactly which wall you hit:
+
+- **Buildable today** — catalog part classes
+- **Custom / prototype parts** — buildable, not off the shelf
+- **Beyond catalog** — an extrapolated design, parts generated and priced as custom work
+- **Physics wall** — drag power (grows with v³), propeller tip Mach (~0.85 is where props fall apart), or battery specific energy (Wh/kg — the number that decides whether an electric aircraft can exist at all)
+
 You get back:
 
 1. **The machine, drawn** — a top-down rendering of the selected configuration (frame class, wheelbase, prop size, battery) that changes with your inputs
@@ -26,7 +33,7 @@ Top speed is drag-limited, so the engine works the physics, not a lookup table:
 - Required thrust in forward flight: `T_req(v) = sqrt( F_drag(v)^2 + (m·g)^2 )`, with `F_drag = ½·ρ·Cd·A·v²`
 - Available thrust falls off with airspeed toward the propeller's pitch speed (from motor KV, pack voltage and prop pitch)
 - Estimated Vmax is the largest `v` where available thrust still meets required thrust
-- If a frame class can't reach your target, the engine steps up a class — 5″ → 6″ → 7″ → 7″ X8 coaxial — and says so in the requirements
+- If a configuration can't reach your target, the engine escalates — more motors, larger or higher-pitch props, more cells, better battery chemistry — and the requirements include a limit analysis naming the binding constraint when it can't get there
 
 Estimates, not guarantees: real top speed depends on tune, battery sag, wind and build quality.
 

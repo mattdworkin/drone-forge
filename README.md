@@ -25,6 +25,7 @@ You get back:
 2. **Headline numbers** — estimated top speed, thrust-to-weight, all-up weight, cruise endurance
 3. **Derived requirements** — REQ-numbered, system-engineering style statements (performance, structure, power, mass, estimation, safety), each with a verification method
 4. **A bill of materials** — every part named and priced, quantities included, with the **total cost kept in plain sight**
+5. **Real-world matches** — there is no open parts-catalog API for this industry, so the app carries a curated set of *verified* real products (checked Dec 2026: iFlight, T-Motor, SpeedyBee, HQProp, Gens Ace/Tattu, DJI, ImpulseRC). Whenever the generated spec lands inside a real product's envelope, the BOM swaps that product in at its real listed price, tagged `real product`, with a link to its page at the maker/store. A matches panel also names the **closest complete drone you can buy** (e.g. iFlight Nazgul Evoque F5, factory-rated at 190 km/h) and states plainly which components have no real counterpart at extreme settings
 
 ## How it sizes a drone
 

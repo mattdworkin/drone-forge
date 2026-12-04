@@ -148,3 +148,10 @@ code{color:var(--accent)}
 .fpctl{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
 .fpctl select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:14px}
 .framepanel .note{margin:10px 0 0}
+
+/* ---------- fit report panel ---------- */
+.fitpanel{margin-top:14px;background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:12px 14px}
+.fitpanel h3{margin:0 0 8px;font-size:15px}
+.fitpanel p{margin:0 0 6px;font-size:13.5px;line-height:1.55;color:var(--text)}
+.fitpanel p span{color:var(--muted)}
+.fitpanel button{margin-top:8px}

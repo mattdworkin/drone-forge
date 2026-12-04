@@ -806,5 +806,8 @@ function applyShareLink(){
   } catch (e) { /* a malformed link just opens the default forge */ }
 }
 applyShareLink();
+// Pasting a build link into an already-open DroneForge tab is a
+// same-document navigation (no reload) — catch it and rebuild.
+window.addEventListener("hashchange", () => { applyShareLink(); render(); });
 
 render();

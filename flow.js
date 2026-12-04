@@ -147,4 +147,5 @@
   paint();
   // a shared build link lands on the machine it describes, not step 1
   if (/#b=/.test(location.hash || "")) go(3);
+  window.addEventListener("hashchange", () => { if (/#b=/.test(location.hash || "")) go(3); });
 })();

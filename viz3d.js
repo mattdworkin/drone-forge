@@ -215,6 +215,6 @@ window.DroneViz = (function(){
 
   return {
     available: true,
-    update(c, inp, d){ try { build(c, inp, d); } catch (e) { /* never break the page over the view */ } },
+    update(c, inp, d){ try { build(c, inp, d); } catch (e) { if (caption) caption.textContent = "3D view error: " + (e && e.message); if (window.console) console.error("DroneViz build failed", e); } },
   };
 })();

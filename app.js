@@ -55,17 +55,43 @@ const CATALOG = {
   stack: { name:"SpeedyBee F405 V4 BLS 55A stack (3–6S)", maker:"SpeedyBee (official store)", price:65.99, url:"https://www.speedybee.com/speedybee-f405-v4-bls-55a-30x30-fc-esc-stack/", maxCells:6, escA:55, mountMm:30.5 },
 };
 let CAT = null;   // catalog-mode result for the current render (null in generative mode)
-let STLINFO = null;   // user's uploaded frame model: { name, sizeMm, volumeCm3, triCount }
+let STLINFO = null;   // user's uploaded frame model: { name, sizeMm, volumeCm3, triCount, mounts }
 const STL_MATS = { pla:["PLA", 1.24], petg:["PETG", 1.27], abs:["ABS", 1.05], tpu:["TPU", 1.21], carbon:["carbon plate", 1.55] };
 const stlPrintG = () => STLINFO ? STLINFO.volumeCm3 * (STL_MATS[($("stlMat") || {}).value] || STL_MATS.pla)[1] * 0.6 : 0;
+
+/* The uploaded frame as a design constraint set. When a frame model is
+   loaded, the solver designs AROUND it: detected motor mounts lock the
+   motor count (high-confidence reads only — low-confidence reads cap
+   props and wheelbase but leave the count to the user's override),
+   prop diameter is capped by the frame's motor spacing, the wheelbase
+   is the frame's, and the printed weight replaces the modeled frame. */
+function currentFrame(){
+  if (!STLINFO) return null;
+  const m = STLINFO.mounts;
+  const sel = ($("frameMotors") || {}).value || "auto";
+  const impliedWb = Math.hypot(STLINFO.sizeMm.x, STLINFO.sizeMm.z);
+  let n = null, wbMm, maxPropIn, detected = false, conf = null;
+  if (m && m.count){
+    detected = true; conf = m.confidence;
+    wbMm = m.wheelbaseMm; maxPropIn = m.maxPropIn;
+    if (sel !== "auto") n = +sel;
+    else if (m.confidence === "high") n = m.count;
+  } else {
+    wbMm = Math.round(impliedWb);
+    maxPropIn = Math.round(impliedWb / (25.4 * 1.66) * 10) / 10;
+    if (sel !== "auto") n = +sel;
+  }
+  return { n, wbMm, maxPropIn, printG: stlPrintG(), detected, conf };
+}
 
 /* Evaluate one concrete catalog combination with the same physics as the
    generative model, but real masses and the motor's measured thrust. */
 function catalogDesign(F, M, P, B, inp){
   const n = 4, cells = B.cells, kv = M.kv, dIn = P.dIn;
   const modeledG = dryMassKg(n, dIn, inp) * 1000;
-  const modeledFM = frameMassG(wheelbaseMm(dIn, n), n) * bodyOf(inp).frameMassMul + motorMassG(dIn) * n;
-  const dryKg = (modeledG - modeledFM + F.massG + M.massG * n) / 1000;
+  const modeledFrameG = inp.frame ? inp.frame.printG : frameMassG(wheelbaseMm(dIn, n), n) * bodyOf(inp).frameMassMul;
+  const modeledFM = modeledFrameG + motorMassG(dIn) * n;
+  const dryKg = (modeledG - modeledFM + (inp.frame ? inp.frame.printG : F.massG) + M.massG * n) / 1000;
   const auwKg = dryKg + B.massG / 1000;
   const bs = bodyOf(inp);
   const aero = inp.topSpeed > 200 || inp.style === "longrange";
@@ -85,15 +111,18 @@ function catalogDesign(F, M, P, B, inp){
     if (Tstatic * Math.max(0, 1 - v / vp) >= req) vmax = v; else if (v > 5) break;
   }
   const estFlightMin = B.wh * 0.8 / (hoverW(auwKg) * 1.25) * 60;
-  const cfg = { n, dIn, pitchRatio:P.pitchRatio, cells, kv, wb:F.wb, frontal, cd, tip, vmax:vmax * 3.6, tw:n * thrustPer / auwKg };
+  const cfg = { n, dIn, pitchRatio:P.pitchRatio, cells, kv, wb: inp.frame ? inp.frame.wbMm : F.wb, frontal, cd, tip, vmax:vmax * 3.6, tw:n * thrustPer / auwKg };
   const bat = { tier:CELL_TIERS[0], wh:B.wh, battKg:B.massG / 1000, auwKg, frac:(B.massG / 1000) / auwKg, closed:true };
   return { cfg, bat, estFlightMin, combo:{ F, M, P, B } };
 }
 
 function solveCatalog(inp){
   let best = null, bestKey = null, fastest = null, evaluated = 0;
-  for (const F of CATALOG.frames) for (const M of CATALOG.motors) for (const P of CATALOG.props) for (const B of CATALOG.batteries){
-    if (P.dIn > F.propIn + 0.05) continue;                 // prop must fit the frame
+  // with the user's own frame loaded, catalog frames drop out of the
+  // search — their frame's spacing gates the props instead
+  const frameList = inp.frame ? [CATALOG.frames[0]] : CATALOG.frames;
+  for (const F of frameList) for (const M of CATALOG.motors) for (const P of CATALOG.props) for (const B of CATALOG.batteries){
+    if (P.dIn > (inp.frame ? inp.frame.maxPropIn : F.propIn) + 0.05) continue; // prop must fit the frame
     if (P.dIn > M.propRef + 0.05) continue;               // motor can't swing a bigger prop than it was benched on
     if (B.cells > M.maxCells || B.cells > CATALOG.stack.maxCells) continue;
     if (M.peakA > CATALOG.stack.escA) continue;
@@ -197,7 +226,8 @@ function tipSpeedMs(dIn, pitchRatio, cells, kv){
 function dryMassKg(n, dIn, inp){
   const wb = wheelbaseMm(dIn, n);
   const micro = dIn < 4; // toothpick class: AIO board, light camera, minimal hardware
-  const g = frameMassG(wb, n) * bodyOf(inp).frameMassMul + motorMassG(dIn) * n
+  const frameG = inp.frame ? inp.frame.printG : frameMassG(wb, n) * bodyOf(inp).frameMassMul;
+  const g = frameG + motorMassG(dIn) * n
           + (micro ? 28 : 95) + (inp.fpv ? (micro ? 18 : 32) : 0) + (inp.gps ? 12 : 0)
           + (micro ? 22 : 60) + inp.payload;
   return g / 1000;
@@ -240,7 +270,7 @@ function fullDesign(n, dIn, pitchRatio, inp, twTarget){
   // at a best-case 150C rating sets a floor on capacity
   const minWh = (perMotorPeakA(dIn, cells) * n / 150) * cells * 3.7;
   const bat = sizeBattery(dryKg, inp.flightTime, minWh);
-  const wb = wheelbaseMm(dIn, n);
+  const wb = inp.frame ? inp.frame.wbMm : wheelbaseMm(dIn, n);
   const bs = bodyOf(inp);
   const aero = inp.topSpeed > 200 || inp.style === "longrange";
   let cd = aero ? 0.78 : 0.92, frMul = aero ? 0.78 : 1;
@@ -265,12 +295,13 @@ function fullDesign(n, dIn, pitchRatio, inp, twTarget){
 function solve(inp){
   const twTarget = inp.style === "race" ? 9 : inp.style === "freestyle" ? 8 : 7;
   let best = null, bestScore = -1, bestMeet = null;
-  for (const n of [4, 6, 8, 12, 16]){
+  for (const n of (inp.frame && inp.frame.n ? [inp.frame.n] : [4, 6, 8, 12, 16])){
     // base prop size from the thrust need at a provisional mass
     const provKg = dryMassKg(n, 6, inp) * 1.6;
     const dBase = Math.min(20, Math.max(3.5, Math.pow(twTarget * provKg / n / 0.045, 1 / 2.15)));
     for (const scale of [0.55, 0.7, 0.85, 1, 1.3, 1.7, 2.2, 2.8]){
-      const dIn = Math.min(24, Math.max(2.5, dBase * scale));
+      let dIn = Math.min(24, Math.max(2.5, dBase * scale));
+      if (inp.frame) dIn = Math.min(dIn, inp.frame.maxPropIn); // the user's frame caps prop size
       for (const pr of [0.8, 1.0, 1.25, 1.5]){
         const c = fullDesign(n, dIn, pr, inp, twTarget);
         const meets = c.vmax >= inp.topSpeed && c.tip < 0.85 * MACH && c.bat.closed;
@@ -314,6 +345,8 @@ function solve(inp){
     level = 0; label = "BUILDABLE TODAY — catalog parts";
     binding = "Everything in this design is a part class you can buy today.";
   }
+  if (inp.frame && vRatio < 1 && c.dIn >= inp.frame.maxPropIn - 0.05)
+    binding += ` Your frame's motor spacing caps propellers at ${inp.frame.maxPropIn.toFixed(1)}" — a larger frame is what this target needs.`;
   return { cfg: c, bat, tw: c.tw, level, label, binding };
 }
 
@@ -332,6 +365,7 @@ function render(){
     fpv: $("fpv").checked, gps: $("gps").checked,
     budget: parseFloat($("budget").value) || 0,
   };
+  inp.frame = currentFrame();
   $("topSpeed").value = Math.min(600, inp.topSpeed);
   $("flightTime").value = Math.min(240, inp.flightTime);
   $("payload").value = Math.min(5000, inp.payload);
@@ -352,7 +386,9 @@ function render(){
   /* BOM — real products are swapped in wherever the generated spec
      lands inside a real product's envelope (tagged "real", real price). */
   const inBand = (x, lo, hi) => x >= lo && x <= hi;
-  const mFrame = inBand(c.dIn, 4.6, 5.6) && c.n === 4 && inp.body === "open";
+  const stlMatName = STLINFO ? (STL_MATS[($("stlMat") || {}).value] || STL_MATS.pla)[0] : null;
+  const filamentCost = inp.frame ? Math.round(inp.frame.printG * 0.025 * 100) / 100 : 0;
+  const mFrame = !inp.frame && inBand(c.dIn, 4.6, 5.6) && c.n === 4 && inp.body === "open";
   const mMotor = inBand(c.dIn, 4.6, 5.6) && c.cells <= 6;
   const mStack = c.cells <= 6 && c.n === 4;
   const mProps = inBand(c.dIn, 4.9, 5.3) && c.pitchRatio <= 1.0;
@@ -363,8 +399,9 @@ function render(){
   if (CAT){
     const { F, M, P, B } = CAT.combo, S = CATALOG.stack;
     const plink = p => `${link(p.url, p.name)} — ${p.maker}`;
-    add("Airframe", plink(F), 1, F.price, "real product");
-    add("Motors", plink(M), 4, M.price, "real product");
+    if (inp.frame) add("Airframe", `Your printed frame — ${STLINFO.name} (≈${Math.round(inp.frame.printG)} g in ${stlMatName}, filament ≈${money(filamentCost)})`, 1, filamentCost, "your frame");
+    else add("Airframe", plink(F), 1, F.price, "real product");
+    add("Motors", plink(M), inp.frame && inp.frame.n ? inp.frame.n : 4, M.price, "real product");
     add("Flight stack", plink(S), 1, S.price, "real product");
     add("Propellers", plink(P), Math.ceil(3 / P.setsPerUnit), P.price, "real product");
     add("Battery", plink(B), 2, B.price, "real product");
@@ -379,11 +416,12 @@ function render(){
     add("Payload", inp.payload > 0 ? `Action camera / payload, ${inp.payload} g class` : "None", inp.payload > 0 ? 1 : 0, inp.payload > 0 ? 399.99 : 0, inp.payload > 0 ? "" : "excluded");
     add("Consumables", "Hardware kit: straps, mounts, threadlocker, spares", 1, 19.99, "");
   } else {
-  add("Airframe", mFrame ? `${link(REAL.frame5.url, REAL.frame5.name)} — ${REAL.frame5.maker}`
+  add("Airframe", inp.frame ? `Your printed frame — ${STLINFO.name}, ${c.wb} mm wheelbase, ${c.n}-motor layout (≈${Math.round(inp.frame.printG)} g in ${stlMatName}, filament ≈${money(filamentCost)})`
+                         : mFrame ? `${link(REAL.frame5.url, REAL.frame5.name)} — ${REAL.frame5.maker}`
                          : inp.body === "bullet" ? `Streamlined fuselage shell + carbon chassis, ${c.wb} mm wheelbase, ${c.n}-motor layout`
                          : inp.body === "ducted" ? `Carbon frame with duct rings, ${c.wb} mm wheelbase, ${c.n}-motor layout`
                          : `Carbon frame, ${c.wb} mm wheelbase, ${c.n}-motor layout`, 1,
-      mFrame ? REAL.frame5.price : framePrice(c.wb, c.n, custom) * bs.priceMul, mFrame ? "real product" : (custom ? "extrapolated" : ""));
+      inp.frame ? filamentCost : mFrame ? REAL.frame5.price : framePrice(c.wb, c.n, custom) * bs.priceMul, inp.frame ? "your frame" : mFrame ? "real product" : (custom ? "extrapolated" : ""));
   const kvReal = mMotor ? REAL.motor5.kvOptions.reduce((a, b) => Math.abs(b - c.kv) < Math.abs(a - c.kv) ? b : a) : null;
   add("Motors", mMotor ? `${link(REAL.motor5.url, REAL.motor5.name + " " + kvReal + "KV")} — ${REAL.motor5.maker}`
                        : `Brushless motor, ${c.kv}KV, sized for ${c.dIn.toFixed(1)}" props (${c.cells}S)`, c.n,
@@ -421,7 +459,9 @@ function render(){
   if (CAT){
     const { F, M, P, B } = CAT.combo;
     $("realMatches").innerHTML = `<h3>Catalog coverage</h3>` +
-      `<div class="match"><span>Searched <b>${CAT.evaluated} combinations</b> of the verified catalog (3″, 5″ and 7″ quads, up to 6S). Chosen: ${F.name.split(" frame")[0]} frame · ${M.name} · ${P.name.split(" propellers")[0]} props · ${B.name}.</span></div>` +
+      (inp.frame
+        ? `<div class="match"><span>Searched <b>${CAT.evaluated} combinations</b> of the verified catalog against <b>your frame</b> (props ≤ ${inp.frame.maxPropIn.toFixed(1)}″, printed weight in the mass budget). Chosen powertrain: ${M.name} · ${P.name.split(" propellers")[0]} props · ${B.name}.</span></div>`
+        : `<div class="match"><span>Searched <b>${CAT.evaluated} combinations</b> of the verified catalog (3″, 5″ and 7″ quads, up to 6S). Chosen: ${F.name.split(" frame")[0]} frame · ${M.name} · ${P.name.split(" propellers")[0]} props · ${B.name}.</span></div>`) +
       (CAT.meetsSpeed && CAT.meetsTime
         ? `<div class="match"><span>This combination meets both of your targets with parts you can order today.</span></div>`
         : `<div class="match gap"><span>Gap to target: ${!CAT.meetsSpeed ? `top speed ≈${Math.round(CAT.fastestVmax)} km/h is the fastest the catalog goes` : ""}${!CAT.meetsSpeed && !CAT.meetsTime ? "; " : ""}${!CAT.meetsTime ? `cruise ≈${Math.round(CAT.estFlightMin)} min on the chosen pack` : ""}. Generative mode shows what closing the gap would take.</span></div>`);
@@ -467,30 +507,44 @@ function render(){
   if (inp.payload > 0) chk("", `<b>Payload:</b> ${inp.payload} g carried at ${Math.round(hoverThrottle * 100)}% hover throttle — re-check after weighing the real payload; grams here change everything above.`);
   if (CAT){
     const { F, B } = CAT.combo;
-    if (F.stackMm !== CATALOG.stack.mountMm)
+    if (!inp.frame && F.stackMm !== CATALOG.stack.mountMm)
       chk("warn", `<b>Stack fit:</b> the ${F.name.split(" frame")[0]} frame uses a ${F.stackMm}×${F.stackMm} mm stack mount, but the catalog stack is ${CATALOG.stack.mountMm}×${CATALOG.stack.mountMm} mm — you'd need a 20×20 stack or an adapter plate for this frame.`);
     if (reqC > B.cRate)
       chk("warn", `<b>Pack rating:</b> full-throttle demand (≈${Math.round(reqC)}C) exceeds the ${B.name}'s ${B.cRate}C rating — expect sag and a hot pack; a higher-C pack or gentler props would fix it.`);
     else
       chk("", `<b>Pack rating:</b> full-throttle demand ≈${Math.round(reqC)}C sits inside the ${B.name}'s ${B.cRate}C rating.`);
   }
-  if (STLINFO){
-    const printG = stlPrintG();
-    const matName = (STL_MATS[($("stlMat") || {}).value] || STL_MATS.pla)[0];
-    const impliedWb = Math.hypot(STLINFO.sizeMm.x, STLINFO.sizeMm.z);
-    const wbDelta = (impliedWb - c.wb) / c.wb;
-    chk(Math.abs(wbDelta) <= 0.08 ? "" : "warn",
-      `<b>Your frame model — wheelbase:</b> ${STLINFO.name} spans ${Math.round(STLINFO.sizeMm.x)}×${Math.round(STLINFO.sizeMm.z)} mm, an implied wheelbase of ≈${Math.round(impliedWb)} mm vs this design's ${c.wb} mm (${wbDelta >= 0 ? "+" : ""}${Math.round(wbDelta * 100)}%). ${Math.abs(wbDelta) <= 0.08 ? "Same size class — the design's motor layout lands on this frame." : "Different size class — treat the design's numbers as approximate for this frame, or re-target the design to ≈" + Math.round(impliedWb) + " mm."}`);
-    const maxProp = impliedWb / (25.4 * 1.66);
-    chk(c.dIn <= maxProp + 0.3 ? "" : "warn",
-      `<b>Your frame model — prop fit:</b> that motor spacing supports up to ≈${maxProp.toFixed(1)}" props before tips meet; this design runs ${c.dIn.toFixed(1)}" props. ${c.dIn <= maxProp + 0.3 ? "Clear." : "The design's props would overlap on your frame — it is built for a smaller prop class."}`);
-    const frameModeledG = frameMassG(c.wb, c.n) * bs.frameMassMul;
-    const newAuwKg = d.bat.auwKg + (printG - frameModeledG) / 1000;
-    const newTw = d.tw * d.bat.auwKg / Math.max(newAuwKg, 0.01);
-    chk("",
-      `<b>Your frame model — printed weight:</b> ≈${Math.round(printG)} g in ${matName} (solid volume ${STLINFO.volumeCm3.toFixed(1)} cm³ × density × a typical 60% shells/infill factor) vs ${Math.round(frameModeledG)} g modeled for the frame. Swapped in, AUW becomes ≈${Math.round(newAuwKg * 1000)} g and thrust-to-weight ${newTw.toFixed(1)}:1 (hover ≈${Math.round(Math.sqrt(1 / Math.max(newTw, 0.01)) * 100)}%).`);
+  if (STLINFO && inp.frame){
+    const F = inp.frame, printG = F.printG;
+    if (F.detected && F.conf === "high" && F.n){
+      chk("",
+        `<b>Your frame drives this design:</b> ${F.n} motor mounts read from ${STLINFO.name} at a ${F.wbMm} mm wheelbase — motor count, wheelbase and the ${F.maxPropIn.toFixed(1)}" prop cap are locked to your frame, and its printed weight (≈${Math.round(printG)} g in ${stlMatName}) is in the mass budget. The cyan markers in the 3D view show the mounts as read; if they're wrong, override the count in the frame panel above.`);
+    } else if (F.detected){
+      chk("warn",
+        `<b>Your frame — uncertain mount read:</b> I found ${STLINFO.mounts.count} possible mounts (≈${F.wbMm} mm wheelbase, props ≤ ${F.maxPropIn.toFixed(1)}"), but the layout doesn't look like a clean multirotor pattern, so the motor count is NOT locked. Check the cyan markers in the 3D view and set the count in the frame panel above. Prop cap and printed weight (≈${Math.round(printG)} g) are already applied.`);
+    } else {
+      chk("warn",
+        `<b>Your frame — no mounts read:</b> I couldn't find a motor layout in this model, so the design uses your frame's footprint (≈${F.wbMm} mm wheelbase, props ≤ ${F.maxPropIn.toFixed(1)}") and its printed weight (≈${Math.round(printG)} g in ${stlMatName}). Set the motor count in the frame panel above to lock the design to your frame.`);
+    }
+    if (inp.partsMode === "catalog" && F.n && F.n !== 4)
+      chk("warn", `<b>Catalog is quad-only:</b> your frame has ${F.n} mounts, but every catalog powertrain is a quad — treat it as a per-corner reference, or switch to Generative mode for a true ${F.n}-motor design.`);
+    if (!CAT && c.dIn >= F.maxPropIn - 0.05)
+      chk("", `<b>Prop clearance:</b> the design runs ${c.dIn.toFixed(1)}" props — right at your frame's ${F.maxPropIn.toFixed(1)}" limit.`);
     const rep = $("stlReport");
-    if (rep) rep.innerHTML = `<b>${STLINFO.name}</b> — ${Math.round(STLINFO.sizeMm.x)}×${Math.round(STLINFO.sizeMm.y)}×${Math.round(STLINFO.sizeMm.z)} mm, ${STLINFO.triCount.toLocaleString()} triangles, ≈${Math.round(printG)} g printed in ${matName}. Fit checks are in the Build checks panel below.${STLINFO.sizeMm.x < 40 ? " This model is very small — if it was exported in cm or inches rather than mm, re-export in mm." : ""}${STLINFO.triCount > 500000 ? " Large model — the 3D view may run slowly." : ""}`;
+    if (rep) rep.innerHTML = `<b>${STLINFO.name}</b> — ${Math.round(STLINFO.sizeMm.x)}×${Math.round(STLINFO.sizeMm.y)}×${Math.round(STLINFO.sizeMm.z)} mm, ${STLINFO.triCount.toLocaleString()} triangles, ≈${Math.round(printG)} g printed in ${stlMatName}.${STLINFO.sizeMm.x < 40 ? " This model is very small — if it was exported in cm or inches rather than mm, re-export in mm." : ""}${STLINFO.triCount > 500000 ? " Large model — the 3D view may run slowly." : ""}`;
+    const fp = $("framePanel");
+    if (fp){
+      fp.hidden = false;
+      const fs = $("frameSummary");
+      if (fs) fs.innerHTML = F.detected
+        ? `Read from the model: <b>${STLINFO.mounts.count} mounts</b> · ${F.wbMm} mm wheelbase · props up to ${F.maxPropIn.toFixed(1)}" · ≈${Math.round(printG)} g in ${stlMatName}${F.conf === "high" ? " — clean read, the design is locked to it." : " — uncertain read, confirm the count."}`
+        : `No mount layout read from this model — using its footprint: ≈${F.wbMm} mm wheelbase · props up to ${F.maxPropIn.toFixed(1)}" · ≈${Math.round(printG)} g in ${stlMatName}. Set the motor count to lock the design.`;
+      const ao = $("frameAutoOpt");
+      if (ao) ao.textContent = F.detected ? `Use detected (${STLINFO.mounts.count})` : "Use detected";
+    }
+  } else {
+    const fp = $("framePanel");
+    if (fp) fp.hidden = true;
   }
   $("checks").innerHTML = `<h3>Build checks</h3>` + checks.join("");
 
@@ -520,7 +574,8 @@ function render(){
     ["REQ-PWR-001", `Propulsion SHALL be a ${c.cells}S system, ${c.kv}KV motors, propellers at pitch ratio ${c.pitchRatio}. Tip speed at full throttle is Mach ${(c.tip / MACH).toFixed(2)} and SHALL NOT exceed Mach 0.85 in the as-built configuration without a documented efficiency waiver. Verification: tachometer + analysis.`],
     ["REQ-PWR-002", `Aerodynamic drag power at target speed is ≈${dragKw.toFixed(2)} kW. The power system SHALL sustain this plus climb margin for 30 s without thermal rollback. Verification: bench + flight telemetry.`],
     ["REQ-PWR-003", `Energy storage SHALL provide ${Math.round(d.bat.wh)} Wh using ${d.bat.tier.name.toLowerCase()} (${d.bat.tier.whkg} Wh/kg) — a battery mass fraction of ${Math.round(d.bat.frac * 100)}% of AUW — for ${inp.flightTime} min cruise. Verification: timed flight test.`],
-    ["REQ-STR-001", `The airframe SHALL be a ${c.wb} mm wheelbase, ${c.n}-motor ${bs.name.toLowerCase()} structure clearing ${c.dIn.toFixed(1)}" propellers by ≥8 mm tip-to-tip. Design drag coefficient Cd ${c.cd.toFixed(2)} on frontal area ${c.frontal.toFixed(4)} m². Verification: inspection + drag analysis.`],
+    ["REQ-STR-001", inp.frame ? `The airframe SHALL be the operator-supplied printed frame (${STLINFO.name}): ${c.wb} mm wheelbase, ${c.n}-motor layout, propellers capped at ${inp.frame.maxPropIn.toFixed(1)}" by the frame's motor spacing, printed mass ≈${Math.round(inp.frame.printG)} g. Design drag coefficient Cd ${c.cd.toFixed(2)} on frontal area ${c.frontal.toFixed(4)} m². Verification: inspection + fit check.`
+                               : `The airframe SHALL be a ${c.wb} mm wheelbase, ${c.n}-motor ${bs.name.toLowerCase()} structure clearing ${c.dIn.toFixed(1)}" propellers by ≥8 mm tip-to-tip. Design drag coefficient Cd ${c.cd.toFixed(2)} on frontal area ${c.frontal.toFixed(4)} m². Verification: inspection + drag analysis.`],
     ["REQ-MASS-001", `All-up weight SHALL NOT exceed ${d.bat.auwKg.toFixed(2)} kg including ${inp.payload} g payload. Verification: scale.`],
   ];
   if (inp.gps) reqs.push(["REQ-EST-001", "State estimation SHALL fuse GPS (10 Hz) with IMU acceleration (200 Hz) in a Kalman filter and report ground speed to ±0.5 m/s for top-speed verification. Reference: src/kalman_drone.py. Verification: logged comparison vs GPS Doppler."]);
@@ -610,7 +665,7 @@ if (stlFileEl) stlFileEl.addEventListener("change", async () => {
       if (rep) rep.innerHTML = `Couldn't read <b>${f.name}</b>${res && res.error ? " — " + res.error : ""}. Export as STL (binary or ASCII) and try again.`;
       return;
     }
-    STLINFO = { name: f.name, sizeMm: res.sizeMm, volumeCm3: res.volumeCm3, triCount: res.triCount };
+    STLINFO = { name: f.name, sizeMm: res.sizeMm, volumeCm3: res.volumeCm3, triCount: res.triCount, mounts: res.mounts || null };
     const clr = $("stlClear"); if (clr) clr.hidden = false;
     render();
   } catch (e) {
@@ -620,6 +675,8 @@ if (stlFileEl) stlFileEl.addEventListener("change", async () => {
 });
 const stlMatEl = $("stlMat");
 if (stlMatEl) stlMatEl.addEventListener("change", () => { if (STLINFO) render(); });
+const frameMotorsEl = $("frameMotors");
+if (frameMotorsEl) frameMotorsEl.addEventListener("change", () => { if (STLINFO) render(); });
 /* ---- STEP export (Replicad/OpenCascade, lazy-loaded module) ---- */
 const stepBtn = $("stepBtn");
 if (stepBtn) stepBtn.addEventListener("click", async () => {
@@ -640,6 +697,7 @@ const stlClearEl = $("stlClear");
 if (stlClearEl) stlClearEl.addEventListener("click", () => {
   if (window.DroneViz && window.DroneViz.clearUserModel) window.DroneViz.clearUserModel();
   STLINFO = null;
+  if (frameMotorsEl) frameMotorsEl.value = "auto";
   stlClearEl.hidden = true;
   if (stlFileEl) stlFileEl.value = "";
   const rep = $("stlReport"); if (rep) rep.innerHTML = "";

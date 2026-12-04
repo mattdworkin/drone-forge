@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DroneForge — Speed Drone Requirements &amp; BOM Designer</title>
-<link rel="stylesheet" href="styles.css?v=4">
+<link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
 <header>
@@ -135,6 +135,20 @@
         <button id="stlClear" class="vtbtn" hidden>Remove model</button>
       </div>
       <div id="stlReport" class="stlreport"></div>
+      <div id="framePanel" class="framepanel" hidden>
+        <div class="fphead">⬢ Your frame drives this design</div>
+        <p id="frameSummary" class="stlreport"></p>
+        <label class="fpctl">Motor count
+          <select id="frameMotors">
+            <option value="auto" id="frameAutoOpt">Use detected</option>
+            <option value="3">3 motors</option>
+            <option value="4">4 motors</option>
+            <option value="6">6 motors</option>
+            <option value="8">8 motors</option>
+          </select>
+        </label>
+        <p class="note">Cyan markers in the 3D view show where the forge read your motor mounts. Everything downstream — motor count, prop size, wheelbase, weight, parts — is solved for this frame.</p>
+      </div>
       <div class="stlrow">
         <button id="stepBtn" class="vtbtn">Export frame as STEP</button>
         <span class="hint">A real CAD solid of this design's frame — unibody main plate with motor and stack holes, plus a top plate — built in your browser with OpenCascade. First click downloads the CAD kernel (~15 MB) once.</span>
@@ -191,8 +205,9 @@
 </footer>
 
 <script src="three.min.js?v=1"></script>
-<script src="viz3d.js?v=5"></script>
-<script src="app.js?v=7"></script>
+<script src="mounts.js?v=1"></script>
+<script src="viz3d.js?v=6"></script>
+<script src="app.js?v=8"></script>
 <script src="flow.js?v=1"></script>
 </body>
 </html>

@@ -307,6 +307,7 @@ window.DroneViz = (function(){
     return { geo, sizeMm: { x: b3.max.x - b3.min.x, y: b3.max.y - b3.min.y, z: b3.max.z - b3.min.z },
              volumeCm3: Math.abs(vol) / 1000, triCount };
   }
+  let markerGroup = null;
   function setUserModel(buf){
     const r = parseSTL(buf);
     if (r.error) return r;
@@ -319,12 +320,32 @@ window.DroneViz = (function(){
       userMesh.position.y = 0.03;
     } else userMesh.geometry = userGeo;
     if (root && !userMesh.parent) root.add(userMesh);
-    return { sizeMm: r.sizeMm, volumeCm3: r.volumeCm3, triCount: r.triCount };
+    /* motor-mount detection on the parsed geometry (mm, y-up, centred) —
+       markers are children of the mesh, so they inherit its mm->scene scale */
+    let mounts = null;
+    if (markerGroup){ userMesh.remove(markerGroup); markerGroup = null; }
+    if (typeof window !== "undefined" && window.MountDetect){
+      try { mounts = window.MountDetect.analyze(userGeo.getAttribute("position").array); } catch (e) { mounts = null; }
+    }
+    if (mounts && mounts.mounts && mounts.mounts.length){
+      markerGroup = new THREE.Group();
+      const mat = new THREE.MeshBasicMaterial({ color: 0x39d0ff });
+      for (const m of mounts.mounts){
+        const s = new THREE.Mesh(new THREE.SphereGeometry(6, 12, 10), mat);
+        s.position.set(m.x, m.y + 5, m.z);
+        markerGroup.add(s);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(12, 1.8, 8, 28), mat);
+        ring.rotation.x = Math.PI / 2; ring.position.set(m.x, m.y + 1.5, m.z);
+        markerGroup.add(ring);
+      }
+      userMesh.add(markerGroup);
+    }
+    return { sizeMm: r.sizeMm, volumeCm3: r.volumeCm3, triCount: r.triCount, mounts };
   }
   function clearUserModel(){
     if (userMesh && userMesh.parent) userMesh.parent.remove(userMesh);
     if (userGeo) userGeo.dispose();
-    userMesh = null; userGeo = null;
+    userMesh = null; userGeo = null; markerGroup = null;
   }
 
   return {

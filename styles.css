@@ -140,3 +140,11 @@ tfoot td{font-weight:700;font-size:15px;border-bottom:none}
 footer{max-width:880px;margin:0 auto;padding:0 24px 120px;color:var(--muted);font-size:12px;line-height:1.6}
 footer a{color:var(--accent2)}
 code{color:var(--accent)}
+
+/* ---------- frame panel (user's uploaded frame drives the design) ---------- */
+.framepanel{margin-top:14px;background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:12px 14px}
+.fphead{font-weight:700;font-size:14px;color:var(--accent)}
+.framepanel .stlreport{margin:6px 0 10px}
+.fpctl{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.fpctl select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:14px}
+.framepanel .note{margin:10px 0 0}

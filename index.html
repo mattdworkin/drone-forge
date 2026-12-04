@@ -107,6 +107,11 @@
       <button id="stlClear" class="vtbtn" hidden>Remove model</button>
     </div>
     <div id="stlReport" class="stlreport"></div>
+    <div class="stlrow">
+      <button id="stepBtn" class="vtbtn">Export frame as STEP</button>
+      <span class="hint">A real CAD solid of this design's frame — unibody main plate with motor and stack holes, plus a top plate — built in your browser with OpenCascade. First click downloads the CAD kernel (~15 MB) once.</span>
+    </div>
+    <div id="stepStatus" class="stlreport"></div>
     <div id="droneSvg" class="svgwrap"></div>
     <div id="headlineStats" class="stats"></div>
   </section>
@@ -139,6 +144,6 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
 <script src="viz3d.js?v=4"></script>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

@@ -341,6 +341,7 @@ function render(){
 
   CAT = null;
   const d = inp.partsMode === "catalog" ? solveCatalogMode(inp) : solve(inp), c = d.cfg;
+  window.__dfDesign = { wb: c.wb, n: c.n, dIn: c.dIn, cells: c.cells, body: inp.body };
   const custom = d.level >= 1;
   const bs = bodyOf(inp);
 
@@ -619,6 +620,22 @@ if (stlFileEl) stlFileEl.addEventListener("change", async () => {
 });
 const stlMatEl = $("stlMat");
 if (stlMatEl) stlMatEl.addEventListener("change", () => { if (STLINFO) render(); });
+/* ---- STEP export (Replicad/OpenCascade, lazy-loaded module) ---- */
+const stepBtn = $("stepBtn");
+if (stepBtn) stepBtn.addEventListener("click", async () => {
+  const st = $("stepStatus");
+  const set = t => { if (st) st.textContent = t; };
+  stepBtn.disabled = true;
+  try {
+    const mod = await import("./step-export.js?v=1");
+    const dg = window.__dfDesign || { wb: 256, n: 4, dIn: 5.7 };
+    const res = await mod.exportFrameSTEP(dg, set);
+    set(`Saved ${res.filename} — main plate (${res.plateT} mm) + top plate, ≈${res.massG} g in carbon plate, ${res.stackMm} mm stack pattern, for a ${dg.wb} mm / ${dg.n}-motor / ${dg.dIn.toFixed(1)}" design.`);
+  } catch (e) {
+    set("STEP export failed — " + (e && e.message ? e.message : "the CAD kernel couldn't load") + ". It needs a one-time download from jsDelivr; check the connection and try again.");
+  } finally { stepBtn.disabled = false; }
+});
+
 const stlClearEl = $("stlClear");
 if (stlClearEl) stlClearEl.addEventListener("click", () => {
   if (window.DroneViz && window.DroneViz.clearUserModel) window.DroneViz.clearUserModel();

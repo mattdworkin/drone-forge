@@ -64,6 +64,14 @@
       </select>
     </label>
 
+    <label>Parts mode
+      <select id="partsMode">
+        <option value="generative" selected>Generative — invent whatever the target takes</option>
+        <option value="catalog">Real parts only — design from the buyable catalog</option>
+      </select>
+      <span class="hint">Catalog mode searches only real products (3″ / 5″ / 7″ quads, up to 6S) and shows the closest build that actually exists.</span>
+    </label>
+
     <label class="check">
       <input type="checkbox" id="fpv" checked> FPV camera + video transmitter
     </label>
@@ -119,6 +127,6 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
 <script src="viz3d.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

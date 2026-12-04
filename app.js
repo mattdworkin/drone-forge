@@ -27,6 +27,112 @@ const BODY_STYLES = {
 };
 const bodyOf = inp => BODY_STYLES[inp.body] || BODY_STYLES.open;
 
+/* ---- real-parts catalog (every entry a real product, specs + prices
+   checked Dec 2026 against maker/bench data and store listings) ----
+   Catalog mode searches only these parts: no invented components. */
+const CATALOG = {
+  frames: [
+    { name:"GEPRC GEP-CX3 Pro Cygnet 3″ frame kit", maker:"GEPRC", price:32.90, url:"https://www.unmannedtechshop.co.uk/products/geprc-cygnet-3-pro-frame-3-inch", wb:145, propIn:3.0, massG:40, stackMm:20 },
+    { name:"ImpulseRC Apex EVO 5″ frame kit — Mr Steele Edition", maker:"ImpulseRC / GetFPV", price:142.99, url:"https://www.getfpv.com/impulsesrc-apex-evo-frame-kit-mr-steele-edition.html", wb:225, propIn:5.1, massG:118, stackMm:30.5 },
+    { name:"iFlight Chimera7 Pro V2 frame kit", maker:"iFlight / NewBeeDrone", price:119.99, url:"https://newbeedrone.com/a/p/products/iflight-chimera7-pro-v2-fpv-lr-frame-kit", wb:327, propIn:7.5, massG:271, stackMm:30.5 },
+  ],
+  motors: [
+    { name:"T-Motor F2004 3000KV", maker:"T-Motor / GetFPV", price:26.99, url:"https://www.getfpv.com/distribution/tiger-motors/motors/t-motor-f2004-1700kv-3000kv-motor.html", kv:3000, propRef:5.1, thrustKgf:0.951, massG:16.4, maxCells:5, peakA:30.1 },
+    { name:"T-Motor F60 Pro V 2207.5 1950KV", maker:"T-Motor (official store)", price:26.90, url:"https://www.getfpv.com/t-motor-f60-pro-v-2207-5-motor.html", kv:1950, propRef:5.1, thrustKgf:1.99, massG:35, maxCells:6, peakA:42 },
+    { name:"T-Motor F90 2806.5 1300KV", maker:"T-Motor (official store)", price:26.90, url:"https://www.ligpower.com/product/f90-fpv-motor.html", kv:1300, propRef:7.0, thrustKgf:2.361, massG:46.6, maxCells:6, peakA:45.1 },
+  ],
+  props: [
+    { name:"EMAX AVAN Mini 3x2.4x3 propellers (12-pack)", maker:"EMAX", price:14.99, url:"https://alexnld.com/product/6-pairs-emax-avan-mini-3-inch-3x2-4x3-3-blade-rc-drone-fpv-racing-propeller-cw-ccw/", dIn:3.0, pitchRatio:0.8, setsPerUnit:3 },
+    { name:"HQProp BMS 5.1x4.3x3 racing propellers (set of 4)", maker:"HQProp", price:3.99, url:"https://pyrodrone.com/products/hqprop-bms-5-1x4-3x3-propeller-set-of-4", dIn:5.1, pitchRatio:0.843, setsPerUnit:1 },
+    { name:"HQProp DP 7x3.5x3 propellers (set of 4)", maker:"HQProp / Lumenier", price:5.49, url:"https://www.lumenier.com/products/hqprop-dp-7x3-5x3-pc-propeller-set-of-4-smoke-grey", dIn:7.0, pitchRatio:0.5, setsPerUnit:1 },
+  ],
+  batteries: [
+    { name:"Tattu R-Line 850mAh 4S 95C LiPo", maker:"Gens Ace / Tattu — Tower Hobbies", price:18.99, url:"https://www.towerhobbies.com/product/tattu-r-line-14.8v-850mah-4s-95c-lipo-battery-xt30/TAA8504S95XT3.html", cells:4, mah:850, wh:12.6, massG:104, cRate:95 },
+    { name:"Tattu R-Line V5 1300mAh 4S 150C LiPo", maker:"Gens Ace / Tattu (official store)", price:29.99, url:"https://genstattu.com/tattu-r-line-version-5-0-1300mah-4s-150c-14-8v-lipo-battery-pack-with-xt60-plug.html", cells:4, mah:1300, wh:19.2, massG:150, cRate:150 },
+    { name:"Tattu R-Line V5 1480mAh 6S 150C LiPo", maker:"Gens Ace / Tattu (official store)", price:36.99, url:"https://genstattu.com/tattu-r-line-version-5-0-1480mah-6s-150c-22-2v-lipo-battery-pack-with-xt60-plug.html", cells:6, mah:1480, wh:32.9, massG:237, cRate:150 },
+    { name:"Tattu R-Line 2200mAh 6S 95C LiPo", maker:"Gens Ace / Tattu (official store)", price:51.99, url:"https://genstattu.com/tattu-2200mah-6s-95c-22-2v-r-line-lipo-battery-with-xt60-plug-for-7-quad/", cells:6, mah:2200, wh:48.8, massG:321, cRate:95 },
+  ],
+  stack: { name:"SpeedyBee F405 V4 BLS 55A stack (3–6S)", maker:"SpeedyBee (official store)", price:65.99, url:"https://www.speedybee.com/speedybee-f405-v4-bls-55a-30x30-fc-esc-stack/", maxCells:6, escA:55, mountMm:30.5 },
+};
+let CAT = null;   // catalog-mode result for the current render (null in generative mode)
+
+/* Evaluate one concrete catalog combination with the same physics as the
+   generative model, but real masses and the motor's measured thrust. */
+function catalogDesign(F, M, P, B, inp){
+  const n = 4, cells = B.cells, kv = M.kv, dIn = P.dIn;
+  const modeledG = dryMassKg(n, dIn, inp) * 1000;
+  const modeledFM = frameMassG(wheelbaseMm(dIn, n), n) * bodyOf(inp).frameMassMul + motorMassG(dIn) * n;
+  const dryKg = (modeledG - modeledFM + F.massG + M.massG * n) / 1000;
+  const auwKg = dryKg + B.massG / 1000;
+  const bs = bodyOf(inp);
+  const aero = inp.topSpeed > 200 || inp.style === "longrange";
+  let cd = aero ? 0.78 : 0.92, frMul = aero ? 0.78 : 1;
+  if (inp.body === "bullet"){ cd = 0.52; frMul = 0.80; }
+  if (inp.body === "ducted"){ cd = Math.max(cd, 0.95); frMul = 1.10; }
+  const frontal = 0.0038 * Math.pow(auwKg, 0.62) * frMul;
+  const tip = tipSpeedMs(dIn, P.pitchRatio, cells, kv);
+  const tipDerate = tip > 0.9 * MACH ? Math.pow(0.9 * MACH / tip, 2) : 1;
+  const thrustPer = M.thrustKgf * Math.pow(dIn / M.propRef, 2.15) * tipDerate * bs.thrustMul;
+  const Tstatic = n * thrustPer * G;
+  const vp = pitchSpeedMs(dIn, P.pitchRatio, cells, kv);
+  let vmax = 0;
+  for (let v = 0; v <= 220; v += 0.5){
+    const drag = 0.5 * RHO * cd * frontal * v * v;
+    const req = Math.sqrt(drag * drag + Math.pow(auwKg * G, 2));
+    if (Tstatic * Math.max(0, 1 - v / vp) >= req) vmax = v; else if (v > 5) break;
+  }
+  const estFlightMin = B.wh * 0.8 / (hoverW(auwKg) * 1.25) * 60;
+  const cfg = { n, dIn, pitchRatio:P.pitchRatio, cells, kv, wb:F.wb, frontal, cd, tip, vmax:vmax * 3.6, tw:n * thrustPer / auwKg };
+  const bat = { tier:CELL_TIERS[0], wh:B.wh, battKg:B.massG / 1000, auwKg, frac:(B.massG / 1000) / auwKg, closed:true };
+  return { cfg, bat, estFlightMin, combo:{ F, M, P, B } };
+}
+
+function solveCatalog(inp){
+  let best = null, bestKey = null, fastest = null, evaluated = 0;
+  for (const F of CATALOG.frames) for (const M of CATALOG.motors) for (const P of CATALOG.props) for (const B of CATALOG.batteries){
+    if (P.dIn > F.propIn + 0.05) continue;                 // prop must fit the frame
+    if (P.dIn > M.propRef + 0.05) continue;               // motor can't swing a bigger prop than it was benched on
+    if (B.cells > M.maxCells || B.cells > CATALOG.stack.maxCells) continue;
+    if (M.peakA > CATALOG.stack.escA) continue;
+    evaluated++;
+    const r = catalogDesign(F, M, P, B, inp);
+    if (!fastest || r.cfg.vmax > fastest.cfg.vmax) fastest = r;
+    const meetsSpeed = r.cfg.vmax >= inp.topSpeed, meetsTime = r.estFlightMin >= inp.flightTime;
+    const cost = F.price + 4 * M.price + P.price * Math.ceil(3 / P.setsPerUnit) + 2 * B.price + CATALOG.stack.price;
+    const rank = meetsSpeed && meetsTime ? 0 : meetsSpeed ? 1 : meetsTime ? 2 : 3;
+    // within a rank, get as close to the missed target as possible:
+    // both met → lightest; speed only → longest endurance; otherwise → fastest
+    const closeness = rank === 0 ? r.bat.auwKg : rank === 1 ? -r.estFlightMin : -r.cfg.vmax;
+    const key = [rank, closeness, r.bat.auwKg, cost];
+    if (!bestKey || key[0] < bestKey[0] || (key[0] === bestKey[0] &&
+        (key[1] < bestKey[1] - 1e-9 || (Math.abs(key[1] - bestKey[1]) <= 1e-9 &&
+        (key[2] < bestKey[2] - 1e-9 || (Math.abs(key[2] - bestKey[2]) <= 1e-9 && key[3] < bestKey[3])))))){
+      best = r; bestKey = key; best.meetsSpeed = meetsSpeed; best.meetsTime = meetsTime;
+    }
+  }
+  return { best, fastest, evaluated };
+}
+
+function solveCatalogMode(inp){
+  const { best, fastest, evaluated } = solveCatalog(inp);
+  if (!best){ CAT = null; return solve(inp); }
+  CAT = { combo: best.combo, estFlightMin: best.estFlightMin, meetsSpeed: best.meetsSpeed,
+          meetsTime: best.meetsTime, evaluated, fastestVmax: fastest.cfg.vmax };
+  const c = best.cfg;
+  let level, label, binding;
+  if (best.meetsSpeed && best.meetsTime){
+    level = 0; label = "BUILDABLE TODAY — all catalog parts";
+    binding = `Every component below is a real, buyable product — the solver searched ${evaluated} catalog combinations and this one meets both targets (${inp.topSpeed} km/h and ${inp.flightTime} min cruise).`;
+  } else if (best.meetsSpeed){
+    level = 1; label = "CATALOG BUILD — endurance short";
+    binding = `This all-real-parts build reaches ${Math.round(c.vmax)} km/h, but its pack gives ≈${Math.round(best.estFlightMin)} min cruise against your ${inp.flightTime} min — a bigger or Li-ion pack would close the gap, and neither is in the catalog yet.`;
+  } else {
+    level = 2; label = "CATALOG LIMIT — no buyable build reaches the target";
+    binding = `The fastest all-catalog combination manages ≈${Math.round(fastest.cfg.vmax)} km/h against your ${inp.topSpeed} km/h target. Below is the closest build that actually exists — switch back to Generative mode to see what the target really takes.`;
+  }
+  return { cfg: c, bat: best.bat, tw: c.tw, level, label, binding };
+}
+
 /* ---- real-world products (verified Dec 2026: names, prices, links) ----
    When the generated spec lands inside a real product's envelope, the BOM
    swaps in that product at its real listed price and links its page. */
@@ -219,6 +325,7 @@ function render(){
     payload: Math.max(0, +$("payloadNum").value || 0),
     style: $("style").value,
     body: $("body").value,
+    partsMode: $("partsMode").value,
     fpv: $("fpv").checked, gps: $("gps").checked,
     budget: parseFloat($("budget").value) || 0,
   };
@@ -229,7 +336,8 @@ function render(){
   $("timeOut").textContent = inp.flightTime + " min";
   $("payloadOut").textContent = inp.payload >= 1000 ? (inp.payload / 1000) + " kg" : inp.payload + " g";
 
-  const d = solve(inp), c = d.cfg;
+  CAT = null;
+  const d = inp.partsMode === "catalog" ? solveCatalogMode(inp) : solve(inp), c = d.cfg;
   const custom = d.level >= 1;
   const bs = bodyOf(inp);
 
@@ -245,8 +353,28 @@ function render(){
   const mStack = c.cells <= 6 && c.n === 4;
   const mProps = inBand(c.dIn, 4.9, 5.3) && c.pitchRatio <= 1.0;
   const mBatt  = d.bat.tier.id === "lipo" && (c.cells === 6 || c.cells === 4);
+  const battReal = CAT ? null : (mBatt ? (c.cells === 6 ? REAL.batt6 : REAL.batt4) : null);
   const lines = [];
   const add = (part, item, qty, unit, tag) => lines.push({ part, item, qty, unit, total: qty * unit, tag });
+  if (CAT){
+    const { F, M, P, B } = CAT.combo, S = CATALOG.stack;
+    const plink = p => `${link(p.url, p.name)} — ${p.maker}`;
+    add("Airframe", plink(F), 1, F.price, "real product");
+    add("Motors", plink(M), 4, M.price, "real product");
+    add("Flight stack", plink(S), 1, S.price, "real product");
+    add("Propellers", plink(P), Math.ceil(3 / P.setsPerUnit), P.price, "real product");
+    add("Battery", plink(B), 2, B.price, "real product");
+    add("FPV system", inp.fpv ? (inp.topSpeed > 200
+        ? "Analog FPV camera + VTX (sub-25 g class)"
+        : `${link(REAL.fpvPro.url, REAL.fpvPro.name)} — ${REAL.fpvPro.maker}`) : "None — line-of-sight build",
+      inp.fpv ? 1 : 0, inp.fpv ? (inp.topSpeed > 200 ? 34.99 : REAL.fpvPro.price) : 0,
+      inp.fpv ? (inp.topSpeed > 200 ? "" : "real product") : "excluded");
+    add("Navigation", inp.gps ? "GPS + compass module (BN-880 class)" : "None fitted", inp.gps ? 1 : 0, inp.gps ? 27.99 : 0, inp.gps ? "" : "excluded");
+    add("Receiver", "ExpressLRS 2.4 GHz receiver", 1, 19.99, "");
+    add("Buzzer", "Self-powered lost-model buzzer", 1, 12.99, "");
+    add("Payload", inp.payload > 0 ? `Action camera / payload, ${inp.payload} g class` : "None", inp.payload > 0 ? 1 : 0, inp.payload > 0 ? 399.99 : 0, inp.payload > 0 ? "" : "excluded");
+    add("Consumables", "Hardware kit: straps, mounts, threadlocker, spares", 1, 19.99, "");
+  } else {
   add("Airframe", mFrame ? `${link(REAL.frame5.url, REAL.frame5.name)} — ${REAL.frame5.maker}`
                          : inp.body === "bullet" ? `Streamlined fuselage shell + carbon chassis, ${c.wb} mm wheelbase, ${c.n}-motor layout`
                          : inp.body === "ducted" ? `Carbon frame with duct rings, ${c.wb} mm wheelbase, ${c.n}-motor layout`
@@ -262,7 +390,6 @@ function render(){
   add("Propellers", mProps ? `${link(REAL.props5.url, REAL.props5.name)} — ${REAL.props5.maker}`
                        : `${c.dIn.toFixed(1)}" propellers, pitch ratio ${c.pitchRatio} — 3 sets`, 3,
       mProps ? REAL.props5.price : 2 + c.dIn * 0.8, mProps ? "real product" : (c.pitchRatio > 1.0 ? "custom pitch" : ""));
-  const battReal = mBatt ? (c.cells === 6 ? REAL.batt6 : REAL.batt4) : null;
   add("Battery", battReal ? `${link(battReal.url, battReal.name)} — ${battReal.maker} (×2 packs)`
                        : `${d.bat.tier.name} — ${Math.round(d.bat.wh)} Wh per pack, 2 packs`, 2,
       battReal ? battReal.price : d.bat.wh * 0.62 * d.bat.tier.cost, battReal ? "real product" : (d.bat.tier.tier > 0 ? "prototype" : ""));
@@ -274,6 +401,7 @@ function render(){
   add("Safety", "Self-powered lost-model buzzer", 1, 12.99, "");
   if (inp.payload >= 100) add("Payload mount", "TPU / carbon payload mount and vibration damping", 1, 9.99 + inp.payload * 0.01, inp.payload > 2000 ? "custom" : "");
   add("Consumables", "Hardware kit: straps, mounts, threadlocker, spares", 1, 19.99, "");
+  }
 
   const total = lines.reduce((s, l) => s + l.total, 0);
   $("bomBody").innerHTML = lines.map(l =>
@@ -286,6 +414,14 @@ function render(){
     : `Inside your ${money(inp.budget)} cap by ${money(inp.budget - total)}.`) : "";
 
   /* real-world matches panel */
+  if (CAT){
+    const { F, M, P, B } = CAT.combo;
+    $("realMatches").innerHTML = `<h3>Catalog coverage</h3>` +
+      `<div class="match"><span>Searched <b>${CAT.evaluated} combinations</b> of the verified catalog (3″, 5″ and 7″ quads, up to 6S). Chosen: ${F.name.split(" frame")[0]} frame · ${M.name} · ${P.name.split(" propellers")[0]} props · ${B.name}.</span></div>` +
+      (CAT.meetsSpeed && CAT.meetsTime
+        ? `<div class="match"><span>This combination meets both of your targets with parts you can order today.</span></div>`
+        : `<div class="match gap"><span>Gap to target: ${!CAT.meetsSpeed ? `top speed ≈${Math.round(CAT.fastestVmax)} km/h is the fastest the catalog goes` : ""}${!CAT.meetsSpeed && !CAT.meetsTime ? "; " : ""}${!CAT.meetsTime ? `cruise ≈${Math.round(CAT.estFlightMin)} min on the chosen pack` : ""}. Generative mode shows what closing the gap would take.</span></div>`);
+  } else {
   const gaps = [];
   if (!mMotor && c.dIn > 5.6) gaps.push(`Motors for ${c.dIn.toFixed(1)}" props at ${c.kv}KV are industrial/custom — closest buyable range: ${link(REAL.motorsBrowse.url, REAL.motorsBrowse.name)} (${REAL.motorsBrowse.maker}).`);
   if (!mProps && c.dIn > 5.3) gaps.push(`No production propeller matches ${c.dIn.toFixed(1)}" at pitch ratio ${c.pitchRatio} — this diameter/pitch is CNC or composite custom territory.`);
@@ -302,11 +438,12 @@ function render(){
   droneHtml = `<div class="match"><b>Closest complete drone:</b> ${link(nd.url, nd.name)} — ${nd.maker}, ${money(nd.price)}<br><span>${droneNote}</span></div>`;
   $("realMatches").innerHTML = `<h3>Real-world matches</h3>` + droneHtml +
     (gaps.length ? gaps.map(g => `<div class="match gap"><span>${g}</span></div>`).join("") : `<div class="match"><span>Every major component in this design matched a real product above — follow the ↗ links in the BOM.</span></div>`);
+  }
 
   /* ---- practical build checks: the stuff that decides whether a
      real build flies well or comes back in a bag ---- */
   const hoverThrottle = Math.sqrt(1 / Math.max(d.tw, 0.01));
-  const peakA = perMotorPeakA(c.dIn, c.cells);
+  const peakA = CAT ? CAT.combo.M.peakA : perMotorPeakA(c.dIn, c.cells);
   const totalPeakA = peakA * c.n;
   const packAh = d.bat.wh / (c.cells * 3.7);
   const reqC = totalPeakA / Math.max(packAh, 0.01);
@@ -324,6 +461,15 @@ function render(){
   else if (d.bat.auwKg <= 25) chk("warn", `<b>Weight class:</b> ${d.bat.auwKg.toFixed(2)} kg all-up — over 250 g, so FAA registration and Remote ID apply for outdoor flight in the US.`);
   else chk("bad", `<b>Weight class:</b> ${d.bat.auwKg.toFixed(1)} kg all-up — over the 55 lb recreational/Part 107 ceiling. This is no longer a hobby aircraft in regulatory terms.`);
   if (inp.payload > 0) chk("", `<b>Payload:</b> ${inp.payload} g carried at ${Math.round(hoverThrottle * 100)}% hover throttle — re-check after weighing the real payload; grams here change everything above.`);
+  if (CAT){
+    const { F, B } = CAT.combo;
+    if (F.stackMm !== CATALOG.stack.mountMm)
+      chk("warn", `<b>Stack fit:</b> the ${F.name.split(" frame")[0]} frame uses a ${F.stackMm}×${F.stackMm} mm stack mount, but the catalog stack is ${CATALOG.stack.mountMm}×${CATALOG.stack.mountMm} mm — you'd need a 20×20 stack or an adapter plate for this frame.`);
+    if (reqC > B.cRate)
+      chk("warn", `<b>Pack rating:</b> full-throttle demand (≈${Math.round(reqC)}C) exceeds the ${B.name}'s ${B.cRate}C rating — expect sag and a hot pack; a higher-C pack or gentler props would fix it.`);
+    else
+      chk("", `<b>Pack rating:</b> full-throttle demand ≈${Math.round(reqC)}C sits inside the ${B.name}'s ${B.cRate}C rating.`);
+  }
   $("checks").innerHTML = `<h3>Build checks</h3>` + checks.join("");
 
   /* shopping list (plain text, for the copy button) */
@@ -339,7 +485,7 @@ function render(){
     [Math.round(c.vmax) + " km/h", "est. top speed"],
     [d.tw.toFixed(1) + " : 1", "thrust-to-weight"],
     [d.bat.auwKg >= 10 ? d.bat.auwKg.toFixed(1) + " kg" : Math.round(d.bat.auwKg * 1000) + " g", "all-up weight"],
-    [inp.flightTime + " min", "cruise (sized)"],
+    CAT ? [Math.round(CAT.estFlightMin) + " min", "cruise (est. from pack)"] : [inp.flightTime + " min", "cruise (sized)"],
     [Math.round(Math.sqrt(1 / Math.max(d.tw, 0.01)) * 100) + "%", "hover throttle"],
     ["Mach " + (c.tip / MACH).toFixed(2), "prop tip speed"],
   ].map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
@@ -392,7 +538,7 @@ function drawDrone(c, inp, d){
   $("droneSvg").innerHTML = s;
 }
 
-for (const id of ["topSpeed", "topSpeedNum", "flightTime", "flightTimeNum", "payload", "payloadNum", "style", "body", "fpv", "gps", "budget"]){
+for (const id of ["topSpeed", "topSpeedNum", "flightTime", "flightTimeNum", "payload", "payloadNum", "style", "body", "partsMode", "fpv", "gps", "budget"]){
   const el = $(id);
   if (!el) continue;
   el.addEventListener("input", () => {

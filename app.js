@@ -70,7 +70,7 @@ function catalogDesign(F, M, P, B, inp){
   const bs = bodyOf(inp);
   const aero = inp.topSpeed > 200 || inp.style === "longrange";
   let cd = aero ? 0.78 : 0.92, frMul = aero ? 0.78 : 1;
-  if (inp.body === "bullet"){ cd = 0.52; frMul = 0.80; }
+  if (inp.body === "bullet"){ cd = 0.35; frMul = 0.80; }
   if (inp.body === "ducted"){ cd = Math.max(cd, 0.95); frMul = 1.10; }
   const frontal = 0.0038 * Math.pow(auwKg, 0.62) * frMul;
   const tip = tipSpeedMs(dIn, P.pitchRatio, cells, kv);
@@ -244,7 +244,7 @@ function fullDesign(n, dIn, pitchRatio, inp, twTarget){
   const bs = bodyOf(inp);
   const aero = inp.topSpeed > 200 || inp.style === "longrange";
   let cd = aero ? 0.78 : 0.92, frMul = aero ? 0.78 : 1;
-  if (inp.body === "bullet"){ cd = 0.52; frMul = 0.80; }        // streamlined shell: ~45% less drag power
+  if (inp.body === "bullet"){ cd = 0.35; frMul = 0.80; }        // streamlined shell; Cd validated Dec 2026 vs NeuralFoil/Hoerner (src/AERO.md): clean body ≈0.08, 0.35 keeps a ~4x appendage allowance
   if (inp.body === "ducted"){ cd = Math.max(cd, 0.95); frMul = 1.10; } // duct rings are draggy at speed
   const frontal = 0.0038 * Math.pow(bat.auwKg, 0.62) * frMul;
   const tip = tipSpeedMs(dIn, pitchRatio, cells, kv);

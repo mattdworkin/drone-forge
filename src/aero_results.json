@@ -1,0 +1,41 @@
+{
+  "prop_cases": [
+    {
+      "case": "Default 5.7in freestyle (app design)",
+      "app_static_kgf": 1.9,
+      "bench_static_kgf": null,
+      "bemt_static_kgf": 1.59,
+      "bemt_full_throttle_rpm": 22865,
+      "app_hover_w_total": 89,
+      "bemt_hover_w_total": 136,
+      "bemt_hover_rpm": 8548
+    },
+    {
+      "case": "Apex EVO + F60 Pro V, HQ 5.1x4.3x3",
+      "app_static_kgf": 1.49,
+      "bench_static_kgf": 1.99,
+      "bemt_static_kgf": 1.9,
+      "bemt_full_throttle_rpm": 30035,
+      "app_hover_w_total": 91,
+      "bemt_hover_w_total": 141,
+      "bemt_hover_rpm": 11699
+    },
+    {
+      "case": "Chimera7 + F90, HQ 7x4x3 bench prop",
+      "app_static_kgf": 2.95,
+      "bench_static_kgf": 2.361,
+      "bemt_static_kgf": 2.76,
+      "bemt_full_throttle_rpm": 21373,
+      "app_hover_w_total": 153,
+      "bemt_hover_w_total": 128,
+      "bemt_hover_rpm": 7710
+    }
+  ],
+  "bullet_drag": {
+    "naca0025_cd2d_alpha0": 0.0104,
+    "naca0030_cd2d_alpha0": 0.012,
+    "hoerner_clean_body_cd": 0.082,
+    "with_appendage_allowance_x3": 0.245,
+    "app_bullet_cd": 0.52
+  }
+}

@@ -7,18 +7,37 @@
    idle. If WebGL or the Three.js CDN is unavailable it stays silent and
    the top-down SVG view remains — nothing else on the page depends on it. */
 window.DroneViz = (function(){
-  if (typeof THREE === "undefined") return { update(){}, available: false };
-
   const wrap = document.getElementById("drone3dWrap");
   const holder = document.getElementById("drone3d");
   const caption = document.getElementById("vizCaption");
+  const svgEl = document.getElementById("droneSvg");
+
+  /* If 3D can't run on this browser/device, don't leave a big empty box:
+     hide the 3D wrap and its toggle, and show the top-down SVG instead. */
+  function fallback(){
+    if (wrap) wrap.style.display = "none";
+    const b3 = document.getElementById("view3d");
+    if (b3 && b3.parentElement) b3.parentElement.style.display = "none";
+    if (svgEl){
+      svgEl.style.display = "";
+      if (!document.getElementById("vizFallbackNote")){
+        const n = document.createElement("div");
+        n.id = "vizFallbackNote"; n.className = "stlreport";
+        n.textContent = "3D view isn't available in this browser — here's the top-down view instead.";
+        svgEl.parentElement.insertBefore(n, svgEl);
+      }
+    }
+    return { update(){}, setUserModel(){ return { error: "3D unavailable in this browser" }; }, clearUserModel(){}, available: false };
+  }
+
+  if (typeof THREE === "undefined") return fallback();
   if (!wrap || !holder) return { update(){}, available: false };
 
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   } catch (e) {
-    return { update(){}, available: false };
+    return fallback();
   }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setClearColor(0x000000, 0);
@@ -69,9 +88,14 @@ window.DroneViz = (function(){
   }
   window.addEventListener("resize", resize);
   resize();
+  /* The holder starts out inside a hidden step panel (zero size) and only
+     gets real dimensions when its step is shown — a synthetic window
+     resize isn't guaranteed to reach us on every browser, so watch the
+     holder's own box and resize the canvas whenever it changes. */
+  if (typeof ResizeObserver !== "undefined")
+    new ResizeObserver(() => resize()).observe(holder);
 
   /* ---- view toggle (3D default; SVG stays as the fallback) ---- */
-  const svgEl = document.getElementById("droneSvg");
   const b3 = document.getElementById("view3d"), b2 = document.getElementById("view2d");
   function setView(v3){
     wrap.style.display = v3 ? "" : "none";

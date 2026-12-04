@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DroneForge — Speed Drone Requirements &amp; BOM Designer</title>
-<link rel="stylesheet" href="styles.css?v=2">
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
 <header>
@@ -95,6 +95,18 @@
       <button type="button" id="view2d" class="vtbtn">Top-down</button>
     </div>
     <div id="drone3dWrap" class="viz3dwrap"><div id="drone3d"></div><div id="vizCaption" class="vizcaption"></div></div>
+    <div class="stlrow">
+      <label class="vtbtn filebtn">Upload your frame (.stl)<input type="file" id="stlFile" accept=".stl" hidden></label>
+      <select id="stlMat" aria-label="Print material">
+        <option value="pla" selected>PLA print</option>
+        <option value="petg">PETG print</option>
+        <option value="abs">ABS print</option>
+        <option value="tpu">TPU print</option>
+        <option value="carbon">Carbon plate</option>
+      </select>
+      <button id="stlClear" class="vtbtn" hidden>Remove model</button>
+    </div>
+    <div id="stlReport" class="stlreport"></div>
     <div id="droneSvg" class="svgwrap"></div>
     <div id="headlineStats" class="stats"></div>
   </section>
@@ -126,7 +138,7 @@
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
-<script src="viz3d.js?v=3"></script>
-<script src="app.js?v=4"></script>
+<script src="viz3d.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

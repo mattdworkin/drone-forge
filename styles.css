@@ -57,6 +57,11 @@ td a{color:var(--accent2);text-decoration:none} td a:hover{text-decoration:under
 #drone3d:active{cursor:grabbing}
 #drone3d canvas{display:block}
 .vizcaption{text-align:center;color:var(--muted);font-size:12px;padding:6px 0 2px;letter-spacing:.4px}
+.stlrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.stlrow select{width:auto;padding:7px 10px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;font-size:13px}
+.filebtn{display:inline-block}
+.stlreport{color:var(--muted);font-size:13px;line-height:1.5;margin-top:8px}
+.stlreport b{color:var(--text)}
 .svgwrap{background:radial-gradient(circle at 50% 42%,#1d2635 0%,#10151e 70%);border:1px solid var(--line);border-radius:10px;padding:8px}
 .svgwrap svg{width:100%;height:auto;display:block}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}

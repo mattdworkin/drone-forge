@@ -55,6 +55,9 @@ const CATALOG = {
   stack: { name:"SpeedyBee F405 V4 BLS 55A stack (3–6S)", maker:"SpeedyBee (official store)", price:65.99, url:"https://www.speedybee.com/speedybee-f405-v4-bls-55a-30x30-fc-esc-stack/", maxCells:6, escA:55, mountMm:30.5 },
 };
 let CAT = null;   // catalog-mode result for the current render (null in generative mode)
+let STLINFO = null;   // user's uploaded frame model: { name, sizeMm, volumeCm3, triCount }
+const STL_MATS = { pla:["PLA", 1.24], petg:["PETG", 1.27], abs:["ABS", 1.05], tpu:["TPU", 1.21], carbon:["carbon plate", 1.55] };
+const stlPrintG = () => STLINFO ? STLINFO.volumeCm3 * (STL_MATS[($("stlMat") || {}).value] || STL_MATS.pla)[1] * 0.6 : 0;
 
 /* Evaluate one concrete catalog combination with the same physics as the
    generative model, but real masses and the motor's measured thrust. */
@@ -470,6 +473,24 @@ function render(){
     else
       chk("", `<b>Pack rating:</b> full-throttle demand ≈${Math.round(reqC)}C sits inside the ${B.name}'s ${B.cRate}C rating.`);
   }
+  if (STLINFO){
+    const printG = stlPrintG();
+    const matName = (STL_MATS[($("stlMat") || {}).value] || STL_MATS.pla)[0];
+    const impliedWb = Math.hypot(STLINFO.sizeMm.x, STLINFO.sizeMm.z);
+    const wbDelta = (impliedWb - c.wb) / c.wb;
+    chk(Math.abs(wbDelta) <= 0.08 ? "" : "warn",
+      `<b>Your frame model — wheelbase:</b> ${STLINFO.name} spans ${Math.round(STLINFO.sizeMm.x)}×${Math.round(STLINFO.sizeMm.z)} mm, an implied wheelbase of ≈${Math.round(impliedWb)} mm vs this design's ${c.wb} mm (${wbDelta >= 0 ? "+" : ""}${Math.round(wbDelta * 100)}%). ${Math.abs(wbDelta) <= 0.08 ? "Same size class — the design's motor layout lands on this frame." : "Different size class — treat the design's numbers as approximate for this frame, or re-target the design to ≈" + Math.round(impliedWb) + " mm."}`);
+    const maxProp = impliedWb / (25.4 * 1.66);
+    chk(c.dIn <= maxProp + 0.3 ? "" : "warn",
+      `<b>Your frame model — prop fit:</b> that motor spacing supports up to ≈${maxProp.toFixed(1)}" props before tips meet; this design runs ${c.dIn.toFixed(1)}" props. ${c.dIn <= maxProp + 0.3 ? "Clear." : "The design's props would overlap on your frame — it is built for a smaller prop class."}`);
+    const frameModeledG = frameMassG(c.wb, c.n) * bs.frameMassMul;
+    const newAuwKg = d.bat.auwKg + (printG - frameModeledG) / 1000;
+    const newTw = d.tw * d.bat.auwKg / Math.max(newAuwKg, 0.01);
+    chk("",
+      `<b>Your frame model — printed weight:</b> ≈${Math.round(printG)} g in ${matName} (solid volume ${STLINFO.volumeCm3.toFixed(1)} cm³ × density × a typical 60% shells/infill factor) vs ${Math.round(frameModeledG)} g modeled for the frame. Swapped in, AUW becomes ≈${Math.round(newAuwKg * 1000)} g and thrust-to-weight ${newTw.toFixed(1)}:1 (hover ≈${Math.round(Math.sqrt(1 / Math.max(newTw, 0.01)) * 100)}%).`);
+    const rep = $("stlReport");
+    if (rep) rep.innerHTML = `<b>${STLINFO.name}</b> — ${Math.round(STLINFO.sizeMm.x)}×${Math.round(STLINFO.sizeMm.y)}×${Math.round(STLINFO.sizeMm.z)} mm, ${STLINFO.triCount.toLocaleString()} triangles, ≈${Math.round(printG)} g printed in ${matName}. Fit checks are in the Build checks panel below.${STLINFO.sizeMm.x < 40 ? " This model is very small — if it was exported in cm or inches rather than mm, re-export in mm." : ""}${STLINFO.triCount > 500000 ? " Large model — the 3D view may run slowly." : ""}`;
+  }
   $("checks").innerHTML = `<h3>Build checks</h3>` + checks.join("");
 
   /* shopping list (plain text, for the copy button) */
@@ -571,6 +592,40 @@ if (presetsEl) presetsEl.addEventListener("click", e => {
   if (!p) return;
   $("topSpeedNum").value = p.topSpeed; $("flightTimeNum").value = p.flightTime; $("payloadNum").value = p.payload;
   $("style").value = p.style; $("body").value = p.body || "open"; $("fpv").checked = p.fpv; $("gps").checked = p.gps;
+  render();
+});
+
+/* ---- uploaded frame model (STL): parse in the 3D view, check fit here ---- */
+const stlFileEl = $("stlFile");
+if (stlFileEl) stlFileEl.addEventListener("change", async () => {
+  const f = stlFileEl.files && stlFileEl.files[0];
+  if (!f) return;
+  const rep = $("stlReport");
+  try {
+    const buf = await f.arrayBuffer();
+    const res = window.DroneViz && window.DroneViz.setUserModel ? window.DroneViz.setUserModel(buf) : { error: "3D view unavailable" };
+    if (!res || res.error){
+      STLINFO = null;
+      if (rep) rep.innerHTML = `Couldn't read <b>${f.name}</b>${res && res.error ? " — " + res.error : ""}. Export as STL (binary or ASCII) and try again.`;
+      return;
+    }
+    STLINFO = { name: f.name, sizeMm: res.sizeMm, volumeCm3: res.volumeCm3, triCount: res.triCount };
+    const clr = $("stlClear"); if (clr) clr.hidden = false;
+    render();
+  } catch (e) {
+    STLINFO = null;
+    if (rep) rep.textContent = "Couldn't read that file — export as STL and try again.";
+  }
+});
+const stlMatEl = $("stlMat");
+if (stlMatEl) stlMatEl.addEventListener("change", () => { if (STLINFO) render(); });
+const stlClearEl = $("stlClear");
+if (stlClearEl) stlClearEl.addEventListener("click", () => {
+  if (window.DroneViz && window.DroneViz.clearUserModel) window.DroneViz.clearUserModel();
+  STLINFO = null;
+  stlClearEl.hidden = true;
+  if (stlFileEl) stlFileEl.value = "";
+  const rep = $("stlReport"); if (rep) rep.innerHTML = "";
   render();
 });
 

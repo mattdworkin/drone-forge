@@ -108,6 +108,7 @@ window.DroneViz = (function(){
 
   function build(c, inp, d){
     if (root){
+      if (userMesh && userMesh.parent === root) root.remove(userMesh);   // keep the user's model across rebuilds
       root.traverse(o => { if (o.geometry) o.geometry.dispose(); });
       scene.remove(root);
     }
@@ -204,6 +205,7 @@ window.DroneViz = (function(){
     }
     root.position.y = 0.32;
     scene.add(root);
+    if (userMesh) root.add(userMesh);
     spinSpeed = Math.max(7, Math.min(38, c.kv * c.cells * 4.2 / 60 * 0.30));
     targetDist = Math.max(3.2, Math.min(13, (R + propR) * 3.4));
     const BODY_LABEL = { open: "OPEN FRAME", bullet: "BULLET FUSELAGE", ducted: "DUCTED" };
@@ -230,8 +232,81 @@ window.DroneViz = (function(){
   }
   requestAnimationFrame(frame);
 
+  /* ---- user-uploaded frame model (STL, binary or ASCII) ---- */
+  let userGeo = null, userMesh = null;
+  function parseSTL(buf){
+    const dv = new DataView(buf);
+    let isBinary = false, triCount = 0;
+    if (buf.byteLength >= 84){
+      triCount = dv.getUint32(80, true);
+      if (84 + triCount * 50 === buf.byteLength) isBinary = true;
+    }
+    const pos = [];
+    if (isBinary){
+      let off = 84;
+      for (let i = 0; i < triCount; i++){
+        off += 12;                                        // face normal
+        for (let k = 0; k < 3; k++){
+          pos.push(dv.getFloat32(off, true), dv.getFloat32(off + 4, true), dv.getFloat32(off + 8, true));
+          off += 12;
+        }
+        off += 2;                                         // attribute byte count
+      }
+    } else {
+      const text = new TextDecoder().decode(buf);
+      if (!/facet/.test(text)) return { error: "not a recognizable STL file" };
+      const re = /vertex\s+([-\d.eE+]+)\s+([-\d.eE+]+)\s+([-\d.eE+]+)/g;
+      let m; while ((m = re.exec(text))) pos.push(+m[1], +m[2], +m[3]);
+      triCount = pos.length / 9;
+      if (!triCount) return { error: "no triangles found in the file" };
+    }
+    let vol = 0;                                          // signed tetra volume (mm³)
+    for (let i = 0; i < pos.length; i += 9){
+      const ax = pos[i], ay = pos[i + 1], az = pos[i + 2],
+            bx = pos[i + 3], by = pos[i + 4], bz = pos[i + 5],
+            cx = pos[i + 6], cy = pos[i + 7], cz = pos[i + 8];
+      vol += (ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx)) / 6;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    geo.computeBoundingBox();
+    const bb = geo.boundingBox;
+    const sx = bb.max.x - bb.min.x, sy = bb.max.y - bb.min.y, sz = bb.max.z - bb.min.z;
+    if (sz <= sx && sz <= sy) geo.rotateX(Math.PI / 2);        // flat dimension → vertical
+    else if (sx <= sy && sx <= sz) geo.rotateZ(Math.PI / 2);
+    geo.computeBoundingBox();
+    const b2 = geo.boundingBox;
+    geo.translate(-(b2.min.x + b2.max.x) / 2, -b2.min.y, -(b2.min.z + b2.max.z) / 2);
+    geo.computeVertexNormals();
+    geo.computeBoundingBox();
+    const b3 = geo.boundingBox;
+    return { geo, sizeMm: { x: b3.max.x - b3.min.x, y: b3.max.y - b3.min.y, z: b3.max.z - b3.min.z },
+             volumeCm3: Math.abs(vol) / 1000, triCount };
+  }
+  function setUserModel(buf){
+    const r = parseSTL(buf);
+    if (r.error) return r;
+    if (userGeo) userGeo.dispose();
+    userGeo = r.geo;
+    if (!userMesh){
+      userMesh = new THREE.Mesh(userGeo, new THREE.MeshStandardMaterial({
+        color: 0xe8933c, roughness: 0.75, metalness: 0.05, flatShading: true, transparent: true, opacity: 0.96 }));
+      userMesh.scale.setScalar(1 / 100);                  // STL units are mm; scene is mm/100
+      userMesh.position.y = 0.03;
+    } else userMesh.geometry = userGeo;
+    if (root && !userMesh.parent) root.add(userMesh);
+    return { sizeMm: r.sizeMm, volumeCm3: r.volumeCm3, triCount: r.triCount };
+  }
+  function clearUserModel(){
+    if (userMesh && userMesh.parent) userMesh.parent.remove(userMesh);
+    if (userGeo) userGeo.dispose();
+    userMesh = null; userGeo = null;
+  }
+
   return {
     available: true,
     update(c, inp, d){ try { build(c, inp, d); } catch (e) { if (caption) caption.textContent = "3D view error: " + (e && e.message); if (window.console) console.error("DroneViz build failed", e); } },
+    setUserModel(buf){ try { return setUserModel(buf); } catch (e) { return { error: (e && e.message) || "parse failed" }; } },
+    clearUserModel(){ clearUserModel(); },
   };
 })();

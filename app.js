@@ -27,33 +27,11 @@ const BODY_STYLES = {
 };
 const bodyOf = inp => BODY_STYLES[inp.body] || BODY_STYLES.open;
 
-/* ---- real-parts catalog (every entry a real product, specs + prices
-   checked Dec 2026 against maker/bench data and store listings) ----
-   Catalog mode searches only these parts: no invented components. */
-const CATALOG = {
-  frames: [
-    { name:"GEPRC GEP-CX3 Pro Cygnet 3″ frame kit", maker:"GEPRC", price:32.90, url:"https://www.unmannedtechshop.co.uk/products/geprc-cygnet-3-pro-frame-3-inch", wb:145, propIn:3.0, massG:40, stackMm:20 },
-    { name:"ImpulseRC Apex EVO 5″ frame kit — Mr Steele Edition", maker:"ImpulseRC / GetFPV", price:142.99, url:"https://www.getfpv.com/impulsesrc-apex-evo-frame-kit-mr-steele-edition.html", wb:225, propIn:5.1, massG:118, stackMm:30.5 },
-    { name:"iFlight Chimera7 Pro V2 frame kit", maker:"iFlight / NewBeeDrone", price:119.99, url:"https://newbeedrone.com/a/p/products/iflight-chimera7-pro-v2-fpv-lr-frame-kit", wb:327, propIn:7.5, massG:271, stackMm:30.5 },
-  ],
-  motors: [
-    { name:"T-Motor F2004 3000KV", maker:"T-Motor / GetFPV", price:26.99, url:"https://www.getfpv.com/distribution/tiger-motors/motors/t-motor-f2004-1700kv-3000kv-motor.html", kv:3000, propRef:5.1, thrustKgf:0.951, massG:16.4, maxCells:5, peakA:30.1 },
-    { name:"T-Motor F60 Pro V 2207.5 1950KV", maker:"T-Motor (official store)", price:26.90, url:"https://www.getfpv.com/t-motor-f60-pro-v-2207-5-motor.html", kv:1950, propRef:5.1, thrustKgf:1.99, massG:35, maxCells:6, peakA:42 },
-    { name:"T-Motor F90 2806.5 1300KV", maker:"T-Motor (official store)", price:26.90, url:"https://www.ligpower.com/product/f90-fpv-motor.html", kv:1300, propRef:7.0, thrustKgf:2.361, massG:46.6, maxCells:6, peakA:45.1 },
-  ],
-  props: [
-    { name:"EMAX AVAN Mini 3x2.4x3 propellers (12-pack)", maker:"EMAX", price:14.99, url:"https://alexnld.com/product/6-pairs-emax-avan-mini-3-inch-3x2-4x3-3-blade-rc-drone-fpv-racing-propeller-cw-ccw/", dIn:3.0, pitchRatio:0.8, setsPerUnit:3 },
-    { name:"HQProp BMS 5.1x4.3x3 racing propellers (set of 4)", maker:"HQProp", price:3.99, url:"https://pyrodrone.com/products/hqprop-bms-5-1x4-3x3-propeller-set-of-4", dIn:5.1, pitchRatio:0.843, setsPerUnit:1 },
-    { name:"HQProp DP 7x3.5x3 propellers (set of 4)", maker:"HQProp / Lumenier", price:5.49, url:"https://www.lumenier.com/products/hqprop-dp-7x3-5x3-pc-propeller-set-of-4-smoke-grey", dIn:7.0, pitchRatio:0.5, setsPerUnit:1 },
-  ],
-  batteries: [
-    { name:"Tattu R-Line 850mAh 4S 95C LiPo", maker:"Gens Ace / Tattu — Tower Hobbies", price:18.99, url:"https://www.towerhobbies.com/product/tattu-r-line-14.8v-850mah-4s-95c-lipo-battery-xt30/TAA8504S95XT3.html", cells:4, mah:850, wh:12.6, massG:104, cRate:95 },
-    { name:"Tattu R-Line V5 1300mAh 4S 150C LiPo", maker:"Gens Ace / Tattu (official store)", price:29.99, url:"https://genstattu.com/tattu-r-line-version-5-0-1300mah-4s-150c-14-8v-lipo-battery-pack-with-xt60-plug.html", cells:4, mah:1300, wh:19.2, massG:150, cRate:150 },
-    { name:"Tattu R-Line V5 1480mAh 6S 150C LiPo", maker:"Gens Ace / Tattu (official store)", price:36.99, url:"https://genstattu.com/tattu-r-line-version-5-0-1480mah-6s-150c-22-2v-lipo-battery-pack-with-xt60-plug.html", cells:6, mah:1480, wh:32.9, massG:237, cRate:150 },
-    { name:"Tattu R-Line 2200mAh 6S 95C LiPo", maker:"Gens Ace / Tattu (official store)", price:51.99, url:"https://genstattu.com/tattu-2200mah-6s-95c-22-2v-r-line-lipo-battery-with-xt60-plug-for-7-quad/", cells:6, mah:2200, wh:48.8, massG:321, cRate:95 },
-  ],
-  stack: { name:"SpeedyBee F405 V4 BLS 55A stack (3–6S)", maker:"SpeedyBee (official store)", price:65.99, url:"https://www.speedybee.com/speedybee-f405-v4-bls-55a-30x30-fc-esc-stack/", maxCells:6, escA:55, mountMm:30.5 },
-};
+/* ---- real-parts catalog: the verified database in parts.js
+   (window.PARTS_DB) — every entry a real product, specs + prices
+   checked against maker/bench data and store listings. Catalog mode
+   searches only these parts: no invented components. ---- */
+const CATALOG = window.PARTS_DB;
 let CAT = null;   // catalog-mode result for the current render (null in generative mode)
 let STLINFO = null;   // user's uploaded frame model: { name, sizeMm, volumeCm3, triCount, mounts }
 const STL_MATS = { pla:["PLA", 1.24], petg:["PETG", 1.27], abs:["ABS", 1.05], tpu:["TPU", 1.21], carbon:["carbon plate", 1.55] };
@@ -119,18 +97,23 @@ function catalogDesign(F, M, P, B, inp){
 function solveCatalog(inp){
   let best = null, bestKey = null, fastest = null, evaluated = 0;
   // with the user's own frame loaded, catalog frames drop out of the
-  // search — their frame's spacing gates the props instead
+  // search — their frame's spacing gates the props instead, and the
+  // frame-dependent fit gates (motor bolt pattern, stack mounting)
+  // can't be checked, so they're skipped rather than guessed
   const frameList = inp.frame ? [CATALOG.frames[0]] : CATALOG.frames;
-  for (const F of frameList) for (const M of CATALOG.motors) for (const P of CATALOG.props) for (const B of CATALOG.batteries){
+  for (const F of frameList) for (const M of CATALOG.motors) for (const P of CATALOG.props) for (const B of CATALOG.batteries) for (const S of CATALOG.stacks){
     if (P.dIn > (inp.frame ? inp.frame.maxPropIn : F.propIn) + 0.05) continue; // prop must fit the frame
     if (P.dIn > M.propRef + 0.05) continue;               // motor can't swing a bigger prop than it was benched on
-    if (B.cells > M.maxCells || B.cells > CATALOG.stack.maxCells) continue;
-    if (M.peakA > CATALOG.stack.escA) continue;
+    if (!inp.frame && F.motorMountMm.length && M.mountMm && !F.motorMountMm.includes(M.mountMm)) continue; // motor bolts must match the frame's arms
+    if (!inp.frame && F.stackMm.length && !F.stackMm.includes(S.mountMm)) continue; // stack must bolt into the frame
+    if (B.cells > M.maxCells || B.cells > S.maxCells) continue;
+    if (M.peakA > S.escA) continue;
     evaluated++;
     const r = catalogDesign(F, M, P, B, inp);
+    r.combo.S = S;
     if (!fastest || r.cfg.vmax > fastest.cfg.vmax) fastest = r;
     const meetsSpeed = r.cfg.vmax >= inp.topSpeed, meetsTime = r.estFlightMin >= inp.flightTime;
-    const cost = F.price + 4 * M.price + P.price * Math.ceil(3 / P.setsPerUnit) + 2 * B.price + CATALOG.stack.price;
+    const cost = (inp.frame ? Math.round(inp.frame.printG * 0.025 * 100) / 100 : F.price) + 4 * M.price + P.price * Math.ceil(3 / P.setsPerUnit) + 2 * B.price + S.price;
     const rank = meetsSpeed && meetsTime ? 0 : meetsSpeed ? 1 : meetsTime ? 2 : 3;
     // within a rank, get as close to the missed target as possible:
     // both met → lightest; speed only → longest endurance; otherwise → fastest
@@ -397,7 +380,7 @@ function render(){
   const lines = [];
   const add = (part, item, qty, unit, tag) => lines.push({ part, item, qty, unit, total: qty * unit, tag });
   if (CAT){
-    const { F, M, P, B } = CAT.combo, S = CATALOG.stack;
+    const { F, M, P, B, S } = CAT.combo;
     const plink = p => `${link(p.url, p.name)} — ${p.maker}`;
     if (inp.frame) add("Airframe", `Your printed frame — ${STLINFO.name} (≈${Math.round(inp.frame.printG)} g in ${stlMatName}, filament ≈${money(filamentCost)})`, 1, filamentCost, "your frame");
     else add("Airframe", plink(F), 1, F.price, "real product");
@@ -461,7 +444,7 @@ function render(){
     $("realMatches").innerHTML = `<h3>Catalog coverage</h3>` +
       (inp.frame
         ? `<div class="match"><span>Searched <b>${CAT.evaluated} combinations</b> of the verified catalog against <b>your frame</b> (props ≤ ${inp.frame.maxPropIn.toFixed(1)}″, printed weight in the mass budget). Chosen powertrain: ${M.name} · ${P.name.split(" propellers")[0]} props · ${B.name}.</span></div>`
-        : `<div class="match"><span>Searched <b>${CAT.evaluated} combinations</b> of the verified catalog (3″, 5″ and 7″ quads, up to 6S). Chosen: ${F.name.split(" frame")[0]} frame · ${M.name} · ${P.name.split(" propellers")[0]} props · ${B.name}.</span></div>`) +
+        : `<div class="match"><span>Searched <b>${CAT.evaluated} combinations</b> from the verified database (${CATALOG.frames.length} frames · ${CATALOG.motors.length} motors · ${CATALOG.props.length} props · ${CATALOG.batteries.length} packs · ${CATALOG.stacks.length} stacks, all checked ${CATALOG.verified}) — fit-gated on prop clearance, motor bolt pattern, stack mounting, cell count and ESC current before any physics ran. Chosen: ${F.name.split(" frame")[0]} frame · ${M.name} · ${P.name.split(" propellers")[0]} props · ${B.name}.</span></div>`) +
       (CAT.meetsSpeed && CAT.meetsTime
         ? `<div class="match"><span>This combination meets both of your targets with parts you can order today.</span></div>`
         : `<div class="match gap"><span>Gap to target: ${!CAT.meetsSpeed ? `top speed ≈${Math.round(CAT.fastestVmax)} km/h is the fastest the catalog goes` : ""}${!CAT.meetsSpeed && !CAT.meetsTime ? "; " : ""}${!CAT.meetsTime ? `cruise ≈${Math.round(CAT.estFlightMin)} min on the chosen pack` : ""}. Generative mode shows what closing the gap would take.</span></div>`);
@@ -506,9 +489,11 @@ function render(){
   else chk("bad", `<b>Weight class:</b> ${d.bat.auwKg.toFixed(1)} kg all-up — over the 55 lb recreational/Part 107 ceiling. This is no longer a hobby aircraft in regulatory terms.`);
   if (inp.payload > 0) chk("", `<b>Payload:</b> ${inp.payload} g carried at ${Math.round(hoverThrottle * 100)}% hover throttle — re-check after weighing the real payload; grams here change everything above.`);
   if (CAT){
-    const { F, B } = CAT.combo;
-    if (!inp.frame && F.stackMm !== CATALOG.stack.mountMm)
-      chk("warn", `<b>Stack fit:</b> the ${F.name.split(" frame")[0]} frame uses a ${F.stackMm}×${F.stackMm} mm stack mount, but the catalog stack is ${CATALOG.stack.mountMm}×${CATALOG.stack.mountMm} mm — you'd need a 20×20 stack or an adapter plate for this frame.`);
+    const { F, B, S } = CAT.combo;
+    if (inp.frame)
+      chk("warn", `<b>Stack fit:</b> the chosen stack mounts on a ${S.mountMm}×${S.mountMm} mm pattern — your frame's stack holes aren't read from the model yet, so confirm that spacing (or an adapter plate) before ordering.`);
+    else
+      chk("", `<b>Stack fit:</b> the ${S.name.split(" stack")[0]} stack's ${S.mountMm}×${S.mountMm} mm mount is one of the patterns the ${F.name.split(" frame")[0]} frame accepts — fit was a search gate, not an afterthought.`);
     if (reqC > B.cRate)
       chk("warn", `<b>Pack rating:</b> full-throttle demand (≈${Math.round(reqC)}C) exceeds the ${B.name}'s ${B.cRate}C rating — expect sag and a hot pack; a higher-C pack or gentler props would fix it.`);
     else

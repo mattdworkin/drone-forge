@@ -21,7 +21,7 @@ Open `index.html` in a browser (or the GitHub Pages site for this repo) and set:
 
 You get back:
 
-1. **The machine, drawn** — a top-down rendering of the selected configuration (frame class, wheelbase, prop size, battery) that changes with your inputs
+1. **The machine, in 3D** — a real-time 3D model (orbit/zoom, spinning props) rebuilt from the solver's configuration on every change — motor count and layout (coaxial pairs past 8), prop size and pitch, wheelbase, cell count, payload, verdict accent color — with the top-down rendering kept as a toggle. **Body styles change the physics, not just the picture**: Open frame, Bullet fuselage (Cd 0.52, slimmer frontal area, ~12% heavier shell, verdict notes the custom fabrication), or Ducted (+10% static thrust, higher drag and mass) — the solver, BOM, requirements and 3D shape all follow the choice
 2. **Headline numbers** — estimated top speed, thrust-to-weight, all-up weight, cruise endurance
 3. **Derived requirements** — REQ-numbered, system-engineering style statements (performance, structure, power, mass, estimation, safety), each with a verification method
 4. **A bill of materials** — every part named and priced, quantities included, with the **total cost kept in plain sight**

@@ -126,13 +126,29 @@ window.DroneViz = (function(){
     const bodyW = Math.max(0.55, R * 0.92), bodyD = bodyW * 0.78;
     const bodyH = 0.13 + Math.min(0.22, d.bat.auwKg * 0.012);
 
-    /* airframe */
-    root.add(box(bodyW, bodyH, bodyD, MAT.carbon, 0, 0, 0));
-    root.add(box(bodyW * 0.6, bodyH * 0.55, bodyD * 0.7, MAT.dark, 0, bodyH * 0.75, 0));   // canopy
-    root.add(box(bodyW * 1.0, 0.022, bodyD * 0.2, accent, 0, -bodyH * 0.2, 0));            // accent stripe
-    /* battery — height grows with cell count, footprint with pack size */
-    const packH = 0.05 + c.cells * 0.011;
-    root.add(box(bodyW * 0.8, packH, bodyD * 0.52, MAT.pack, 0, bodyH / 2 + packH / 2 + bodyH * 0.28, bodyD * 0.05));
+    /* airframe — shape follows the selected body style */
+    const bodyStyle = inp.body || "open";
+    let noseZ = bodyD / 2 + 0.02;
+    if (bodyStyle === "bullet"){
+      const rad = Math.max(0.13, bodyH * 0.95);
+      const fusGeo = new THREE.CapsuleGeometry(rad, bodyD * 1.05, 6, 16);
+      fusGeo.rotateX(Math.PI / 2);                                   // axis → Z (forward)
+      const fus = new THREE.Mesh(fusGeo, MAT.carbon);
+      fus.scale.set(1.12, 0.78, 1);                                  // widen, flatten
+      fus.position.y = 0.02; root.add(fus);
+      const canopy = new THREE.Mesh(new THREE.SphereGeometry(rad * 0.62, 18, 12), MAT.dark);
+      canopy.scale.set(0.9, 0.55, 1.5); canopy.position.set(0, rad * 0.62, -bodyD * 0.28); root.add(canopy);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(rad * 0.92, 0.014, 8, 32), accent);
+      ring.position.set(0, 0.02, bodyD * 0.42); root.add(ring);      // tail accent ring (torus axis is Z by default)
+      noseZ = bodyD * 0.52 + rad + 0.01;                             // battery rides inside the shell
+    } else {
+      root.add(box(bodyW, bodyH, bodyD, MAT.carbon, 0, 0, 0));
+      root.add(box(bodyW * 0.6, bodyH * 0.55, bodyD * 0.7, MAT.dark, 0, bodyH * 0.75, 0));   // canopy
+      root.add(box(bodyW * 1.0, 0.022, bodyD * 0.2, accent, 0, -bodyH * 0.2, 0));            // accent stripe
+      /* battery — height grows with cell count, footprint with pack size */
+      const packH = 0.05 + c.cells * 0.011;
+      root.add(box(bodyW * 0.8, packH, bodyD * 0.52, MAT.pack, 0, bodyH / 2 + packH / 2 + bodyH * 0.28, bodyD * 0.05));
+    }
     /* landing legs */
     if (d.bat.auwKg < 12){
       for (const sx of [-1, 1]) for (const sz of [-1, 1])
@@ -140,9 +156,9 @@ window.DroneViz = (function(){
     }
     /* FPV camera (front = −Z) and GPS puck */
     if (inp.fpv){
-      const cam = box(0.13, 0.11, 0.06, MAT.dark, 0, 0.03, -bodyD / 2 - 0.02);
+      const cam = box(0.13, 0.11, 0.06, MAT.dark, 0, 0.03, -noseZ);
       cam.rotation.x = -0.35; root.add(cam);
-      root.add(cyl(0.028, 0.028, 0.02, accent, 0, 0.045, -bodyD / 2 - 0.055));
+      root.add(cyl(0.028, 0.028, 0.02, accent, 0, 0.045, -noseZ - 0.035));
     }
     if (inp.gps){
       root.add(cyl(0.016, 0.016, 0.12, MAT.gray, bodyW * 0.22, bodyH / 2 + 0.1, bodyD * 0.3));
@@ -156,7 +172,7 @@ window.DroneViz = (function(){
       root.add(box(0.2, 0.15, 0.07, MAT.dark, 0, -bodyH / 2 - 0.06, -bodyD * 0.3));
     }
 
-    const ducted = c.dIn <= 3.6;                          // cinewhoop class
+    const ducted = bodyStyle === "ducted";
     const pitchAng = 0.16 + c.pitchRatio * 0.22;
     for (let i = 0; i < stations; i++){
       const a = Math.PI / 4 + i * 2 * Math.PI / stations;
@@ -190,8 +206,9 @@ window.DroneViz = (function(){
     scene.add(root);
     spinSpeed = Math.max(7, Math.min(38, c.kv * c.cells * 4.2 / 60 * 0.30));
     targetDist = Math.max(3.2, Math.min(13, (R + propR) * 3.4));
+    const BODY_LABEL = { open: "OPEN FRAME", bullet: "BULLET FUSELAGE", ducted: "DUCTED" };
     if (caption) caption.textContent =
-      `${c.n}-MOTOR · ${c.dIn.toFixed(1)}" PROPS · ${c.wb} MM · ${c.cells}S — drag to orbit · scroll to zoom`;
+      `${c.n}-MOTOR · ${c.dIn.toFixed(1)}" PROPS · ${c.wb} MM · ${c.cells}S · ${BODY_LABEL[bodyStyle] || "OPEN FRAME"} — drag to orbit · scroll to zoom`;
   }
 
   /* ---- animation loop ---- */

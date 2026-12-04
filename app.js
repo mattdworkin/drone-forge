@@ -18,6 +18,15 @@ const CELL_TIERS = [
   { id:"solid", name:"Solid-state prototype packs",    whkg:480, cost:4.0,  tier:2 },
 ];
 
+/* Body styles change the physics, not just the picture: each carries its
+   own drag, frontal-area, frame-mass and (for ducts) static-thrust model. */
+const BODY_STYLES = {
+  open:   { name:"Open frame",      frameMassMul:1.0,  priceMul:1.0,  thrustMul:1.0  },
+  bullet: { name:"Bullet fuselage", frameMassMul:1.12, priceMul:1.35, thrustMul:1.0  },
+  ducted: { name:"Ducted",          frameMassMul:1.18, priceMul:1.25, thrustMul:1.10 },
+};
+const bodyOf = inp => BODY_STYLES[inp.body] || BODY_STYLES.open;
+
 /* ---- real-world products (verified Dec 2026: names, prices, links) ----
    When the generated spec lands inside a real product's envelope, the BOM
    swaps in that product at its real listed price and links its page. */
@@ -48,12 +57,12 @@ const link = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${t
 
 /* Real builds people actually spec — the practical front door. */
 const PRESETS = {
-  freestyle: { topSpeed:150, flightTime:6,  payload:120, style:"freestyle", fpv:true,  gps:false },
-  race:      { topSpeed:190, flightTime:3,  payload:0,   style:"race",      fpv:true,  gps:false },
-  longrange: { topSpeed:120, flightTime:25, payload:120, style:"longrange", fpv:true,  gps:true  },
-  cinewhoop: { topSpeed:80,  flightTime:6,  payload:250, style:"freestyle", fpv:true,  gps:false },
-  sub250:    { topSpeed:90,  flightTime:12, payload:0,   style:"longrange", fpv:true,  gps:true  },
-  speedrun:  { topSpeed:260, flightTime:4,  payload:0,   style:"speed",     fpv:true,  gps:true  },
+  freestyle: { topSpeed:150, flightTime:6,  payload:120, style:"freestyle", body:"open", fpv:true,  gps:false },
+  race:      { topSpeed:190, flightTime:3,  payload:0,   style:"race",      body:"open", fpv:true,  gps:false },
+  longrange: { topSpeed:120, flightTime:25, payload:120, style:"longrange", body:"open", fpv:true,  gps:true  },
+  cinewhoop: { topSpeed:80,  flightTime:6,  payload:250, style:"freestyle", body:"ducted", fpv:true,  gps:false },
+  sub250:    { topSpeed:90,  flightTime:12, payload:0,   style:"longrange", body:"open",   fpv:true,  gps:true  },
+  speedrun:  { topSpeed:260, flightTime:4,  payload:0,   style:"speed",     body:"bullet", fpv:true,  gps:true  },
 };
 
 /* ---- component models (empirical, calibrated to real builds) ---- */
@@ -79,7 +88,7 @@ function tipSpeedMs(dIn, pitchRatio, cells, kv){
 function dryMassKg(n, dIn, inp){
   const wb = wheelbaseMm(dIn, n);
   const micro = dIn < 4; // toothpick class: AIO board, light camera, minimal hardware
-  const g = frameMassG(wb, n) + motorMassG(dIn) * n
+  const g = frameMassG(wb, n) * bodyOf(inp).frameMassMul + motorMassG(dIn) * n
           + (micro ? 28 : 95) + (inp.fpv ? (micro ? 18 : 32) : 0) + (inp.gps ? 12 : 0)
           + (micro ? 22 : 60) + inp.payload;
   return g / 1000;
@@ -123,13 +132,16 @@ function fullDesign(n, dIn, pitchRatio, inp, twTarget){
   const minWh = (perMotorPeakA(dIn, cells) * n / 150) * cells * 3.7;
   const bat = sizeBattery(dryKg, inp.flightTime, minWh);
   const wb = wheelbaseMm(dIn, n);
+  const bs = bodyOf(inp);
   const aero = inp.topSpeed > 200 || inp.style === "longrange";
-  const frontal = 0.0038 * Math.pow(bat.auwKg, 0.62) * (aero ? 0.78 : 1);
-  const cd = aero ? 0.78 : 0.92;
+  let cd = aero ? 0.78 : 0.92, frMul = aero ? 0.78 : 1;
+  if (inp.body === "bullet"){ cd = 0.52; frMul = 0.80; }        // streamlined shell: ~45% less drag power
+  if (inp.body === "ducted"){ cd = Math.max(cd, 0.95); frMul = 1.10; } // duct rings are draggy at speed
+  const frontal = 0.0038 * Math.pow(bat.auwKg, 0.62) * frMul;
   const tip = tipSpeedMs(dIn, pitchRatio, cells, kv);
   // transonic tips destroy prop efficiency — derate thrust hard past Mach 0.9
   const tipDerate = tip > 0.9 * MACH ? Math.pow(0.9 * MACH / tip, 2) : 1;
-  const Tstatic = n * motorThrustKgf(dIn) * G * tipDerate;
+  const Tstatic = n * motorThrustKgf(dIn) * G * tipDerate * bs.thrustMul; // ducts add ~10% static thrust
   const vp = pitchSpeedMs(dIn, pitchRatio, cells, kv);
   let vmax = 0;
   for (let v = 0; v <= 220; v += 0.5){
@@ -138,7 +150,7 @@ function fullDesign(n, dIn, pitchRatio, inp, twTarget){
     if (Tstatic * Math.max(0, 1 - v / vp) >= req) vmax = v; else if (v > 5) break;
   }
   return { n, dIn, pitchRatio, cells, kv, wb, frontal, cd, tip,
-           vmax: vmax * 3.6, bat, tw: n * motorThrustKgf(dIn) / bat.auwKg };
+           vmax: vmax * 3.6, bat, tw: n * motorThrustKgf(dIn) / bat.auwKg * bs.thrustMul };
 }
 
 function solve(inp){
@@ -184,9 +196,11 @@ function solve(inp){
     binding = vRatio < 1
       ? `No configuration quite reaches ${inp.topSpeed} km/h — this is the closest physics allows (${Math.round(c.vmax)} km/h, ${c.n} motors, ${c.dIn.toFixed(1)}" props at pitch ratio ${c.pitchRatio}). Everything below is generated, not picked from a shelf.`
       : `This target leaves the catalog behind (${c.dIn.toFixed(1)}" props, ${c.cells}S, ${bat.tier.name.toLowerCase()}). The parts below are extrapolated — custom fabrication and prototype sourcing, priced accordingly.`;
-  } else if (bat.tier.tier > 0 || c.dIn > 7.5 || c.cells > 6){
+  } else if (bat.tier.tier > 0 || c.dIn > 7.5 || c.cells > 6 || inp.body === "bullet"){
     level = 1; label = "CUSTOM / PROTOTYPE PARTS";
-    binding = "Buildable, but not off the shelf: oversized or prototype components are doing real work in this design.";
+    binding = inp.body === "bullet"
+      ? "Buildable, but the streamlined fuselage is a fabricated shell (molded composite or printed), not a shelf part — the drag benefit is real, the sourcing is custom."
+      : "Buildable, but not off the shelf: oversized or prototype components are doing real work in this design.";
   } else {
     level = 0; label = "BUILDABLE TODAY — catalog parts";
     binding = "Everything in this design is a part class you can buy today.";
@@ -204,6 +218,7 @@ function render(){
     flightTime: Math.max(1, +$("flightTimeNum").value || 0),
     payload: Math.max(0, +$("payloadNum").value || 0),
     style: $("style").value,
+    body: $("body").value,
     fpv: $("fpv").checked, gps: $("gps").checked,
     budget: parseFloat($("budget").value) || 0,
   };
@@ -216,6 +231,7 @@ function render(){
 
   const d = solve(inp), c = d.cfg;
   const custom = d.level >= 1;
+  const bs = bodyOf(inp);
 
   const vEl = $("verdict");
   vEl.className = "verdict lvl" + d.level;
@@ -224,7 +240,7 @@ function render(){
   /* BOM — real products are swapped in wherever the generated spec
      lands inside a real product's envelope (tagged "real", real price). */
   const inBand = (x, lo, hi) => x >= lo && x <= hi;
-  const mFrame = inBand(c.dIn, 4.6, 5.6) && c.n === 4;
+  const mFrame = inBand(c.dIn, 4.6, 5.6) && c.n === 4 && inp.body === "open";
   const mMotor = inBand(c.dIn, 4.6, 5.6) && c.cells <= 6;
   const mStack = c.cells <= 6 && c.n === 4;
   const mProps = inBand(c.dIn, 4.9, 5.3) && c.pitchRatio <= 1.0;
@@ -232,8 +248,10 @@ function render(){
   const lines = [];
   const add = (part, item, qty, unit, tag) => lines.push({ part, item, qty, unit, total: qty * unit, tag });
   add("Airframe", mFrame ? `${link(REAL.frame5.url, REAL.frame5.name)} — ${REAL.frame5.maker}`
+                         : inp.body === "bullet" ? `Streamlined fuselage shell + carbon chassis, ${c.wb} mm wheelbase, ${c.n}-motor layout`
+                         : inp.body === "ducted" ? `Carbon frame with duct rings, ${c.wb} mm wheelbase, ${c.n}-motor layout`
                          : `Carbon frame, ${c.wb} mm wheelbase, ${c.n}-motor layout`, 1,
-      mFrame ? REAL.frame5.price : framePrice(c.wb, c.n, custom), mFrame ? "real product" : (custom ? "extrapolated" : ""));
+      mFrame ? REAL.frame5.price : framePrice(c.wb, c.n, custom) * bs.priceMul, mFrame ? "real product" : (custom ? "extrapolated" : ""));
   const kvReal = mMotor ? REAL.motor5.kvOptions.reduce((a, b) => Math.abs(b - c.kv) < Math.abs(a - c.kv) ? b : a) : null;
   add("Motors", mMotor ? `${link(REAL.motor5.url, REAL.motor5.name + " " + kvReal + "KV")} — ${REAL.motor5.maker}`
                        : `Brushless motor, ${c.kv}KV, sized for ${c.dIn.toFixed(1)}" props (${c.cells}S)`, c.n,
@@ -334,7 +352,7 @@ function render(){
     ["REQ-PWR-001", `Propulsion SHALL be a ${c.cells}S system, ${c.kv}KV motors, propellers at pitch ratio ${c.pitchRatio}. Tip speed at full throttle is Mach ${(c.tip / MACH).toFixed(2)} and SHALL NOT exceed Mach 0.85 in the as-built configuration without a documented efficiency waiver. Verification: tachometer + analysis.`],
     ["REQ-PWR-002", `Aerodynamic drag power at target speed is ≈${dragKw.toFixed(2)} kW. The power system SHALL sustain this plus climb margin for 30 s without thermal rollback. Verification: bench + flight telemetry.`],
     ["REQ-PWR-003", `Energy storage SHALL provide ${Math.round(d.bat.wh)} Wh using ${d.bat.tier.name.toLowerCase()} (${d.bat.tier.whkg} Wh/kg) — a battery mass fraction of ${Math.round(d.bat.frac * 100)}% of AUW — for ${inp.flightTime} min cruise. Verification: timed flight test.`],
-    ["REQ-STR-001", `The airframe SHALL be a ${c.wb} mm wheelbase, ${c.n}-motor carbon structure clearing ${c.dIn.toFixed(1)}" propellers by ≥8 mm tip-to-tip. Verification: inspection.`],
+    ["REQ-STR-001", `The airframe SHALL be a ${c.wb} mm wheelbase, ${c.n}-motor ${bs.name.toLowerCase()} structure clearing ${c.dIn.toFixed(1)}" propellers by ≥8 mm tip-to-tip. Design drag coefficient Cd ${c.cd.toFixed(2)} on frontal area ${c.frontal.toFixed(4)} m². Verification: inspection + drag analysis.`],
     ["REQ-MASS-001", `All-up weight SHALL NOT exceed ${d.bat.auwKg.toFixed(2)} kg including ${inp.payload} g payload. Verification: scale.`],
   ];
   if (inp.gps) reqs.push(["REQ-EST-001", "State estimation SHALL fuse GPS (10 Hz) with IMU acceleration (200 Hz) in a Kalman filter and report ground speed to ±0.5 m/s for top-speed verification. Reference: src/kalman_drone.py. Verification: logged comparison vs GPS Doppler."]);
@@ -374,7 +392,7 @@ function drawDrone(c, inp, d){
   $("droneSvg").innerHTML = s;
 }
 
-for (const id of ["topSpeed", "topSpeedNum", "flightTime", "flightTimeNum", "payload", "payloadNum", "style", "fpv", "gps", "budget"]){
+for (const id of ["topSpeed", "topSpeedNum", "flightTime", "flightTimeNum", "payload", "payloadNum", "style", "body", "fpv", "gps", "budget"]){
   const el = $(id);
   if (!el) continue;
   el.addEventListener("input", () => {
@@ -406,7 +424,7 @@ if (presetsEl) presetsEl.addEventListener("click", e => {
   const p = e.target && e.target.dataset && PRESETS[e.target.dataset.p];
   if (!p) return;
   $("topSpeedNum").value = p.topSpeed; $("flightTimeNum").value = p.flightTime; $("payloadNum").value = p.payload;
-  $("style").value = p.style; $("fpv").checked = p.fpv; $("gps").checked = p.gps;
+  $("style").value = p.style; $("body").value = p.body || "open"; $("fpv").checked = p.fpv; $("gps").checked = p.gps;
   render();
 });
 

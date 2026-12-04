@@ -344,6 +344,7 @@ function render(){
   $("reqList").innerHTML = reqs.map(([id, t]) => `<li><span class="rid">${id}</span> — ${t}</li>`).join("");
 
   drawDrone(c, inp, d);
+  if (window.DroneViz) DroneViz.update(c, inp, d);
 }
 
 function drawDrone(c, inp, d){

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DroneForge — Speed Drone Requirements &amp; BOM Designer</title>
-<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
 <header>
@@ -187,6 +187,92 @@
       <button id="copyBtn" type="button">Copy shopping list</button>
       <button id="shareBtn" type="button">Copy build link</button>
       <p class="note">Rows tagged <em class="tag">real product</em> are real products from the named maker/store at their listed price (checked Dec 2026) — click the ↗ link to open the product page. Untagged rows are modeled estimates for the generated spec. Airframe total excludes transmitter, goggles, charger and tools. There is no open parts-catalog API for this industry, so real products are a curated, verified set; everything outside their envelope stays generated and labeled.</p>
+    </div>
+
+    <div class="panel verified">
+      <h2>Verified against real builds <span class="h2sub">the credibility check — solver unmodified, misses included</span></h2>
+      <p class="note" style="margin-top:0">Five aircraft that actually exist, with specs from the manufacturers' own pages, run through the same solver you just used — nothing retuned for the test. FPV builds are <b>catalog checks</b>: reassembled from the verified parts catalog and evaluated as fixed combinations. The two DJI aircraft have no catalog parts, so they are <b>generative checks</b>: the forge gets DJI's published mission (top speed + flight time) and the design it synthesizes is compared with the real aircraft. Full method and raw numbers: <code>src/VALIDATION.md</code> in the repo.</p>
+
+      <div class="vbuild">
+        <div class="vhead"><b>iFlight Nazgul Evoque F5 V2 6S</b><span>5″ freestyle · catalog check</span></div>
+        <table class="vtable">
+          <thead><tr><th>Metric</th><th>Published</th><th>DroneForge</th><th>Δ</th></tr></thead>
+          <tbody>
+            <tr><td>All-up weight</td><td>656 g</td><td>668 g</td><td class="dgood">+1.9%</td></tr>
+            <tr><td>Top speed</td><td>190 km/h</td><td>173 km/h</td><td class="dmid">−9.1%</td></tr>
+            <tr><td>Hover time</td><td>11.5 min</td><td>16.1 min</td><td class="dbad">+40.2%</td></tr>
+          </tbody>
+        </table>
+        <p class="vnote">Published weight is iFlight's 419 g dry plus the catalog pack's verified 237 g (Tattu 1480 mAh 6S — iFlight quotes 644 g with a 1400 mAh pack); the hover figure is iFlight's, on a 1550 mAh pack. Stand-ins: XING2 2207 1855KV for the real XING-E Pro 1800KV, Apex EVO frame at the same 225 mm wheelbase.</p>
+        <p class="vsrc">Source: <a href="https://shop.iflight.com/Nazgul-Evoque-F5-V2-6S-Pro1954" target="_blank" rel="noopener">iFlight — Nazgul Evoque F5 V2 6S ↗</a></p>
+      </div>
+
+      <div class="vbuild">
+        <div class="vhead"><b>GEPRC CineLog35 V3 O4 Pro</b><span>3.5″ ducted cinewhoop · catalog check</span></div>
+        <table class="vtable">
+          <thead><tr><th>Metric</th><th>Published</th><th>DroneForge</th><th>Δ</th></tr></thead>
+          <tbody>
+            <tr><td>All-up weight</td><td>491 g</td><td>485 g</td><td class="dgood">−1.3%</td></tr>
+            <tr><td>Cruise time</td><td>7–8.5 min</td><td>18.5 min</td><td class="dbad">+138%</td></tr>
+            <tr><td>Top speed</td><td>not published</td><td>196 km/h</td><td>—</td></tr>
+          </tbody>
+        </table>
+        <p class="vnote">Published weight is GEPRC's 280 g dry plus the catalog pack's 211 g (CNHL 1100 mAh 6S, inside GEPRC's recommended range). The frame is the exact GEP-CL35 V3 from the catalog; motor and prop are the closest stand-ins — and the stand-in prop is higher-pitch than the real D-T90, which inflates the speed figure, so treat that one as unchecked. The cruise-time miss is real, and it's the hover model (see below).</p>
+        <p class="vsrc">Source: <a href="https://geprc.com/product/geprc-cinelog35-v3-o4-pro-fpv-drone/" target="_blank" rel="noopener">GEPRC — CineLog35 V3 O4 Pro ↗</a></p>
+      </div>
+
+      <div class="vbuild">
+        <div class="vhead"><b>iFlight Chimera7 Pro V2 6S HD</b><span>7.5″ long-range cruiser · catalog check</span></div>
+        <table class="vtable">
+          <thead><tr><th>Metric</th><th>Published</th><th>DroneForge</th><th>Δ</th></tr></thead>
+          <tbody>
+            <tr><td>All-up weight</td><td>1,621 g</td><td>1,556 g</td><td class="dgood">−4.0%</td></tr>
+            <tr><td>Hover time</td><td>30 min</td><td>27.8 min</td><td class="dmid">−7.3%</td></tr>
+            <tr><td>Top speed</td><td>140 km/h</td><td>94 km/h</td><td class="dbad">−33.1%</td></tr>
+          </tbody>
+        </table>
+        <p class="vnote">The frame is the exact catalog part. Motors and props are the closest stand-ins (EMAX 2807 1300KV, HQ 7×3.5×3, vs the real 2809 1250KV and 7.5×3.7). The 8000 mAh Li-ion pack isn't in the catalog, so it is modeled at its published capacity (177.6 Wh) with its mass taken from iFlight's own two weights: 1,621 g takeoff − 725 g dry = 896 g.</p>
+        <p class="vsrc">Source: <a href="https://shop.iflight.com/Chimera7-Pro-6S-HD-Commando-8-Pro1869" target="_blank" rel="noopener">iFlight — Chimera7 Pro V2 6S HD ↗</a></p>
+      </div>
+
+      <div class="vbuild">
+        <div class="vhead"><b>DJI Avata 2</b><span>ducted cinewhoop · generative check — mission: 97 km/h, 23 min</span></div>
+        <table class="vtable">
+          <thead><tr><th>Metric</th><th>Published</th><th>DroneForge design</th><th>Δ</th></tr></thead>
+          <tbody>
+            <tr><td>All-up weight</td><td>377 g</td><td>246 g</td><td class="dbad">−34.9%</td></tr>
+            <tr><td>Pack energy</td><td>31.7 Wh</td><td>12 Wh</td><td class="dbad">−61.7%</td></tr>
+            <tr><td>Configuration</td><td>4S Li-ion</td><td>6S LiPo · 3.1″ props</td><td>—</td></tr>
+          </tbody>
+        </table>
+        <p class="vnote">Given only the mission numbers, the forge designs a much lighter, hotter machine. DJI's extra mass is the integrated prop guards, sensors and structure the forge doesn't model — and its pack is sized by real draw (~82 W averaged over DJI's 23-minute test) against the forge's weight-only hover estimate of ~25 W at this weight.</p>
+        <p class="vsrc">Source: <a href="https://www.dji.com/avata-2/specs" target="_blank" rel="noopener">DJI — Avata 2 specs ↗</a></p>
+      </div>
+
+      <div class="vbuild">
+        <div class="vhead"><b>DJI Mini 4 Pro</b><span>sub-250 g camera drone · generative check — mission: 58 km/h, 34 min</span></div>
+        <table class="vtable">
+          <thead><tr><th>Metric</th><th>Published</th><th>DroneForge design</th><th>Δ</th></tr></thead>
+          <tbody>
+            <tr><td>All-up weight</td><td>249 g</td><td>325 g</td><td class="dbad">+30.4%</td></tr>
+            <tr><td>Pack energy</td><td>18.96 Wh</td><td>26 Wh</td><td class="dbad">+38.0%</td></tr>
+            <tr><td>Configuration</td><td>2S Li-ion</td><td>4S LiPo · 3.6″ props</td><td>—</td></tr>
+          </tbody>
+        </table>
+        <p class="vnote">The miss runs the other way here: DJI's integrated airframe is 171 g dry — lighter than the forge's generic mass allowances — and DJI's 34 minutes is a wind-tunnel figure flown to forced landing (100% → 0%), while the forge sizes packs to 80% usable energy.</p>
+        <p class="vsrc">Source: <a href="https://www.dji.com/mini-4-pro/specs" target="_blank" rel="noopener">DJI — Mini 4 Pro specs ↗</a></p>
+      </div>
+
+      <h3 style="font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--accent2);margin:16px 0 4px">What the check exposed</h3>
+      <ul class="vfindings">
+        <li><b>Weight is the strong suit.</b> All three catalog builds land within ±4% on all-up weight.</li>
+        <li><b>Flight time runs optimistic as props get small.</b> Hover power is a weight-only model with no disk-loading term: +40% on the 5″, +138% on the 3.5″ ducted, −7% on the 7.5″. The offline BEMT cross-check flagged the same bias (<code>src/AERO.md</code>) — this set puts numbers on it.</li>
+        <li><b>Top speed reads conservative on low-pitch long-range props</b> (−33% on the Chimera): the pitch-speed model carries fixed load/slip factors, and the catalog stand-in prop is slightly smaller than the real one.</li>
+        <li><b>Generative mode optimizes the mission, not the product category</b> — handed DJI's missions, it designs different aircraft, in both directions.</li>
+        <li><b>One honest failure of method:</b> asked for the Chimera's exact mission from scratch (140 km/h + 30 min + no payload), the lightest-design search exploited the hover model and specced a 302 g 3.6″ quad nobody would fly — which is why that build is checked by catalog evaluation instead. (The long-range preset, with a payload aboard, produces a sane 7.4″ / 1,483 g design.)</li>
+        <li><b>Dropped from the set:</b> the Flywoo Explorer LR 4 V2 — Flywoo publishes no top speed, and its only endurance figure is for a Li-ion pack the catalog doesn't carry. Nothing honest to compare, so it isn't here.</li>
+      </ul>
+      <p class="note">Checked Dec 2026 against the manufacturers' published pages linked above. The solver was not retuned for any of this — Phase 4 is a measurement, not a tune-up.</p>
     </div>
   </section>
 </main>

@@ -149,6 +149,23 @@ code{color:var(--accent)}
 .fpctl select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:14px}
 .framepanel .note{margin:10px 0 0}
 
+/* ---------- verified builds (Phase 4 credibility set) ---------- */
+.vbuild{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:13px 14px;margin-bottom:12px}
+.vhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.vhead b{font-size:15px}
+.vhead span{color:var(--muted);font-size:12px}
+.vtable{font-size:13px}
+.vtable td.dgood{color:var(--good);font-weight:700;white-space:nowrap}
+.vtable td.dmid{color:var(--accent);font-weight:700;white-space:nowrap}
+.vtable td.dbad{color:var(--warn);font-weight:700;white-space:nowrap}
+.vnote{color:var(--muted);font-size:12.5px;line-height:1.55;margin:9px 0 0}
+.vsrc{font-size:12px;color:var(--muted);margin:7px 0 0}
+.vsrc a{color:var(--accent2);text-decoration:none;font-weight:600}
+.vsrc a:hover{text-decoration:underline}
+.vfindings{margin:12px 0 0;padding-left:18px}
+.vfindings li{font-size:13.5px;line-height:1.55;margin-bottom:8px}
+.vfindings li b{color:var(--text)}
+
 /* ---------- fit report panel ---------- */
 .fitpanel{margin-top:14px;background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:12px 14px}
 .fitpanel h3{margin:0 0 8px;font-size:15px}

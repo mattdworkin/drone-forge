@@ -172,3 +172,6 @@ code{color:var(--accent)}
 .fitpanel p{margin:0 0 6px;font-size:13.5px;line-height:1.55;color:var(--text)}
 .fitpanel p span{color:var(--muted)}
 .fitpanel button{margin-top:8px}
+
+/* keyboard focus — every control is a real button/input/select */
+:focus-visible{outline:2px solid var(--accent2);outline-offset:2px;border-radius:4px}

@@ -4,8 +4,9 @@
    or coaxial pairs past 8 motors), prop diameter and pitch, wheelbase,
    cell count, battery mass fraction, payload, FPV/GPS fit, and the
    verdict accent color. Drag to orbit, scroll to zoom, auto-rotates when
-   idle. If WebGL or the Three.js CDN is unavailable it stays silent and
-   the top-down SVG view remains — nothing else on the page depends on it. */
+   idle. Three.js is self-hosted (three.min.js, no CDN); if WebGL is
+   unavailable it falls back to the top-down SVG view and says so —
+   nothing else on the page depends on it. */
 window.DroneViz = (function(){
   const wrap = document.getElementById("drone3dWrap");
   const holder = document.getElementById("drone3d");
@@ -100,8 +101,8 @@ window.DroneViz = (function(){
   function setView(v3){
     wrap.style.display = v3 ? "" : "none";
     if (svgEl) svgEl.style.display = v3 ? "none" : "";
-    if (b3) b3.classList.toggle("active", v3);
-    if (b2) b2.classList.toggle("active", !v3);
+    if (b3){ b3.classList.toggle("active", v3); b3.setAttribute("aria-pressed", v3); }
+    if (b2){ b2.classList.toggle("active", !v3); b2.setAttribute("aria-pressed", !v3); }
     if (v3) resize();
   }
   if (b3 && b2){
@@ -119,6 +120,7 @@ window.DroneViz = (function(){
     gray:   new THREE.MeshStandardMaterial({ color: 0x8fa3bf, roughness: 0.6,  metalness: 0.2 }),
   };
   const accentMat = new THREE.MeshStandardMaterial({ color: 0x39d0ff, roughness: 0.4, metalness: 0.3, emissive: 0x39d0ff, emissiveIntensity: 0.25 });
+  const discMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.09, side: THREE.DoubleSide, depthWrite: false });
   let root = null, spinners = [], spinSpeed = 14;
 
   function box(w, h, d, mat, x, y, z){
@@ -144,7 +146,6 @@ window.DroneViz = (function(){
     const accentColor = d.level >= 3 ? "#ff5d5d" : d.level >= 1 ? "#ffb020" : "#39d0ff";
     accentMat.color.set(accentColor); accentMat.emissive.set(accentColor);
     const accent = accentMat;
-    const discMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.09, side: THREE.DoubleSide, depthWrite: false });
 
     const stations = c.n > 8 ? c.n / 2 : c.n;            // 12/16 motors → coaxial pairs
     const layers = c.n > 8 ? 2 : 1;

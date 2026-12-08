@@ -21,6 +21,8 @@
       panels[i].classList.toggle("active", i === step);
       const node = nodes[i];
       node.classList.toggle("current", i === step);
+      if (i === step) node.setAttribute("aria-current", "step");
+      else node.removeAttribute("aria-current");
       node.classList.toggle("done", i < step);
       node.classList.toggle("visited", i <= maxReached && i !== step);
       node.querySelector(".n").textContent = i < step ? "✓" : String(i);
@@ -105,9 +107,11 @@
     const sel = $(selectId);
     if (!box || !sel) return;
     const sync = () =>
-      box.querySelectorAll(".choice").forEach((c) =>
-        c.classList.toggle("sel", c.dataset[attr] === sel.value)
-      );
+      box.querySelectorAll(".choice").forEach((c) => {
+        const on = c.dataset[attr] === sel.value;
+        c.classList.toggle("sel", on);
+        c.setAttribute("aria-pressed", on);
+      });
     box.addEventListener("click", (e) => {
       const card = e.target.closest(".choice");
       if (!card) return;
@@ -127,7 +131,9 @@
      choice cards in step 2 honest about the preset's body style. */
   const presetsEl = $("presets");
   if (presetsEl)
-    presetsEl.addEventListener("click", () => {
+    presetsEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-p]");
+      presetsEl.querySelectorAll("button").forEach((b) => b.classList.toggle("sel", b === btn));
       requestAnimationFrame(() => {
         for (const [slider, num] of [["topSpeed", "topSpeedNum"], ["flightTime", "flightTimeNum"], ["payload", "payloadNum"]]) {
           const s = $(slider), n = $(num);
@@ -135,13 +141,7 @@
         }
         if (syncBody) syncBody();
         if (syncParts) syncParts();
-        presetsEl.querySelectorAll("button").forEach((b) => b.classList.remove("sel"));
       });
-    });
-  if (presetsEl)
-    presetsEl.addEventListener("click", (e) => {
-      const btn = e.target.closest("button[data-p]");
-      if (btn) btn.classList.add("sel");
     });
 
   paint();

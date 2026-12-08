@@ -28,11 +28,10 @@ window.DroneViz = (function(){
         svgEl.parentElement.insertBefore(n, svgEl);
       }
     }
-    return { update(){}, setUserModel(){ return { error: "3D unavailable in this browser" }; }, clearUserModel(){}, available: false };
+    return { available: false, update(){}, clear(){}, setUserModel(){ return { error: "3D unavailable in this browser" }; }, clearUserModel(){} };
   }
 
-  if (typeof THREE === "undefined") return fallback();
-  if (!wrap || !holder) return { update(){}, available: false };
+  if (typeof THREE === "undefined" || !wrap || !holder) return fallback();
 
   let renderer;
   try {
@@ -59,9 +58,36 @@ window.DroneViz = (function(){
   );
   pad.rotation.x = -Math.PI / 2; pad.position.y = -0.54; scene.add(pad);
 
+  /* Three.js restores itself if the GPU drops the context; until then the
+     canvas is blank, so say why. */
+  renderer.domElement.addEventListener("webglcontextlost", () => {
+    if (caption) caption.textContent = "The 3D view lost the graphics device. Switch to Top-down, or reload the page.";
+  });
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
   /* ---- orbit state ---- */
   let az = 0.7, el = 0.62, dist = 6.4, targetDist = 6.4, lastInteract = 0;
   let dragging = false, lastX = 0, lastY = 0;
+  const orbit = (dAz, dEl) => {
+    az += dAz;
+    el = Math.max(0.12, Math.min(1.35, el + dEl));
+    lastInteract = performance.now();
+  };
+  const zoom = delta => {
+    targetDist = Math.max(2.4, Math.min(16, targetDist + delta));
+    lastInteract = performance.now();
+  };
+  /* keyboard equivalents of drag and scroll */
+  const KEYS = {
+    ArrowLeft: () => orbit(0.12, 0), ArrowRight: () => orbit(-0.12, 0),
+    ArrowUp: () => orbit(0, -0.08), ArrowDown: () => orbit(0, 0.08),
+    "+": () => zoom(-0.6), "=": () => zoom(-0.6), "-": () => zoom(0.6),
+  };
+  holder.addEventListener("keydown", e => {
+    if (!KEYS[e.key] || e.ctrlKey || e.metaKey || e.altKey) return; // leave browser zoom alone
+    KEYS[e.key]();
+    e.preventDefault();
+  });
   holder.addEventListener("pointerdown", e => {
     dragging = true; lastX = e.clientX; lastY = e.clientY; lastInteract = performance.now();
     try { holder.setPointerCapture(e.pointerId); } catch (err) {}
@@ -69,17 +95,15 @@ window.DroneViz = (function(){
   });
   holder.addEventListener("pointermove", e => {
     if (!dragging) return;
-    az -= (e.clientX - lastX) * 0.0055;
-    el = Math.max(0.12, Math.min(1.35, el + (e.clientY - lastY) * 0.004));
-    lastX = e.clientX; lastY = e.clientY; lastInteract = performance.now();
+    orbit(-(e.clientX - lastX) * 0.0055, (e.clientY - lastY) * 0.004);
+    lastX = e.clientX; lastY = e.clientY;
   });
   const endDrag = () => { dragging = false; lastInteract = performance.now(); };
   holder.addEventListener("pointerup", endDrag);
   holder.addEventListener("pointercancel", endDrag);
   holder.addEventListener("wheel", e => {
     e.preventDefault();
-    targetDist = Math.max(2.4, Math.min(16, targetDist + e.deltaY * 0.01));
-    lastInteract = performance.now();
+    zoom(e.deltaY * 0.01);
   }, { passive: false });
 
   function resize(){
@@ -243,10 +267,11 @@ window.DroneViz = (function(){
   function frame(ts){
     requestAnimationFrame(frame);
     const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016); lastTs = ts;
-    if (wrap.style.display === "none") return;
-    if (!dragging && performance.now() - lastInteract > 2500) az += dt * 0.25;
+    if (!holder.offsetParent) return; // top-down view or another step is showing: don't burn GPU
+    const still = reducedMotion.matches;
+    if (!still && !dragging && performance.now() - lastInteract > 2500) az += dt * 0.25;
     dist += (targetDist - dist) * Math.min(1, dt * 5);
-    for (const p of spinners) p.rotation.y += p.userData.dir * spinSpeed * dt;
+    if (!still) for (const p of spinners) p.rotation.y += p.userData.dir * spinSpeed * dt;
     camera.position.set(
       Math.sin(az) * Math.cos(el) * dist,
       Math.sin(el) * dist + 0.2,
@@ -264,7 +289,10 @@ window.DroneViz = (function(){
     let isBinary = false, triCount = 0;
     if (buf.byteLength >= 84){
       triCount = dv.getUint32(80, true);
-      if (84 + triCount * 50 === buf.byteLength) isBinary = true;
+      const expected = 84 + triCount * 50;
+      // some exporters pad the end; accept that unless the file says it's ASCII
+      const saysAscii = new TextDecoder().decode(new Uint8Array(buf, 0, 5)) === "solid";
+      isBinary = expected === buf.byteLength || (triCount > 0 && expected < buf.byteLength && !saysAscii);
     }
     const pos = [];
     if (isBinary){
@@ -282,9 +310,11 @@ window.DroneViz = (function(){
       if (!/facet/.test(text)) return { error: "not a recognizable STL file" };
       const re = /vertex\s+([-\d.eE+]+)\s+([-\d.eE+]+)\s+([-\d.eE+]+)/g;
       let m; while ((m = re.exec(text))) pos.push(+m[1], +m[2], +m[3]);
+      if (pos.length % 9) return { error: "the file looks cut off or damaged" };
       triCount = pos.length / 9;
-      if (!triCount) return { error: "no triangles found in the file" };
     }
+    if (!triCount) return { error: "no triangles found in the file" };
+    if (!pos.every(Number.isFinite)) return { error: "the file contains invalid coordinates" };
     let vol = 0;                                          // signed tetra volume (mm³)
     for (let i = 0; i < pos.length; i += 9){
       const ax = pos[i], ay = pos[i + 1], az = pos[i + 2],
@@ -308,6 +338,12 @@ window.DroneViz = (function(){
     return { geo, sizeMm: { x: b3.max.x - b3.min.x, y: b3.max.y - b3.min.y, z: b3.max.z - b3.min.z },
              volumeCm3: Math.abs(vol) / 1000, triCount };
   }
+  /* No design to show: hide the last one rather than let it pass for current. */
+  function clear(){
+    if (root) root.visible = false;
+    if (caption) caption.textContent = "No design to show";
+  }
+
   let markerGroup = null;
   function setUserModel(buf){
     const r = parseSTL(buf);
@@ -353,6 +389,7 @@ window.DroneViz = (function(){
     available: true,
     update(c, inp, d){ try { build(c, inp, d); } catch (e) { if (caption) caption.textContent = "3D view error: " + (e && e.message); if (window.console) console.error("DroneViz build failed", e); } },
     setUserModel(buf){ try { return setUserModel(buf); } catch (e) { return { error: (e && e.message) || "parse failed" }; } },
-    clearUserModel(){ clearUserModel(); },
+    clear,
+    clearUserModel,
   };
 })();

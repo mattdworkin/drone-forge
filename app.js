@@ -35,7 +35,8 @@ const CATALOG = window.PARTS_DB;
 let CAT = null;   // catalog-mode result for the current render (null in generative mode)
 let STLINFO = null;   // user's uploaded frame model: { name, sizeMm, volumeCm3, triCount, mounts }
 const STL_MATS = { pla:["PLA", 1.24], petg:["PETG", 1.27], abs:["ABS", 1.05], tpu:["TPU", 1.21], carbon:["carbon plate", 1.55] };
-const stlPrintG = () => STLINFO ? STLINFO.volumeCm3 * (STL_MATS[($("stlMat") || {}).value] || STL_MATS.pla)[1] * 0.6 : 0;
+const stlMaterial = () => STL_MATS[$("stlMat").value] || STL_MATS.pla; // [name, g/cm³] of the selected print material
+const stlPrintG = () => STLINFO ? STLINFO.volumeCm3 * stlMaterial()[1] * 0.6 : 0;
 
 /* The uploaded frame as a design constraint set. When a frame model is
    loaded, the solver designs AROUND it: detected motor mounts lock the
@@ -56,7 +57,9 @@ function currentFrame(){
   const sel = ($("frameMotors") || {}).value || "auto";
   const impliedWb = Math.hypot(STLINFO.sizeMm.x, STLINFO.sizeMm.z);
   let n = null, wbMm, maxPropIn, detected = false, conf = null;
-  if (m && m.count){
+  // a read of fewer than 3 or more than 8 mounts carries no wheelbase or
+  // prop cap — treat it as unread and use the footprint instead
+  if (m && m.count && m.wheelbaseMm && m.maxPropIn){
     detected = true; conf = m.confidence;
     wbMm = m.wheelbaseMm; maxPropIn = m.maxPropIn;
     if (sel !== "auto") n = +sel;
@@ -375,10 +378,12 @@ function solve(inp){
 /* ------------------------------- UI ------------------------------- */
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+const unesc = s => s.replace(/&(amp|lt|gt|quot|#39);/g, (m, k) => ({ amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'" }[k])); // inverse of esc, for plain-text copies
 const money = n => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-function render(){
-  const inp = {
+/* Everything the solver needs, read from the form. */
+function readInputs(){
+  return {
     topSpeed: Math.max(1, +$("topSpeedNum").value || 0),
     flightTime: Math.max(1, +$("flightTimeNum").value || 0),
     payload: Math.max(0, +$("payloadNum").value || 0),
@@ -387,8 +392,38 @@ function render(){
     partsMode: $("partsMode").value,
     fpv: $("fpv").checked, gps: $("gps").checked,
     budget: parseFloat($("budget").value) || 0,
+    frame: currentFrame(),
   };
-  inp.frame = currentFrame();
+}
+
+/* The solver can come back empty-handed on numbers far outside any
+   aircraft (say, a one-tonne payload for hours). Say so, and clear every
+   output so nothing from the previous design is mistaken for this one. */
+function renderNoDesign(inp){
+  CAT = null;
+  window.__dfDesign = null;
+  lastShopping = lastFitReport = "";
+  $("verdict").className = "verdict lvl3";
+  $("verdict").innerHTML = `<b>NO DESIGN FOUND</b><span>The solver found no aircraft for these numbers. ${inp.frame
+    ? "Check that your frame model was exported in millimeters, or ease the speed, flight time or payload."
+    : "Ease the speed, flight time or payload and it will try again."}</span>`;
+  for (const id of ["bomBody", "realMatches", "checks", "headlineStats", "reqList", "droneSvg"]) $(id).innerHTML = "";
+  $("reqList").innerHTML = `<li class="empty">No requirements yet: there is no design for the current numbers.</li>`;
+  $("bomBody").innerHTML = `<tr><td colspan="5" class="empty">No parts yet: there is no design for the current numbers.</td></tr>`;
+  $("bomTotal").textContent = "—";
+  $("bomTotal").classList.remove("over");
+  $("budgetMsg").textContent = "";
+  $("fitPanel").hidden = true;
+  $("copyBtn").disabled = $("stepBtn").disabled = true;
+  if (window.DroneViz) DroneViz.clear();
+}
+
+function render(){
+  const inp = readInputs();
+  // set before anything below builds a link, so the fit report's is current
+  lastShare = { v: 1, ts: inp.topSpeed, ft: inp.flightTime, pl: inp.payload, st: inp.style, bd: inp.body,
+    pm: inp.partsMode, fpv: inp.fpv ? 1 : 0, gps: inp.gps ? 1 : 0, bg: inp.budget || 0,
+    fr: inp.frame ? { n: inp.frame.n, wb: inp.frame.wbMm, mp: inp.frame.maxPropIn, pg: Math.round(inp.frame.printG), nm: inp.frame.name } : null };
   $("topSpeed").value = Math.min(600, inp.topSpeed);
   $("flightTime").value = Math.min(240, inp.flightTime);
   $("payload").value = Math.min(5000, inp.payload);
@@ -397,7 +432,15 @@ function render(){
   $("payloadOut").textContent = inp.payload >= 1000 ? (inp.payload / 1000) + " kg" : inp.payload + " g";
 
   CAT = null;
-  const d = inp.partsMode === "catalog" ? solveCatalogMode(inp) : solve(inp), c = d.cfg;
+  let d;
+  try { d = inp.partsMode === "catalog" ? solveCatalogMode(inp) : solve(inp); }
+  catch (e) {
+    console.warn("DroneForge: the solver returned no design", e);
+    renderNoDesign(inp);
+    return;
+  }
+  const c = d.cfg;
+  $("copyBtn").disabled = $("stepBtn").disabled = false;
   window.__dfDesign = { wb: c.wb, n: c.n, dIn: c.dIn, cells: c.cells, body: inp.body };
   const custom = d.level >= 1;
   const bs = bodyOf(inp);
@@ -409,7 +452,7 @@ function render(){
   /* BOM — real products are swapped in wherever the generated spec
      lands inside a real product's envelope (tagged "real", real price). */
   const inBand = (x, lo, hi) => x >= lo && x <= hi;
-  const stlMatName = STLINFO ? (STL_MATS[($("stlMat") || {}).value] || STL_MATS.pla)[0] : null;
+  const stlMatName = STLINFO ? stlMaterial()[0] : null;
   const filamentCost = inp.frame ? Math.round(inp.frame.printG * 0.025 * 100) / 100 : 0;
   const mFrame = !inp.frame && inBand(c.dIn, 4.6, 5.6) && c.n === 4 && inp.body === "open";
   const mMotor = inBand(c.dIn, 4.6, 5.6) && c.cells <= 6;
@@ -470,7 +513,8 @@ function render(){
 
   const total = lines.reduce((s, l) => s + l.total, 0);
   $("bomBody").innerHTML = lines.map(l =>
-    `<tr><td>${l.part}</td><td>${l.item}${l.tag ? ` <em class="tag">${l.tag}</em>` : ""}</td><td>${l.qty}</td><td>${money(l.unit)}</td><td>${money(l.total)}</td></tr>`).join("");
+    `<tr role="row"><th scope="row" role="rowheader">${l.part}</th><td role="cell" class="item">${l.item}${l.tag ? ` <em class="tag">${l.tag}</em>` : ""}</td>` +
+    `<td role="cell" class="num" data-label="Qty">${l.qty}</td><td role="cell" class="num" data-label="Unit">${money(l.unit)}</td><td role="cell" class="num" data-label="Line total">${money(l.total)}</td></tr>`).join("");
   const totEl = $("bomTotal");
   totEl.textContent = money(total);
   totEl.classList.toggle("over", inp.budget > 0 && total > inp.budget);
@@ -494,7 +538,6 @@ function render(){
   if (!mProps && c.dIn > 5.3) gaps.push(`No production propeller matches ${c.dIn.toFixed(1)}" at pitch ratio ${c.pitchRatio} — this diameter/pitch is CNC or composite custom territory.`);
   if (d.bat.tier.tier > 0) gaps.push(`${d.bat.tier.name} at ${d.bat.tier.whkg} Wh/kg are not a buyable product yet — prototype/lab cells only.`);
   if (c.cells > 6) gaps.push(`No mainstream FC/ESC stack is rated ${c.cells}S — high-voltage stacks are low-volume specialty items.`);
-  let droneHtml = "";
   const sorted = [...REAL.drones].sort((a, b) =>
     (Math.abs(a.propIn - c.dIn) + Math.abs(Math.min(a.maxSpeed, inp.topSpeed) - inp.topSpeed) / 40) -
     (Math.abs(b.propIn - c.dIn) + Math.abs(Math.min(b.maxSpeed, inp.topSpeed) - inp.topSpeed) / 40));
@@ -502,7 +545,7 @@ function render(){
   const droneNote = inp.topSpeed <= nd.maxSpeed && Math.abs(nd.propIn - c.dIn) <= 1.2
     ? `Rated at ${nd.maxSpeed} km/h by the manufacturer — a complete drone in this design's class that you can buy today.`
     : `Closest complete drone you can buy, but it does not reach this design: rated ${nd.maxSpeed} km/h, ${nd.propIn}" props. Your target needs the generated design (or doesn't exist yet).`;
-  droneHtml = `<div class="match"><b>Closest complete drone:</b> ${link(nd.url, nd.name)} — ${nd.maker}, ${money(nd.price)}<br><span>${droneNote}</span></div>`;
+  const droneHtml = `<div class="match"><b>Closest complete drone:</b> ${link(nd.url, nd.name)} — ${nd.maker}, ${money(nd.price)}<br><span>${droneNote}</span></div>`;
   $("realMatches").innerHTML = `<h3>Real-world matches</h3>` + droneHtml +
     (gaps.length ? gaps.map(g => `<div class="match gap"><span>${g}</span></div>`).join("") : `<div class="match"><span>Every major component in this design matched a real product above — follow the ↗ links in the BOM.</span></div>`);
   }
@@ -562,32 +605,26 @@ function render(){
       chk("", `<b>Prop clearance:</b> the design runs ${c.dIn.toFixed(1)}" props — right at your frame's ${F.maxPropIn.toFixed(1)}" limit.`);
     let densNote = "";
     if (STLINFO){
-      const dens = (STL_MATS[($("stlMat") || {}).value] || STL_MATS.pla)[1];
+      const dens = stlMaterial()[1];
       const dG = STLINFO.volumeCm3 * dens * (pg.factor - 0.6);
       if (Math.abs(dG) >= 5) densNote = ` Printing at the recommended density instead of the assumed 60% changes frame weight by ≈${dG > 0 ? "+" : ""}${Math.round(dG)} g (AUW ≈${Math.round((d.bat.auwKg + dG / 1000) * 1000)} g).`;
     }
     chk(pg.cls === 2 ? "warn" : "",
       `<b>Printing this frame for this build — ${pg.name} class:</b> ${pg.mat}; ${pg.walls}, ${pg.infill}.${densNote}${pg.warnings.length ? " " + pg.warnings.join(" ") : ""}`);
     if (STLINFO){
-      const rep = $("stlReport");
-      if (rep) rep.innerHTML = `<b>${esc(STLINFO.name)}</b> — ${Math.round(STLINFO.sizeMm.x)}×${Math.round(STLINFO.sizeMm.y)}×${Math.round(STLINFO.sizeMm.z)} mm, ${STLINFO.triCount.toLocaleString()} triangles, ≈${Math.round(printG)} g printed in ${stlMatName}.${STLINFO.sizeMm.x < 40 ? " This model is very small — if it was exported in cm or inches rather than mm, re-export in mm." : ""}${STLINFO.triCount > 500000 ? " Large model — the 3D view may run slowly." : ""}`;
+      $("stlReport").innerHTML = `<b>${esc(STLINFO.name)}</b> — ${Math.round(STLINFO.sizeMm.x)}×${Math.round(STLINFO.sizeMm.y)}×${Math.round(STLINFO.sizeMm.z)} mm, ${STLINFO.triCount.toLocaleString()} triangles, ≈${Math.round(printG)} g printed in ${stlMatName}.${STLINFO.sizeMm.x < 40 ? " This model is very small — if it was exported in cm or inches rather than mm, re-export in mm." : ""}${STLINFO.triCount > 500000 ? " Large model — the 3D view may run slowly." : ""}`;
     }
-    const fp = $("framePanel");
-    if (fp){
-      fp.hidden = false;
-      const fs = $("frameSummary");
-      if (fs) fs.innerHTML = F.shared
-        ? `From a shared link: <b>${esc(F.name)}</b> — ${F.n ? F.n + " motors · " : ""}${F.wbMm} mm wheelbase · props up to ${F.maxPropIn.toFixed(1)}" · ≈${Math.round(printG)} g. Upload the STL to see it in 3D.`
-        : F.detected
-        ? `Read from the model: <b>${STLINFO.mounts.count} mounts</b> · ${F.wbMm} mm wheelbase · props up to ${F.maxPropIn.toFixed(1)}" · ≈${Math.round(printG)} g in ${stlMatName}${F.conf === "high" ? " — clean read, the design is locked to it." : " — uncertain read, confirm the count."}`
-        : `No mount layout read from this model — using its footprint: ≈${F.wbMm} mm wheelbase · props up to ${F.maxPropIn.toFixed(1)}" · ≈${Math.round(printG)} g in ${stlMatName}. Set the motor count to lock the design.`;
-      const ao = $("frameAutoOpt");
-      if (ao) ao.textContent = F.detected && STLINFO ? `Use detected (${STLINFO.mounts.count})` : "Use detected";
-    }
+    $("framePanel").hidden = false;
+    $("frameSummary").innerHTML = F.shared
+      ? `From a shared link: <b>${esc(F.name)}</b> — ${F.n ? F.n + " motors · " : ""}${F.wbMm} mm wheelbase · props up to ${F.maxPropIn.toFixed(1)}" · ≈${Math.round(printG)} g. Upload the STL to see it in 3D.`
+      : F.detected
+      ? `Read from the model: <b>${STLINFO.mounts.count} mounts</b> · ${F.wbMm} mm wheelbase · props up to ${F.maxPropIn.toFixed(1)}" · ≈${Math.round(printG)} g in ${stlMatName}${F.conf === "high" ? " — clean read, the design is locked to it." : " — uncertain read, confirm the count."}`
+      : `No mount layout read from this model — using its footprint: ≈${F.wbMm} mm wheelbase · props up to ${F.maxPropIn.toFixed(1)}" · ≈${Math.round(printG)} g in ${stlMatName}. Set the motor count to lock the design.`;
+    $("frameAutoOpt").textContent = F.detected && STLINFO ? `Use detected (${STLINFO.mounts.count})` : "Use detected";
     /* ---- fit report (panel on the build sheet + copyable text) ---- */
     const fitHow = F.shared ? "carried in a shared link" : F.detected && F.conf === "high" ? "clean read" : F.detected ? "uncertain read — count not locked" : "footprint fallback (no mounts read)";
     const powerLine = CAT
-      ? `Catalog powertrain: ${CAT.combo.M.name} · ${CAT.combo.P.name.split(" propellers")[0]} props · ${CAT.combo.B.name} · ${CAT.combo.S.name}. Gates passed: prop ≤ ${F.maxPropIn.toFixed(1)}" cap, ESC ${CAT.combo.S.escA} A ≥ ${Math.round(CAT.combo.M.peakA)} A peak, pack ${CAT.combo.B.cRate}C vs ≈${Math.round((CAT ? (CAT.combo.M.peakA * c.n) / (d.bat.wh / (c.cells * 3.7)) : 0))}C demand. Stack mount ${CAT.combo.S.mountMm}×${CAT.combo.S.mountMm} mm — verify against your frame's holes.`
+      ? `Catalog powertrain: ${CAT.combo.M.name} · ${CAT.combo.P.name.split(" propellers")[0]} props · ${CAT.combo.B.name} · ${CAT.combo.S.name}. Gates passed: prop ≤ ${F.maxPropIn.toFixed(1)}" cap, ESC ${CAT.combo.S.escA} A ≥ ${Math.round(CAT.combo.M.peakA)} A peak, pack ${CAT.combo.B.cRate}C vs ≈${Math.round(reqC)}C demand. Stack mount ${CAT.combo.S.mountMm}×${CAT.combo.S.mountMm} mm — verify against your frame's holes.`
       : `Generative powertrain: ${c.kv}KV motors, ${c.dIn.toFixed(1)}" props at pitch ratio ${c.pitchRatio}, ${c.cells}S.`;
     const fitLines = [
       `<p><span>Frame:</span> <b>${esc(F.name)}</b> — ${F.n ? F.n + " mounts · " : ""}${F.wbMm} mm wheelbase · props ≤ ${F.maxPropIn.toFixed(1)}" · ≈${Math.round(printG)} g${STLINFO ? " in " + stlMatName : ""} <span>(${fitHow})</span></p>`,
@@ -596,8 +633,8 @@ function render(){
       `<p><span>Print guidance (${pg.name} class):</span> ${pg.mat}; ${pg.walls}, ${pg.infill}.${pg.warnings.length ? " " + pg.warnings.join(" ") : ""}</p>`,
       `<p><span>Verdict:</span> ${d.label}</p>`,
     ];
-    const fitPanel = $("fitPanel");
-    if (fitPanel){ fitPanel.hidden = false; $("fitBody").innerHTML = fitLines.join(""); }
+    $("fitPanel").hidden = false;
+    $("fitBody").innerHTML = fitLines.join("");
     lastFitReport =
       `DRONEFORGE FIT REPORT — ${F.name}\n` +
       `Frame: ${F.n ? F.n + " mounts, " : ""}${F.wbMm} mm wheelbase, props up to ${F.maxPropIn.toFixed(1)}", printed ≈${Math.round(printG)} g (${fitHow})\n` +
@@ -607,24 +644,19 @@ function render(){
       `Verdict: ${d.label}\n` +
       `Full build: ${buildShareURL()}`;
   } else {
-    const fp = $("framePanel");
-    if (fp) fp.hidden = true;
-    const fitPanel = $("fitPanel");
-    if (fitPanel) fitPanel.hidden = true;
+    $("framePanel").hidden = true;
+    $("fitPanel").hidden = true;
   }
 
   $("checks").innerHTML = `<h3>Build checks</h3>` + checks.join("");
 
   /* shopping list (plain text, for the copy button) */
-  const strip = h => h.replace(/<[^>]+>/g, "");
+  const strip = h => unesc(h.replace(/<[^>]+>/g, ""));
   const urlOf = h => { const m = h.match(/href="([^"]+)"/); return m ? `\n    ${m[1]}` : ""; };
   lastShopping = `DroneForge build — target ${inp.topSpeed} km/h, ${inp.flightTime} min, ${inp.payload} g payload\n` +
     `Design: ${c.n} motors, ${c.dIn.toFixed(1)}" props, ${c.cells}S ${c.kv}KV, ${c.wb} mm, AUW ${d.bat.auwKg.toFixed(2)} kg, est. ${Math.round(c.vmax)} km/h\n\n` +
     lines.map(l => `• ${l.part}: ${strip(l.item)} ×${l.qty} — ${money(l.total)}${urlOf(l.item)}`).join("\n") +
     `\n\nTOTAL: ${money(total)}\nVerdict: ${d.label}`;
-  lastShare = { v: 1, ts: inp.topSpeed, ft: inp.flightTime, pl: inp.payload, st: inp.style, bd: inp.body,
-    pm: inp.partsMode, fpv: inp.fpv ? 1 : 0, gps: inp.gps ? 1 : 0, bg: inp.budget || 0,
-    fr: inp.frame ? { n: inp.frame.n, wb: inp.frame.wbMm, mp: inp.frame.maxPropIn, pg: Math.round(inp.frame.printG), nm: inp.frame.name } : null };
 
   /* stats */
   $("headlineStats").innerHTML = [
@@ -644,7 +676,7 @@ function render(){
     ["REQ-PWR-001", `Propulsion SHALL be a ${c.cells}S system, ${c.kv}KV motors, propellers at pitch ratio ${c.pitchRatio}. Tip speed at full throttle is Mach ${(c.tip / MACH).toFixed(2)} and SHALL NOT exceed Mach 0.85 in the as-built configuration without a documented efficiency waiver. Verification: tachometer + analysis.`],
     ["REQ-PWR-002", `Aerodynamic drag power at target speed is ≈${dragKw.toFixed(2)} kW. The power system SHALL sustain this plus climb margin for 30 s without thermal rollback. Verification: bench + flight telemetry.`],
     ["REQ-PWR-003", `Energy storage SHALL provide ${Math.round(d.bat.wh)} Wh using ${d.bat.tier.name.toLowerCase()} (${d.bat.tier.whkg} Wh/kg) — a battery mass fraction of ${Math.round(d.bat.frac * 100)}% of AUW — for ${inp.flightTime} min cruise. Verification: timed flight test.`],
-    ["REQ-STR-001", inp.frame ? `The airframe SHALL be the operator-supplied printed frame (${inp.frame.name}): ${c.wb} mm wheelbase, ${c.n}-motor layout, propellers capped at ${inp.frame.maxPropIn.toFixed(1)}" by the frame's motor spacing, printed mass ≈${Math.round(inp.frame.printG)} g. Design drag coefficient Cd ${c.cd.toFixed(2)} on frontal area ${c.frontal.toFixed(4)} m². Verification: inspection + fit check.`
+    ["REQ-STR-001", inp.frame ? `The airframe SHALL be the operator-supplied printed frame (${esc(inp.frame.name)}): ${c.wb} mm wheelbase, ${c.n}-motor layout, propellers capped at ${inp.frame.maxPropIn.toFixed(1)}" by the frame's motor spacing, printed mass ≈${Math.round(inp.frame.printG)} g. Design drag coefficient Cd ${c.cd.toFixed(2)} on frontal area ${c.frontal.toFixed(4)} m². Verification: inspection + fit check.`
                                : `The airframe SHALL be a ${c.wb} mm wheelbase, ${c.n}-motor ${bs.name.toLowerCase()} structure clearing ${c.dIn.toFixed(1)}" propellers by ≥8 mm tip-to-tip. Design drag coefficient Cd ${c.cd.toFixed(2)} on frontal area ${c.frontal.toFixed(4)} m². Verification: inspection + drag analysis.`],
     ["REQ-MASS-001", `All-up weight SHALL NOT exceed ${d.bat.auwKg.toFixed(2)} kg including ${inp.payload} g payload. Verification: scale.`],
   ];
@@ -706,29 +738,41 @@ let lastShare = null;
    SHARE_FRAME snapshot until the recipient uploads the STL. */
 function buildShareURL(){
   if (!lastShare) return location.href;
+  // href minus its hash, not origin + path: origin is "null" on file:// pages
+  const base = location.href.split(/[?#]/)[0];
   const enc = btoa(unescape(encodeURIComponent(JSON.stringify(lastShare))))
     .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-  return location.origin + location.pathname + "#b=" + enc;
+  return base + "#b=" + enc;
+}
+/* Pre-async-clipboard fallback. Returns whether the copy really happened. */
+function legacyCopy(text){
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly", "");
+  ta.style.cssText = "position:fixed;top:0;left:0;opacity:0"; // fixed: selecting it must not scroll the page
+  document.body.appendChild(ta);
+  ta.select();
+  try { return document.execCommand("copy"); }
+  catch (e) { return false; }
+  finally { ta.remove(); }
 }
 async function copyText(text, btn, label){
-  try { await navigator.clipboard.writeText(text); }
-  catch (e) {
-    const ta = document.createElement("textarea");
-    ta.value = text; document.body.appendChild(ta); ta.select();
-    document.execCommand("copy"); ta.remove();
-  }
-  const old = btn.textContent; btn.textContent = "Copied ✓";
-  setTimeout(() => btn.textContent = label, 1800);
+  let copied;
+  try { await navigator.clipboard.writeText(text); copied = true; }
+  catch (e) { copied = legacyCopy(text); btn.focus(); }
+  btn.textContent = copied ? "Copied ✓" : "Copy failed";
+  $("copyStatus").textContent = copied
+    ? label.replace(/^Copy (.)/, (m, ch) => ch.toUpperCase()) + " copied to the clipboard."
+    : "Your browser blocked clipboard access. Allow it for this page, then try again.";
+  setTimeout(() => { btn.textContent = label; }, 1800);
 }
 $("copyBtn").addEventListener("click", () => copyText(lastShopping, $("copyBtn"), "Copy shopping list"));
-const fitBtnEl = $("fitBtn");
-if (fitBtnEl) fitBtnEl.addEventListener("click", () => copyText(lastFitReport, fitBtnEl, "Copy fit report"));
-const shareBtnEl = $("shareBtn");
-if (shareBtnEl) shareBtnEl.addEventListener("click", () => copyText(buildShareURL(), shareBtnEl, "Copy build link"));
+$("fitBtn").addEventListener("click", () => copyText(lastFitReport, $("fitBtn"), "Copy fit report"));
+$("shareBtn").addEventListener("click", () => copyText(buildShareURL(), $("shareBtn"), "Copy build link"));
 
-const presetsEl = $("presets");
-if (presetsEl) presetsEl.addEventListener("click", e => {
-  const p = e.target && e.target.dataset && PRESETS[e.target.dataset.p];
+$("presets").addEventListener("click", e => {
+  const btn = e.target.closest("button[data-p]");
+  const p = btn && PRESETS[btn.dataset.p];
   if (!p) return;
   $("topSpeedNum").value = p.topSpeed; $("flightTimeNum").value = p.flightTime; $("payloadNum").value = p.payload;
   $("style").value = p.style; $("body").value = p.body || "open"; $("fpv").checked = p.fpv; $("gps").checked = p.gps;
@@ -737,73 +781,96 @@ if (presetsEl) presetsEl.addEventListener("click", e => {
 
 /* ---- uploaded frame model (STL): parse in the 3D view, check fit here ---- */
 const stlFileEl = $("stlFile");
-if (stlFileEl) stlFileEl.addEventListener("change", async () => {
+stlFileEl.addEventListener("change", async () => {
   const f = stlFileEl.files && stlFileEl.files[0];
   if (!f) return;
   const rep = $("stlReport");
-  try {
-    const buf = await f.arrayBuffer();
-    const res = window.DroneViz && window.DroneViz.setUserModel ? window.DroneViz.setUserModel(buf) : { error: "3D view unavailable" };
-    if (!res || res.error){
-      STLINFO = null;
-      if (rep) rep.innerHTML = `Couldn't read <b>${esc(f.name)}</b>${res && res.error ? " — " + res.error : ""}. Export as STL (binary or ASCII) and try again.`;
-      return;
-    }
-    STLINFO = { name: f.name, sizeMm: res.sizeMm, volumeCm3: res.volumeCm3, triCount: res.triCount, mounts: res.mounts || null };
-    const clr = $("stlClear"); if (clr) clr.hidden = false;
-    render();
-  } catch (e) {
-    STLINFO = null;
-    if (rep) rep.textContent = "Couldn't read that file — export as STL and try again.";
+  if (!window.DroneViz || !DroneViz.available){
+    rep.textContent = "Frame upload needs the 3D view, which isn't available in this browser.";
+    return;
   }
+  rep.textContent = `Reading ${f.name}…`;
+  let res;
+  try { res = DroneViz.setUserModel(await f.arrayBuffer()); }
+  catch (e) { res = { error: "the file couldn't be opened" }; }
+  stlFileEl.value = ""; // so choosing the same file again (after a re-export) still fires
+  if (res.error){
+    // a failed read never replaces a frame that's already loaded
+    rep.innerHTML = `Couldn't read <b>${esc(f.name)}</b> — ${esc(res.error)}. Export as STL (binary or ASCII) and try again.` +
+      (STLINFO ? ` Still using <b>${esc(STLINFO.name)}</b>.` : "");
+    return;
+  }
+  STLINFO = { name: f.name, sizeMm: res.sizeMm, volumeCm3: res.volumeCm3, triCount: res.triCount, mounts: res.mounts || null };
+  $("stlClear").hidden = false;
+  render();
+  // render() writes the full report; if it found no design, don't leave "Reading…" up
+  if (!window.__dfDesign) rep.textContent = `${f.name} loaded, but no design fits it.`;
 });
-const stlMatEl = $("stlMat");
-if (stlMatEl) stlMatEl.addEventListener("change", () => { if (STLINFO) render(); });
-const frameMotorsEl = $("frameMotors");
-if (frameMotorsEl) frameMotorsEl.addEventListener("change", () => { if (STLINFO) render(); });
+$("stlMat").addEventListener("change", () => { if (STLINFO) render(); });
+$("frameMotors").addEventListener("change", () => { if (STLINFO || SHARE_FRAME) render(); });
+
 /* ---- STEP export (Replicad/OpenCascade, lazy-loaded module) ---- */
 const stepBtn = $("stepBtn");
-if (stepBtn) stepBtn.addEventListener("click", async () => {
-  const st = $("stepStatus");
-  const set = t => { if (st) st.textContent = t; };
+stepBtn.addEventListener("click", async () => {
+  const dg = window.__dfDesign;
+  if (!dg) return;
+  const set = t => { $("stepStatus").textContent = t; };
   stepBtn.disabled = true;
   try {
-    const mod = await import("./step-export.js?v=1");
-    const dg = window.__dfDesign || { wb: 256, n: 4, dIn: 5.7 };
+    const mod = await import("./step-export.js?v=2");
     const res = await mod.exportFrameSTEP(dg, set);
     set(`Saved ${res.filename} — main plate (${res.plateT} mm) + top plate, ≈${res.massG} g in carbon plate, ${res.stackMm} mm stack pattern, for a ${dg.wb} mm / ${dg.n}-motor / ${dg.dIn.toFixed(1)}" design.`);
   } catch (e) {
-    set("STEP export failed — " + (e && e.message ? e.message : "the CAD kernel couldn't load") + ". It needs a one-time download from jsDelivr; check the connection and try again.");
-  } finally { stepBtn.disabled = false; }
+    // browsers refuse module imports on file:// pages, so no retry will help there
+    if (location.protocol === "file:") set("STEP export needs DroneForge served over HTTP — see “Run it locally” in the README.");
+    else set("STEP export failed — " + (e && e.message ? e.message : "the CAD kernel couldn't load") + ". It needs a one-time download from jsDelivr; check the connection and try again.");
+  } finally { stepBtn.disabled = !window.__dfDesign; }
 });
 
-const stlClearEl = $("stlClear");
-if (stlClearEl) stlClearEl.addEventListener("click", () => {
-  if (window.DroneViz && window.DroneViz.clearUserModel) window.DroneViz.clearUserModel();
+$("stlClear").addEventListener("click", () => {
+  if (window.DroneViz) DroneViz.clearUserModel();
   STLINFO = null;
-  if (frameMotorsEl) frameMotorsEl.value = "auto";
-  stlClearEl.hidden = true;
-  if (stlFileEl) stlFileEl.value = "";
-  const rep = $("stlReport"); if (rep) rep.innerHTML = "";
+  $("frameMotors").value = "auto";
+  $("stlReport").textContent = "";
+  stlFileEl.focus(); // the button is about to disappear; don't drop keyboard focus
+  $("stlClear").hidden = true;
   render();
 });
 
 /* ---- shared build links: rebuild the design a link describes ---- */
-function applyShareLink(){
-  const m = /#b=([A-Za-z0-9\-_]+)/.exec(location.hash || "");
-  if (!m) return;
+/* A link is untrusted text. Decode it and check every field before any of
+   it reaches the form; returns null if any of it doesn't hold up. */
+function decodeShareLink(hash){
   try {
-    const s = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, "+").replace(/_/g, "/")))));
-    if (!s || s.v !== 1) return;
-    $("topSpeedNum").value = s.ts; $("flightTimeNum").value = s.ft; $("payloadNum").value = s.pl;
-    $("style").value = s.st; $("body").value = s.bd; $("partsMode").value = s.pm;
-    $("fpv").checked = !!s.fpv; $("gps").checked = !!s.gps;
-    if (s.bg) $("budget").value = s.bg;
-    const fr = s.fr && +s.fr.wb > 0 && +s.fr.mp > 0
-      ? { n: +s.fr.n || null, wb: +s.fr.wb, mp: +s.fr.mp, pg: +s.fr.pg || 0, nm: String(s.fr.nm || "shared frame") }
-      : null;
-    SHARE_FRAME = fr;
-  } catch (e) { /* a malformed link just opens the default forge */ }
+    const enc = /^#b=([A-Za-z0-9\-_]+)/.exec(hash)[1];
+    const s = JSON.parse(decodeURIComponent(escape(atob(enc.replace(/-/g, "+").replace(/_/g, "/")))));
+    const isNum = (v, min) => typeof v === "number" && Number.isFinite(v) && v >= min;
+    const isOption = (id, v) => [...$(id).options].some(o => o.value === v);
+    const ok = s.v === 1 && isNum(s.ts, 1) && isNum(s.ft, 1) && isNum(s.pl, 0) &&
+      isOption("style", s.st) && isOption("body", s.bd) && isOption("partsMode", s.pm);
+    if (!ok) return null;
+    s.bg = isNum(s.bg, 0) ? s.bg : 0;
+    if (s.fr){
+      const f = s.fr;
+      if (!isNum(f.wb, 1) || !isNum(f.mp, 0.1)) return null;
+      s.fr = { n: [3, 4, 6, 8].includes(f.n) ? f.n : null, wb: f.wb, mp: f.mp,
+               pg: isNum(f.pg, 0) ? f.pg : 0, nm: String(f.nm || "shared frame").slice(0, 120) };
+    }
+    return s;
+  } catch (e) { return null; }
+}
+function applyShareLink(){
+  const hash = location.hash || "";
+  const s = hash.startsWith("#b=") ? decodeShareLink(hash) : null;
+  window.__dfShareApplied = !!s; // flow.js opens The Machine only for a link that worked
+  $("linkError").hidden = !!s || !hash.startsWith("#b=");
+  if (!s) return;
+  $("topSpeedNum").value = s.ts; $("flightTimeNum").value = s.ft; $("payloadNum").value = s.pl;
+  $("style").value = s.st; $("body").value = s.bd; $("partsMode").value = s.pm;
+  $("fpv").checked = !!s.fpv; $("gps").checked = !!s.gps;
+  $("budget").value = s.bg || "";
+  $("frameMotors").value = "auto";
+  SHARE_FRAME = s.fr || null;
 }
 applyShareLink();
 // Pasting a build link into an already-open DroneForge tab is a

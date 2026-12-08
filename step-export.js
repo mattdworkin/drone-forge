@@ -23,6 +23,8 @@ function loadKernel(){
       R.setOC(OC);
       return R;
     })();
+    // don't cache a failed download — the next click should try again
+    kernelPromise.catch(() => { kernelPromise = null; });
   }
   return kernelPromise;
 }
@@ -72,12 +74,10 @@ function buildFramePlates(R, { wb, n = 4, dIn }){
   return { solid: R.makeCompound([plate, top]), stackMm, plateT };
 }
 
-export { buildFramePlates };
-
 export async function exportFrameSTEP(design, setStatus){
-  setStatus && setStatus("Loading CAD kernel (one-time, ~15 MB)…");
+  setStatus("Loading CAD kernel (one-time, ~15 MB)…");
   const R = await loadKernel();
-  setStatus && setStatus("Building frame solid…");
+  setStatus("Building frame solid…");
   const { solid, stackMm, plateT } = buildFramePlates(R, design);
   const volumeMm3 = R.measureVolume(solid);
   const blob = solid.blobSTEP();

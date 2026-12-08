@@ -11,37 +11,40 @@
 <meta property="og:description" content="Broad mission in, sized machine out: requirements, priced BOM, 3D model, and a feasibility verdict naming the binding physical limit. No input caps.">
 <meta property="og:url" content="https://matthewtdworkin.com/drone-forge/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0e13'/%3E%3Cg stroke='%2339d0ff' stroke-width='4'%3E%3Cline x1='32' y1='32' x2='16' y2='16'/%3E%3Cline x1='32' y1='32' x2='48' y2='16'/%3E%3Cline x1='32' y1='32' x2='16' y2='48'/%3E%3Cline x1='32' y1='32' x2='48' y2='48'/%3E%3C/g%3E%3Cg fill='none' stroke='%23ffb020' stroke-width='4'%3E%3Ccircle cx='16' cy='16' r='8'/%3E%3Ccircle cx='48' cy='16' r='8'/%3E%3Ccircle cx='16' cy='48' r='8'/%3E%3Ccircle cx='48' cy='48' r='8'/%3E%3C/g%3E%3Crect x='24' y='27' width='16' height='10' rx='3' fill='%23e8edf4'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="styles.css?v=8">
+<link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body>
+<a class="skiplink" href="#main">Skip to the designer</a>
+<noscript><p class="notice">DroneForge does its design work in your browser, so it needs JavaScript turned on.</p></noscript>
 <header>
   <h1>DRONE<span>FORGE</span></h1>
   <p class="tagline">Dream it in plain words. Forge it into a real machine — requirements, priced parts, and a picture of the drone, in four steps. No limits: push any number as far as you like, and the forge tells you honestly where physics pushes back.</p>
 </header>
 
 <nav class="stepper" id="stepper" aria-label="Build progress">
-  <button type="button" class="stepnode current" data-goto="1"><span class="n">1</span><span class="t">Mission</span></button>
-  <div class="steplink"><div class="fill" id="fill1"></div></div>
-  <button type="button" class="stepnode" data-goto="2"><span class="n">2</span><span class="t">Workshop</span></button>
-  <div class="steplink"><div class="fill" id="fill2"></div></div>
-  <button type="button" class="stepnode" data-goto="3"><span class="n">3</span><span class="t">The Machine</span></button>
-  <div class="steplink"><div class="fill" id="fill3"></div></div>
-  <button type="button" class="stepnode" data-goto="4"><span class="n">4</span><span class="t">Build Sheet</span></button>
+  <button type="button" class="stepnode current" data-goto="1" aria-current="step"><span class="n">1</span><span class="t">Mission</span></button>
+  <div class="steplink" aria-hidden="true"><div class="fill" id="fill1"></div></div>
+  <button type="button" class="stepnode" data-goto="2" disabled><span class="n">2</span><span class="t">Workshop</span></button>
+  <div class="steplink" aria-hidden="true"><div class="fill" id="fill2"></div></div>
+  <button type="button" class="stepnode" data-goto="3" disabled><span class="n">3</span><span class="t">The Machine</span></button>
+  <div class="steplink" aria-hidden="true"><div class="fill" id="fill3"></div></div>
+  <button type="button" class="stepnode" data-goto="4" disabled><span class="n">4</span><span class="t">Build Sheet</span></button>
 </nav>
 
-<main class="flow">
+<main class="flow" id="main" tabindex="-1">
+  <p id="linkError" class="notice" role="alert" hidden>That build link is incomplete or damaged, so it couldn't be opened. Ask for a fresh link, or start a build below.</p>
 
   <!-- STEP 1 · MISSION -->
   <section class="step active" data-step="1">
     <div class="panel">
-      <h2>Start from a real build</h2>
-      <div id="presets" class="presets">
-        <button type="button" data-p="freestyle"><b>5″ Freestyle</b><i>The everyday ripper</i><s>150 km/h · 6 min · GoPro aboard</s></button>
-        <button type="button" data-p="race"><b>5″ Race</b><i>Gates, gaps, full send</i><s>190 km/h · 3 min · featherweight</s></button>
-        <button type="button" data-p="longrange"><b>7″ Long Range</b><i>Cover ground, fast</i><s>120 km/h · 25 min · GPS guided</s></button>
-        <button type="button" data-p="cinewhoop"><b>3.5″ Cinewhoop</b><i>Slow, smooth, cinematic</i><s>80 km/h · ducted · 250 g camera</s></button>
-        <button type="button" data-p="sub250"><b>Sub-250 g Explorer</b><i>No registration, no fuss</i><s>90 km/h · 12 min · under 250 g</s></button>
-        <button type="button" data-p="speedrun"><b>Speed Record Attempt</b><i>How fast is too fast?</i><s>260 km/h · bullet body · 8S fury</s></button>
+      <h2 id="presetsHead">Start from a real build</h2>
+      <div id="presets" class="presets" role="group" aria-labelledby="presetsHead">
+        <button type="button" data-p="freestyle"><b>5″ Freestyle</b><span class="pitch">The everyday ripper</span><span class="spec">150 km/h · 6 min · GoPro aboard</span></button>
+        <button type="button" data-p="race"><b>5″ Race</b><span class="pitch">Gates, gaps, full send</span><span class="spec">190 km/h · 3 min · featherweight</span></button>
+        <button type="button" data-p="longrange"><b>7″ Long Range</b><span class="pitch">Cover ground, fast</span><span class="spec">120 km/h · 25 min · GPS guided</span></button>
+        <button type="button" data-p="cinewhoop"><b>3.5″ Cinewhoop</b><span class="pitch">Slow, smooth, cinematic</span><span class="spec">80 km/h · ducted · 250 g camera</span></button>
+        <button type="button" data-p="sub250"><b>Sub-250 g Explorer</b><span class="pitch">No registration, no fuss</span><span class="spec">90 km/h · 12 min · under 250 g</span></button>
+        <button type="button" data-p="speedrun"><b>Speed Record Attempt</b><span class="pitch">How fast is too fast?</span><span class="spec">260 km/h · bullet body · 8S fury</span></button>
       </div>
       <p class="note">Presets load the requirements real builders actually spec — then bend them as far as you want below.</p>
     </div>
@@ -49,23 +52,26 @@
     <div class="panel inputs">
       <h2>…or spec it yourself</h2>
 
-      <label>Target top speed <output id="speedOut">180 km/h</output>
-        <input type="range" id="topSpeed" min="20" max="600" step="5" value="180">
-        <span class="hint">Type any number — the slider is just a shortcut.</span>
-        <input type="number" id="topSpeedNum" min="1" step="10" value="180"> km/h, no cap
-      </label>
+      <div class="field">
+        <div class="fieldhead"><label for="topSpeedNum">Target top speed</label><output id="speedOut" for="topSpeed topSpeedNum">180 km/h</output></div>
+        <input type="range" id="topSpeed" min="20" max="600" step="5" value="180" aria-label="Target top speed slider, km/h">
+        <div class="unitrow"><input type="number" id="topSpeedNum" min="1" step="10" value="180" inputmode="decimal" aria-describedby="speedHint"><span>km/h, no cap</span></div>
+        <p class="hint" id="speedHint">Type any number — the slider is just a shortcut.</p>
+      </div>
 
-      <label>Flight time at cruise <output id="timeOut">8 min</output>
-        <input type="range" id="flightTime" min="1" max="240" step="1" value="8">
-        <span class="hint">Endurance is where battery physics bites hardest.</span>
-        <input type="number" id="flightTimeNum" min="1" step="5" value="8"> min, no cap
-      </label>
+      <div class="field">
+        <div class="fieldhead"><label for="flightTimeNum">Flight time at cruise</label><output id="timeOut" for="flightTime flightTimeNum">8 min</output></div>
+        <input type="range" id="flightTime" min="1" max="240" step="1" value="8" aria-label="Flight time slider, minutes">
+        <div class="unitrow"><input type="number" id="flightTimeNum" min="1" step="5" value="8" inputmode="decimal" aria-describedby="timeHint"><span>min, no cap</span></div>
+        <p class="hint" id="timeHint">Endurance is where battery physics bites hardest.</p>
+      </div>
 
-      <label>Payload (camera / gear) <output id="payloadOut">120 g</output>
-        <input type="range" id="payload" min="0" max="5000" step="10" value="120">
-        <span class="hint">Grams. An action camera is ~120–160 g; type any number for cargo-scale loads.</span>
-        <input type="number" id="payloadNum" min="0" step="100" value="120"> g, no cap
-      </label>
+      <div class="field">
+        <div class="fieldhead"><label for="payloadNum">Payload (camera / gear)</label><output id="payloadOut" for="payload payloadNum">120 g</output></div>
+        <input type="range" id="payload" min="0" max="5000" step="10" value="120" aria-label="Payload slider, grams">
+        <div class="unitrow"><input type="number" id="payloadNum" min="0" step="100" value="120" inputmode="decimal" aria-describedby="payloadHint"><span>g, no cap</span></div>
+        <p class="hint" id="payloadHint">An action camera is ~120–160 g; type any number for cargo-scale loads.</p>
+      </div>
     </div>
   </section>
 
@@ -74,47 +80,50 @@
     <div class="panel inputs">
       <h2>In the workshop</h2>
 
-      <label>Mission style
+      <div class="field">
+        <label for="style">Mission style</label>
         <select id="style">
           <option value="speed" selected>Top speed runs — straight-line, all out</option>
           <option value="race">Precision racing — gates, fast direction changes</option>
           <option value="freestyle">Freestyle — agility and durability</option>
           <option value="longrange">Long range speed — cover ground fast</option>
         </select>
-      </label>
+      </div>
 
-      <span class="grouplabel">Body style</span>
-      <div class="choicecards" id="bodyCards">
+      <span class="grouplabel" id="bodyLabel">Body style</span>
+      <div class="choicecards" id="bodyCards" role="group" aria-labelledby="bodyLabel">
         <button type="button" data-body="open" class="choice sel"><b>Open frame</b><i>Classic exposed build. Light, cheap, honest drag.</i></button>
         <button type="button" data-body="bullet" class="choice"><b>Bullet fuselage</b><i>Streamlined shell — much lower drag, a little heavier, custom-fabricated.</i></button>
         <button type="button" data-body="ducted" class="choice"><b>Ducted</b><i>Prop ducts: more static thrust, more drag and mass. The cinewhoop way.</i></button>
       </div>
-      <select id="body" class="srselect" aria-hidden="true" tabindex="-1">
+      <!-- the state behind the cards: app.js reads it, flow.js sets it -->
+      <select id="body" hidden>
         <option value="open" selected>Open frame</option>
         <option value="bullet">Bullet fuselage</option>
         <option value="ducted">Ducted</option>
       </select>
 
-      <span class="grouplabel">Parts mode</span>
-      <div class="choicecards" id="partsCards">
+      <span class="grouplabel" id="partsLabel">Parts mode</span>
+      <div class="choicecards" id="partsCards" role="group" aria-labelledby="partsLabel">
         <button type="button" data-parts="generative" class="choice sel"><b>Generative</b><i>Invent whatever the target takes — no catalog limits.</i></button>
-        <button type="button" data-parts="catalog" class="choice"><b>Real parts only</b><i>Design from the buyable catalog (3″ / 5″ / 7″ quads, up to 6S) and show the closest build that actually exists.</i></button>
+        <button type="button" data-parts="catalog" class="choice"><b>Real parts only</b><i>Design from the buyable catalog (3″ to 7″ quads, up to 6S) and show the closest build that actually exists.</i></button>
       </div>
-      <select id="partsMode" class="srselect" aria-hidden="true" tabindex="-1">
+      <select id="partsMode" hidden>
         <option value="generative" selected>Generative</option>
         <option value="catalog">Real parts only</option>
       </select>
 
-      <label class="check">
+      <label class="toggle">
         <input type="checkbox" id="fpv" checked> FPV camera + video transmitter
       </label>
-      <label class="check">
+      <label class="toggle">
         <input type="checkbox" id="gps" checked> GPS with Kalman-fused speed telemetry
       </label>
 
-      <label>Budget cap (optional, USD)
-        <input type="number" id="budget" min="0" step="50" placeholder="No cap">
-      </label>
+      <div class="field">
+        <label for="budget">Budget cap (optional, USD)</label>
+        <input type="number" id="budget" min="0" step="50" inputmode="decimal" placeholder="No cap">
+      </div>
 
       <p class="note">Sizing uses real physics: drag-limited top speed, thrust-to-weight, disk loading and pack energy. Estimation stack: Kalman filter fusing GPS + IMU (see <code>src/kalman_drone.py</code>).</p>
     </div>
@@ -124,14 +133,14 @@
   <section class="step" data-step="3" hidden>
     <div class="panel visual">
       <h2>Meet your machine</h2>
-      <div id="verdict" class="verdict lvl0"></div>
+      <div id="verdict" class="verdict lvl0" role="status"></div>
       <div class="viewtoggle" role="group" aria-label="View mode">
         <button type="button" id="view3d" class="vtbtn active">3D</button>
         <button type="button" id="view2d" class="vtbtn">Top-down</button>
       </div>
-      <div id="drone3dWrap" class="viz3dwrap"><div id="drone3d"></div><div id="vizCaption" class="vizcaption"></div></div>
+      <div id="drone3dWrap" class="viz3dwrap"><div id="drone3d" tabindex="0" role="application" aria-label="3D model of your drone. Arrow keys orbit, plus and minus zoom." aria-describedby="vizCaption"></div><div id="vizCaption" class="vizcaption"></div></div>
       <div class="stlrow">
-        <label class="vtbtn filebtn">Upload your frame (.stl)<input type="file" id="stlFile" accept=".stl" hidden></label>
+        <label class="vtbtn filebtn">Upload your frame (.stl)<input type="file" id="stlFile" class="visuallyhidden" accept=".stl"></label>
         <select id="stlMat" aria-label="Print material">
           <option value="pla" selected>PLA print</option>
           <option value="petg">PETG print</option>
@@ -139,9 +148,9 @@
           <option value="tpu">TPU print</option>
           <option value="carbon">Carbon plate</option>
         </select>
-        <button id="stlClear" class="vtbtn" hidden>Remove model</button>
+        <button type="button" id="stlClear" class="vtbtn" hidden>Remove model</button>
       </div>
-      <div id="stlReport" class="stlreport"></div>
+      <div id="stlReport" class="stlreport" role="status"></div>
       <div id="framePanel" class="framepanel" hidden>
         <div class="fphead">⬢ Your frame drives this design</div>
         <p id="frameSummary" class="stlreport"></p>
@@ -157,10 +166,10 @@
         <p class="note">Cyan markers in the 3D view show where the forge read your motor mounts. Everything downstream — motor count, prop size, wheelbase, weight, parts — is solved for this frame.</p>
       </div>
       <div class="stlrow">
-        <button id="stepBtn" class="vtbtn">Export frame as STEP</button>
+        <button type="button" id="stepBtn" class="vtbtn">Export frame as STEP</button>
         <span class="hint">A real CAD solid of this design's frame — unibody main plate with motor and stack holes, plus a top plate — built in your browser with OpenCascade. First click downloads the CAD kernel (~15 MB) once.</span>
       </div>
-      <div id="stepStatus" class="stlreport"></div>
+      <div id="stepStatus" class="stlreport" role="status"></div>
       <div id="droneSvg" class="svgwrap"></div>
       <div id="headlineStats" class="stats"></div>
       <p class="note">Want to tweak it? Head back to Mission or Workshop — the machine re-forges itself live as you change the spec.</p>
@@ -176,11 +185,12 @@
 
     <div class="panel bom">
       <h2>Bill of materials</h2>
-      <table>
-        <thead><tr><th>Part</th><th>Selected item</th><th>Qty</th><th>Unit</th><th>Line total</th></tr></thead>
-        <tbody id="bomBody"></tbody>
-        <tfoot>
-          <tr><td colspan="4">TOTAL (USD)</td><td id="bomTotal" class="total">$0.00</td></tr>
+      <!-- explicit roles: the phone layout restyles rows as blocks, which would otherwise drop table semantics -->
+      <table class="bomtable" role="table" aria-label="Bill of materials">
+        <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Part</th><th scope="col" role="columnheader">Selected item</th><th scope="col" role="columnheader" class="num">Qty</th><th scope="col" role="columnheader" class="num">Unit</th><th scope="col" role="columnheader" class="num">Line total</th></tr></thead>
+        <tbody id="bomBody" role="rowgroup"></tbody>
+        <tfoot role="rowgroup">
+          <tr role="row"><th scope="row" role="rowheader" colspan="4">Total (USD)</th><td id="bomTotal" role="cell" class="total">$0.00</td></tr>
         </tfoot>
       </table>
       <p id="budgetMsg" class="note"></p>
@@ -189,16 +199,19 @@
       <div id="fitPanel" class="fitpanel" hidden>
         <h3>Frame fit report</h3>
         <div id="fitBody"></div>
-        <button id="fitBtn" type="button">Copy fit report</button>
+        <button id="fitBtn" type="button" class="secondary">Copy fit report</button>
       </div>
-      <button id="copyBtn" type="button">Copy shopping list</button>
-      <button id="shareBtn" type="button">Copy build link</button>
+      <div class="actions">
+        <button id="copyBtn" type="button">Copy shopping list</button>
+        <button id="shareBtn" type="button" class="secondary">Copy build link</button>
+      </div>
+      <p id="copyStatus" class="note" role="status"></p>
       <p class="note">Rows tagged <em class="tag">real product</em> are real products from the named maker/store at their listed price (checked Dec 2026) — click the ↗ link to open the product page. Untagged rows are modeled estimates for the generated spec. Airframe total excludes transmitter, goggles, charger and tools. There is no open parts-catalog API for this industry, so real products are a curated, verified set; everything outside their envelope stays generated and labeled.</p>
     </div>
 
     <div class="panel verified">
       <h2>Verified against real builds <span class="h2sub">the credibility check — solver unmodified, misses included</span></h2>
-      <p class="note" style="margin-top:0">Five aircraft that actually exist, with specs from the manufacturers' own pages, run through the same solver you just used — nothing retuned for the test. FPV builds are <b>catalog checks</b>: reassembled from the verified parts catalog and evaluated as fixed combinations. The two DJI aircraft have no catalog parts, so they are <b>generative checks</b>: the forge gets DJI's published mission (top speed + flight time) and the design it synthesizes is compared with the real aircraft. Full method and raw numbers: <code>src/VALIDATION.md</code> in the repo.</p>
+      <p class="note">Five aircraft that actually exist, with specs from the manufacturers' own pages, run through the same solver you just used — nothing retuned for the test. FPV builds are <b>catalog checks</b>: reassembled from the verified parts catalog and evaluated as fixed combinations. The two DJI aircraft have no catalog parts, so they are <b>generative checks</b>: the forge gets DJI's published mission (top speed + flight time) and the design it synthesizes is compared with the real aircraft. Full method and raw numbers: <code>src/VALIDATION.md</code> in the repo.</p>
 
       <div class="vbuild">
         <div class="vhead"><b>iFlight Nazgul Evoque F5 V2 6S</b><span>5″ freestyle · catalog check</span></div>
@@ -270,7 +283,7 @@
         <p class="vsrc">Source: <a href="https://www.dji.com/mini-4-pro/specs" target="_blank" rel="noopener">DJI — Mini 4 Pro specs ↗</a></p>
       </div>
 
-      <h3 style="font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--accent2);margin:16px 0 4px">What the check exposed</h3>
+      <h3>What the check exposed</h3>
       <ul class="vfindings">
         <li><b>Weight is the strong suit.</b> All three catalog builds land within ±4% on all-up weight.</li>
         <li><b>Flight time runs optimistic as props get small.</b> Hover power is a weight-only model with no disk-loading term: +40% on the 5″, +138% on the 3.5″ ducted, −7% on the 7.5″. The offline BEMT cross-check flagged the same bias (<code>src/AERO.md</code>) — this set puts numbers on it.</li>
@@ -284,16 +297,17 @@
   </section>
 </main>
 
-<nav class="flowbar">
+<nav class="flowbar" aria-label="Step navigation">
   <button type="button" id="backBtn" class="navbtn ghost" hidden>← Back</button>
   <span id="stepLabel" class="steplabel">Step 1 of 4 · Mission</span>
   <button type="button" id="nextBtn" class="navbtn primary">Next · Workshop →</button>
-  <button id="designBtn" hidden>Generate design</button>
+  <!-- never shown: flow.js clicks it to make app.js re-solve and re-render -->
+  <button type="button" id="designBtn" hidden>Generate design</button>
 </nav>
 
 <div id="forgeFx" hidden>
   <div class="forgebox">
-    <div class="forgering"></div>
+    <div class="forgering" aria-hidden="true"></div>
     <div class="forgetext">FORGING</div>
     <div class="forgesub" id="forgeSub">Sizing motors…</div>
   </div>
@@ -305,9 +319,9 @@
 
 <script src="three.min.js?v=1"></script>
 <script src="mounts.js?v=1"></script>
-<script src="viz3d.js?v=7"></script>
+<script src="viz3d.js?v=8"></script>
 <script src="parts.js?v=1"></script>
-<script src="app.js?v=12"></script>
-<script src="flow.js?v=5"></script>
+<script src="app.js?v=13"></script>
+<script src="flow.js?v=6"></script>
 </body>
 </html>

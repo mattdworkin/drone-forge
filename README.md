@@ -4,15 +4,17 @@
 
 DroneForge is a design tool for fast, precise multirotor drones, built around one goal: **the highest achievable top speed for a given set of broad requirements.**
 
-Live at **[matthewtdworkin.com/drone-forge](https://matthewtdworkin.com/drone-forge/)** — or open `index.html` in a browser. A four-step flow (Mission → Workshop → The Machine → Build Sheet) walks you through setting:
+Live at **[matthewtdworkin.com/drone-forge](https://matthewtdworkin.com/drone-forge/)** — or [run it locally](#run-it-locally). A four-step flow (Mission → Workshop → The Machine → Build Sheet) walks you through setting:
 
 - **Target top speed** — the design goal everything is sized against
 - **Cruise flight time**
 - **Payload** (e.g. an action camera)
 - **Mission style** — top-speed runs, precision racing, freestyle, or long-range speed
+- **Body style** — open frame, bullet fuselage or ducted
+- **Parts mode** — generative, or real parts only
 - **Options** — FPV system, GPS with Kalman-fused speed telemetry, budget cap
 
-**There are no limits on the inputs.** The designer is *generative*, not a catalog picker: prop diameter and pitch, motor count (4–16), cell count, frame size and even battery chemistry are all derived from your numbers. Push a parameter to an extreme and the machine bends to compensate — more motors, bigger props, higher-pitch propellers, prototype lithium-sulfur or solid-state packs. Push far enough and it tells you, in a **feasibility verdict**, exactly which wall you hit:
+**There are no limits on the inputs.** The designer is *generative*, not a catalog picker: prop diameter and pitch, motor count (4–16, or your own frame's count), cell count, frame size and even battery chemistry are all derived from your numbers. Push a parameter to an extreme and the machine bends to compensate — more motors, bigger props, higher-pitch propellers, prototype lithium-sulfur or solid-state packs. Push far enough and it tells you, in a **feasibility verdict**, exactly which wall you hit:
 
 - **Buildable today** — catalog part classes
 - **Custom / prototype parts** — buildable, not off the shelf
@@ -22,7 +24,7 @@ Live at **[matthewtdworkin.com/drone-forge](https://matthewtdworkin.com/drone-fo
 You get back:
 
 1. **The machine, in 3D** — a real-time 3D model (orbit/zoom, spinning props) rebuilt from the solver's configuration on every change — motor count and layout (coaxial pairs past 8), prop size and pitch, wheelbase, cell count, payload, verdict accent color — with the top-down rendering kept as a toggle. **Body styles change the physics, not just the picture**: Open frame, Bullet fuselage (Cd 0.35 — corrected by the aero validation below — slimmer frontal area, ~12% heavier shell, verdict notes the custom fabrication), or Ducted (+10% static thrust, higher drag and mass) — the solver, BOM, requirements and 3D shape all follow the choice
-2. **Headline numbers** — estimated top speed, thrust-to-weight, all-up weight, cruise endurance
+2. **Headline numbers** — estimated top speed, thrust-to-weight, all-up weight, cruise endurance, hover throttle, prop tip speed
 3. **Derived requirements** — REQ-numbered, system-engineering style statements (performance, structure, power, mass, estimation, safety), each with a verification method
 4. **A bill of materials** — every part named and priced, quantities included, with the **total cost kept in plain sight**
 5. **Real-world matches** — there is no open parts-catalog API for this industry, so the app carries a curated set of *verified* real products (checked Dec 2026: iFlight, T-Motor, SpeedyBee, HQProp, Gens Ace/Tattu, DJI, ImpulseRC). Whenever the generated spec lands inside a real product's envelope, the BOM swaps that product in at its real listed price, tagged `real product`, with a link to its page at the maker/store. A matches panel also names the **closest complete drone you can buy** (e.g. iFlight Nazgul Evoque F5, factory-rated at 190 km/h) and states plainly which components have no real counterpart at extreme settings
@@ -59,13 +61,32 @@ python3 src/kalman_drone.py
 
 The estimation approach follows Roger Labbe's [*Kalman and Bayesian Filters in Python*](https://github.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python) (CC BY 4.0), chapters 4–6 — the book this project started from.
 
+## Run it locally
+
+It's a static site: no build step, nothing to install. From this directory:
+
+```bash
+python3 -m http.server 8000
+# then open http://localhost:8000
+```
+
+Opening `index.html` straight from disk also works, except for STEP export: browsers won't load its module from a `file://` page. STEP export also needs a connection the first time, to download the CAD kernel.
+
+### Asset versions
+
+Every script and stylesheet URL carries a version, like `app.js?v=13`, so returning visitors don't get a stale cached copy. **When you change a JS or CSS file, bump its number:**
+
+- Most are in `index.html`.
+- `step-export.js` is loaded on demand, so its version is in the `import()` call in `app.js`. Bump both, since that edit changes `app.js` too.
+
 ## Project layout
 
 ```
 index.html          Four-step UI — Mission, Workshop, The Machine, Build Sheet
-app.js              Sizing engine (generative + catalog), BOM, requirements, SVG renderer
+app.js              Sizing engine (generative + catalog), BOM, requirements, share links, SVG renderer
 flow.js             Stepper / guided-flow presentation layer
-viz3d.js            Procedural Three.js model + STL parsing (three.min.js is self-hosted)
+viz3d.js            Procedural Three.js model + STL parsing
+three.min.js        Three.js, self-hosted
 mounts.js           Motor-mount detection from frame geometry (pure, node-testable)
 parts.js            Verified real-parts database for catalog mode
 step-export.js      STEP frame export (Replicad/OpenCascade, lazy-loaded)
@@ -77,7 +98,7 @@ src/VALIDATION.md   Solver vs five manufacturer-spec builds, misses included
 
 ## Notes
 
-- BOM prices are representative 2026 US retail for the named class of part — verify before buying. Airframe total excludes transmitter, goggles, charger and tools.
+- BOM rows tagged `real product` use the listed price checked Dec 2026; untagged rows are modeled estimates. Verify either before buying. Airframe total excludes transmitter, goggles, charger and tools.
 - Fly legally: FAA registration / Remote ID and local rules apply. Speed builds belong at sanctioned fields, not parks.
 
 ## License

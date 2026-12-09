@@ -88,6 +88,7 @@ flow.js             Stepper / guided-flow presentation layer
 viz3d.js            Procedural Three.js model + STL parsing
 three.min.js        Three.js, self-hosted
 mounts.js           Motor-mount detection from frame geometry (pure, node-testable)
+mounts.test.js      Mount-detector tests on synthetic frames (`node --test mounts.test.js`)
 parts.js            Verified real-parts database for catalog mode
 step-export.js      STEP frame export (Replicad/OpenCascade, lazy-loaded)
 styles.css          Styling

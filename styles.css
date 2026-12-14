@@ -150,7 +150,6 @@ input[type=range]{display:block;width:100%;height:var(--tap);margin:0;accent-col
 .framepanel,.fitpanel{margin-top:var(--s4);background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:var(--r-md);padding:var(--s3) var(--s4)}
 .fphead{font-weight:700;font-size:14px;color:var(--accent)}
 .framepanel .stlreport{margin:6px 0 var(--s3)}
-.fpctl{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s3);font-size:var(--t-sm);color:var(--muted)}
 .framepanel .note{margin:var(--s3) 0 0}
 .fitpanel h3{margin-top:0}
 .fitpanel p{margin:0 0 6px;font-size:var(--t-sm);line-height:1.55;overflow-wrap:anywhere}
@@ -223,13 +222,6 @@ td a:hover,.match a:hover,.vsrc a:hover{text-decoration:underline}
   .steplabel{display:none}
 }
 
-/* ---------- forge overlay ---------- */
-#forgeFx{position:fixed;inset:0;z-index:60;background:rgba(7,9,13,.9);display:flex;align-items:center;justify-content:center}
-.forgebox{text-align:center}
-.forgering{width:92px;height:92px;margin:0 auto 18px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--accent);border-right-color:var(--accent2);animation:spin .7s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.forgetext{font-size:24px;font-weight:800;letter-spacing:6px;color:var(--accent)}
-.forgesub{color:var(--muted);margin-top:var(--s2);font-size:14px;min-height:20px}
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
@@ -239,7 +231,7 @@ td a:hover,.match a:hover,.vsrc a:hover{text-decoration:underline}
 @media print{
   :root{--bg:#fff;--panel:#fff;--panel2:#fff;--line:#bbb;--control:#bbb;--text:#111;--muted:#444;--accent:#8a5a00;--accent2:#00587a;--good:#126b37;--warn:#b3261e}
   @page{margin:15mm}
-  .skiplink,.stepper,.flowbar,.tagline,.viewtoggle,.viz3dwrap,.stlrow,.actions,#forgeFx,#vizFallbackNote,#copyStatus,button{display:none!important}
+  .skiplink,.stepper,.flowbar,.tagline,.viewtoggle,.viz3dwrap,.stlrow,.actions,#vizFallbackNote,#copyStatus,button{display:none!important}
   .presets button,.choice{display:flex!important}
   header{text-align:left;padding:0 0 var(--s3)}
   header h1{font-size:22px}
@@ -252,3 +244,30 @@ td a:hover,.match a:hover,.vsrc a:hover{text-decoration:underline}
   tfoot{display:table-row-group} /* the total once, at the end — not on every page */
   #droneSvg{display:block!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 }
+
+/* STL measurements */
+.framecontrols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:var(--s3)}
+.framecontrols label{min-width:0;font-size:var(--t-sm)}
+.framecontrols select,.framecontrols input{display:block;width:100%;margin-top:var(--s1);background-color:var(--panel)}
+.framecontrols output{color:var(--accent);float:right}
+.framecontrols :disabled{opacity:.55}
+#placements{grid-template-columns:repeat(2,minmax(0,1fr))}
+#frameWarnings:not(:empty),.framewarning{color:var(--accent);font-size:var(--t-sm);line-height:1.5;margin:var(--s2) 0}
+#measurements{margin:var(--s3) 0;font-size:var(--t-sm);font-variant-numeric:tabular-nums}
+#measurements div{display:grid;grid-template-columns:32% 1fr;gap:var(--s2);align-items:baseline;padding:var(--s2) 0;border-bottom:1px solid var(--line)}
+#measurements dt{color:var(--muted)}
+#measurements dd{margin:0;display:flex;justify-content:space-between;gap:var(--s2)}
+#measurements small{color:var(--accent2);text-transform:uppercase;letter-spacing:.6px}
+#measurements .low{color:var(--accent)}
+#cgReport{margin-top:var(--s2)}
+@media(max-width:540px){
+  #measurements div{grid-template-columns:1fr;gap:var(--s1)}
+  #placements{grid-template-columns:1fr;gap:0}
+}
+.balanceview{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s2)}
+#cgMap{width:min(200px,100%);margin:auto;background:var(--panel);border-radius:var(--r-sm)}
+#cgMap svg{display:block}
+#cgReport{flex:1 1 250px}
+#cgReport p{margin:var(--s2) 0}
+.cgdot,#weightValue{color:var(--accent)}
+.thrustdot{color:var(--accent2)}

@@ -11,7 +11,7 @@
 <meta property="og:description" content="Broad mission in, sized machine out: requirements, priced BOM, 3D model, and a feasibility verdict naming the binding physical limit. No input caps.">
 <meta property="og:url" content="https://matthewtdworkin.com/drone-forge/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0e13'/%3E%3Cg stroke='%2339d0ff' stroke-width='4'%3E%3Cline x1='32' y1='32' x2='16' y2='16'/%3E%3Cline x1='32' y1='32' x2='48' y2='16'/%3E%3Cline x1='32' y1='32' x2='16' y2='48'/%3E%3Cline x1='32' y1='32' x2='48' y2='48'/%3E%3C/g%3E%3Cg fill='none' stroke='%23ffb020' stroke-width='4'%3E%3Ccircle cx='16' cy='16' r='8'/%3E%3Ccircle cx='48' cy='16' r='8'/%3E%3Ccircle cx='16' cy='48' r='8'/%3E%3Ccircle cx='48' cy='48' r='8'/%3E%3C/g%3E%3Crect x='24' y='27' width='16' height='10' rx='3' fill='%23e8edf4'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles.css?v=11">
 </head>
 <body>
 <a class="skiplink" href="#main">Skip to the designer</a>
@@ -43,10 +43,10 @@
         <button type="button" data-p="race"><b>5″ Race</b><span class="pitch">Gates, gaps, full send</span><span class="spec">190 km/h · 3 min · featherweight</span></button>
         <button type="button" data-p="longrange"><b>7″ Long Range</b><span class="pitch">Cover ground, fast</span><span class="spec">120 km/h · 25 min · GPS guided</span></button>
         <button type="button" data-p="cinewhoop"><b>3.5″ Cinewhoop</b><span class="pitch">Slow, smooth, cinematic</span><span class="spec">80 km/h · ducted · 250 g camera</span></button>
-        <button type="button" data-p="sub250"><b>Sub-250 g Explorer</b><span class="pitch">No registration, no fuss</span><span class="spec">90 km/h · 12 min · under 250 g</span></button>
-        <button type="button" data-p="speedrun"><b>Speed Record Attempt</b><span class="pitch">How fast is too fast?</span><span class="spec">260 km/h · bullet body · 8S fury</span></button>
+        <button type="button" data-p="sub250"><b>Light Long Range</b><span class="pitch">Light long-range mission</span><span class="spec">90 km/h · 12 min · GPS</span></button>
+        <button type="button" data-p="speedrun"><b>Speed Record Attempt</b><span class="pitch">How fast is too fast?</span><span class="spec">260 km/h · bullet body · GPS</span></button>
       </div>
-      <p class="note">Presets load the requirements real builders actually spec — then bend them as far as you want below.</p>
+      <p class="note">Named sizes set the prop class for real-parts builds. Explorer (what-if) sizes the props from mission targets.</p>
     </div>
 
     <div class="panel inputs">
@@ -54,23 +54,23 @@
 
       <div class="field">
         <div class="fieldhead"><label for="topSpeedNum">Target top speed</label><output id="speedOut" for="topSpeed topSpeedNum">180 km/h</output></div>
-        <input type="range" id="topSpeed" min="20" max="600" step="5" value="180" aria-label="Target top speed slider, km/h">
-        <div class="unitrow"><input type="number" id="topSpeedNum" min="1" step="10" value="180" inputmode="decimal" aria-describedby="speedHint"><span>km/h, no cap</span></div>
-        <p class="hint" id="speedHint">Type any number — the slider is just a shortcut.</p>
+        <input type="range" id="topSpeed" min="20" max="350" step="5" value="180" aria-label="Target top speed slider, km/h">
+        <div class="unitrow"><input type="number" id="topSpeedNum" min="1" step="10" value="180" inputmode="decimal" aria-describedby="speedHint"><span>km/h · up to 350</span></div>
+        <p class="hint" id="speedHint">Supported: up to 350 km/h. Past that, DroneForge says which limit you hit instead of drawing a design.</p>
       </div>
 
       <div class="field">
         <div class="fieldhead"><label for="flightTimeNum">Flight time at cruise</label><output id="timeOut" for="flightTime flightTimeNum">8 min</output></div>
-        <input type="range" id="flightTime" min="1" max="240" step="1" value="8" aria-label="Flight time slider, minutes">
-        <div class="unitrow"><input type="number" id="flightTimeNum" min="1" step="5" value="8" inputmode="decimal" aria-describedby="timeHint"><span>min, no cap</span></div>
-        <p class="hint" id="timeHint">Endurance is where battery physics bites hardest.</p>
+        <input type="range" id="flightTime" min="1" max="60" step="1" value="8" aria-label="Flight time slider, minutes">
+        <div class="unitrow"><input type="number" id="flightTimeNum" min="1" step="5" value="8" inputmode="decimal" aria-describedby="timeHint"><span>min · up to 60</span></div>
+        <p class="hint" id="timeHint">The solver targets cruise time at 75% usable energy. Results show 70–80% ranges for hover, cruise and aggressive flight.</p>
       </div>
 
       <div class="field">
         <div class="fieldhead"><label for="payloadNum">Payload (camera / gear)</label><output id="payloadOut" for="payload payloadNum">120 g</output></div>
-        <input type="range" id="payload" min="0" max="5000" step="10" value="120" aria-label="Payload slider, grams">
-        <div class="unitrow"><input type="number" id="payloadNum" min="0" step="100" value="120" inputmode="decimal" aria-describedby="payloadHint"><span>g, no cap</span></div>
-        <p class="hint" id="payloadHint">An action camera is ~120–160 g; type any number for cargo-scale loads.</p>
+        <input type="range" id="payload" min="0" max="2000" step="10" value="120" aria-label="Payload slider, grams">
+        <div class="unitrow"><input type="number" id="payloadNum" min="0" step="100" value="120" inputmode="decimal" aria-describedby="payloadHint"><span>g · up to 2000</span></div>
+        <p class="hint" id="payloadHint">An action camera is ~120–160 g. Supported payloads go up to 2 kg.</p>
       </div>
     </div>
   </section>
@@ -105,14 +105,39 @@
 
       <span class="grouplabel" id="partsLabel">Parts mode</span>
       <div class="choicecards" id="partsCards" role="group" aria-labelledby="partsLabel">
-        <button type="button" data-parts="generative" class="choice sel"><b>Generative</b><i>Invent whatever the target takes — no catalog limits.</i></button>
-        <button type="button" data-parts="catalog" class="choice"><b>Real parts only</b><i>Design from the buyable catalog (3″ to 7″ quads, up to 6S) and show the closest build that actually exists.</i></button>
+        <button type="button" data-parts="catalog" class="choice sel"><b>Real parts (default)</b><i>Search catalog quads with bench data and electrical headroom. Prices and stock are dated snapshots.</i></button>
+        <button type="button" data-parts="generative" class="choice"><b>Explorer (what-if)</b><i>Sketch a generated aircraft from model physics. Parts are invented, not bought — treat it as a what-if.</i></button>
       </div>
       <select id="partsMode" hidden>
-        <option value="generative" selected>Generative</option>
-        <option value="catalog">Real parts only</option>
+        <option value="catalog" selected>Real parts</option>
+        <option value="generative">Explorer (what-if)</option>
       </select>
+      <label class="toggle" id="whatIfRow" hidden>
+        <input type="checkbox" id="whatIf"> Go past the supported envelope (2.5–10″ props, ≤8S, ≤8 motors, ≤2 kg, ≤60 min, ≤350 km/h) — unsupported what-if
+      </label>
 
+      <div id="catalogFields">
+        <div class="field">
+          <label for="propClass">Catalog prop class</label>
+          <select id="propClass">
+            <option value="0">Any compatible size</option>
+            <option value="3.5">3.5″ ducted</option>
+            <option value="4">4″</option>
+            <option value="5">5″ (including 5.1″)</option>
+            <option value="7">7″</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="video">FPV system</label>
+          <select id="video">
+            <option value="">Automatic</option>
+            <option value="analog">Analog</option>
+            <option value="O4">DJI O4 (out of stock)</option>
+            <option value="O4 Pro">DJI O4 Pro</option>
+            <option value="Walksnail">Walksnail Avatar HD Pro</option>
+          </select>
+        </div>
+      </div>
       <label class="toggle">
         <input type="checkbox" id="fpv" checked> FPV camera + video transmitter
       </label>
@@ -125,7 +150,7 @@
         <input type="number" id="budget" min="0" step="50" inputmode="decimal" placeholder="No cap">
       </div>
 
-      <p class="note">Sizing uses real physics: drag-limited top speed, thrust-to-weight, disk loading and pack energy. Estimation stack: Kalman filter fusing GPS + IMU (see <code>src/kalman_drone.py</code>).</p>
+      <p class="note">Sizing uses momentum-theory hover power over the swept prop disc area, drag-limited top speed, thrust-to-weight and pack energy. Explorer designs that claim “targets met” must also keep T/W ≥ 2.5 and disk loading ≤ 35 kg/m². Estimation stack: Kalman filter fusing GPS + IMU (see <code>src/kalman_drone.py</code>).</p>
     </div>
   </section>
 
@@ -142,7 +167,7 @@
       <div class="stlrow">
         <label class="vtbtn filebtn">Upload your frame (.stl)<input type="file" id="stlFile" class="visuallyhidden" accept=".stl"></label>
         <select id="stlMat" aria-label="Print material">
-          <option value="pla" selected>PLA print</option>
+          <option value="pla" selected>PLA · test-fit only</option>
           <option value="petg">PETG print</option>
           <option value="abs">ABS print</option>
           <option value="tpu">TPU print</option>
@@ -152,22 +177,59 @@
       </div>
       <div id="stlReport" class="stlreport" role="status"></div>
       <div id="framePanel" class="framepanel" hidden>
-        <div class="fphead">⬢ Your frame drives this design</div>
+        <div class="fphead">Frame measurements</div>
         <p id="frameSummary" class="stlreport"></p>
-        <label class="fpctl">Motor count
-          <select id="frameMotors">
-            <option value="auto" id="frameAutoOpt">Use detected</option>
-            <option value="3">3 motors</option>
-            <option value="4">4 motors</option>
-            <option value="6">6 motors</option>
-            <option value="8">8 motors</option>
-          </select>
-        </label>
-        <p class="note">Cyan markers in the 3D view show where the forge read your motor mounts. Everything downstream — motor count, prop size, wheelbase, weight, parts — is solved for this frame.</p>
+        <div class="framecontrols">
+          <label id="unitField">STL units
+            <select id="stlUnits" aria-describedby="unitHint">
+              <option value="auto">Auto</option>
+              <option value="mm">Millimetres (mm)</option>
+              <option value="inch">Inches (in)</option>
+              <option value="cm">Centimetres (cm)</option>
+            </select>
+          </label>
+          <label id="motorField">Motor count
+            <select id="frameMotors">
+              <option value="auto" id="frameAutoOpt">Use detected</option>
+              <option value="3">3 motors</option>
+              <option value="4">4 motors</option>
+              <option value="6">6 motors</option>
+              <option value="8">8 motors</option>
+            </select>
+          </label>
+        </div>
+        <p id="unitHint" class="hint"></p>
+        <div id="frameWarnings" role="status"></div>
+        <div id="measurePanel" hidden>
+          <dl id="measurements"></dl>
+          <p class="hint">Confidence describes how well the geometry fits each check. Verify dimensions on the part. Tip gaps assume flat prop discs and exclude the frame and wiring.</p>
+
+          <h3>Frame weight</h3>
+          <div class="framecontrols">
+            <label>Walls<input type="number" id="stlWalls" min="1" step="1" value="4"></label>
+            <label>Infill (%)<input type="number" id="stlInfill" min="0" max="100" step="any" value="40"></label>
+            <label>Scale weight (g)<input type="number" id="stlScale" min="0" step="any" placeholder="Use estimate"></label>
+          </div>
+          <div id="weightValue" class="stlreport" role="status"></div>
+          <p id="weightHint" class="hint"></p>
+
+          <h3>Balance at hover</h3>
+          <div id="placements" class="framecontrols">
+            <div><label for="batteryX">Battery X</label><output for="batteryX" id="batteryXOut"></output><input type="range" id="batteryX" value="0"></div>
+            <div><label for="batteryZ">Battery Z</label><output for="batteryZ" id="batteryZOut"></output><input type="range" id="batteryZ" value="0"></div>
+            <div><label for="payloadX">Payload X</label><output for="payloadX" id="payloadXOut"></output><input type="range" id="payloadX" value="0"></div>
+            <div><label for="payloadZ">Payload Z</label><output for="payloadZ" id="payloadZOut"></output><input type="range" id="payloadZ" value="0"></div>
+          </div>
+          <p class="hint">Measured from the footprint centre in mm. Positive X goes right and positive Z goes back in the top-down view. Motor numbers follow the top-down diagram.</p>
+          <div class="balanceview">
+            <div id="cgMap" hidden></div>
+            <div id="cgReport" class="stlreport" role="status"></div>
+          </div>
+        </div>
       </div>
       <div class="stlrow">
         <button type="button" id="stepBtn" class="vtbtn">Export frame as STEP</button>
-        <span class="hint">A real CAD solid of this design's frame — unibody main plate with motor and stack holes, plus a top plate — built in your browser with OpenCascade. First click downloads the CAD kernel (~15 MB) once.</span>
+        <span class="hint">A new symmetric CAD frame based on the design, independent of the uploaded mesh — unibody main plate with motor and stack holes, plus a top plate — built in your browser with OpenCascade. First click downloads the CAD kernel (~15 MB) once.</span>
       </div>
       <div id="stepStatus" class="stlreport" role="status"></div>
       <div id="droneSvg" class="svgwrap"></div>
@@ -206,93 +268,91 @@
         <button id="shareBtn" type="button" class="secondary">Copy build link</button>
       </div>
       <p id="copyStatus" class="note" role="status"></p>
-      <p class="note">Rows tagged <em class="tag">real product</em> are real products from the named maker/store at their listed price (checked Dec 2026) — click the ↗ link to open the product page. Untagged rows are modeled estimates for the generated spec. Airframe total excludes transmitter, goggles, charger and tools. There is no open parts-catalog API for this industry, so real products are a curated, verified set; everything outside their envelope stays generated and labeled.</p>
+      <p class="note">Dated prices link to the seller. Confirm stock, options and mechanical fit before ordering. Estimated rows use the generative model. Totals exclude the radio, goggles, charger, tools, shipping and tax.</p>
     </div>
 
     <div class="panel verified">
-      <h2>Verified against real builds <span class="h2sub">the credibility check — solver unmodified, misses included</span></h2>
-      <p class="note">Five aircraft that actually exist, with specs from the manufacturers' own pages, run through the same solver you just used — nothing retuned for the test. FPV builds are <b>catalog checks</b>: reassembled from the verified parts catalog and evaluated as fixed combinations. The two DJI aircraft have no catalog parts, so they are <b>generative checks</b>: the forge gets DJI's published mission (top speed + flight time) and the design it synthesizes is compared with the real aircraft. Full method and raw numbers: <code>src/VALIDATION.md</code> in the repo.</p>
+      <h2>Validation against real builds <span class="h2sub">P0-1 physics</span></h2>
+      <p class="note">Three fixed builds check weight and endurance against published specifications. The two DJI missions test whether the generative solver can meet their targets. See <code>src/VALIDATION.md</code> for assumptions, substitutions and before-and-after results.</p>
 
       <div class="vbuild">
-        <div class="vhead"><b>iFlight Nazgul Evoque F5 V2 6S</b><span>5″ freestyle · catalog check</span></div>
+        <div class="vhead"><b>iFlight Nazgul Evoque F5 V2 6S analog</b><span>5″ freestyle · catalog check</span></div>
         <table class="vtable">
-          <thead><tr><th>Metric</th><th>Published</th><th>DroneForge</th><th>Δ</th></tr></thead>
+          <thead><tr><th>Metric</th><th>Published</th><th>DroneForge</th><th>Central Δ</th></tr></thead>
           <tbody>
             <tr><td>All-up weight</td><td>656 g</td><td>668 g</td><td class="dgood">+1.9%</td></tr>
-            <tr><td>Top speed</td><td>190 km/h</td><td>173 km/h</td><td class="dmid">−9.1%</td></tr>
-            <tr><td>Hover time</td><td>11.5 min</td><td>16.1 min</td><td class="dbad">+40.2%</td></tr>
+            <tr><td>Top speed</td><td>190 km/h</td><td>144–171 km/h</td><td class="dbad">−17.6%</td></tr>
+            <tr><td>Hover time</td><td>11.5 min</td><td>11.9–13.6 min</td><td class="dmid">+11.0%</td></tr>
           </tbody>
         </table>
-        <p class="vnote">Published weight is iFlight's 419 g dry plus the catalog pack's verified 237 g (Tattu 1480 mAh 6S — iFlight quotes 644 g with a 1400 mAh pack); the hover figure is iFlight's, on a 1550 mAh pack. Stand-ins: XING2 2207 1855KV for the real XING-E Pro 1800KV, Apex EVO frame at the same 225 mm wheelbase.</p>
+        <p class="vnote">The analog weight anchor uses iFlight's 419 g dry plus the catalog pack's verified 237 g (Tattu 1480 mAh 6S — iFlight quotes 644 g with a 1400 mAh pack); the hover figure is iFlight's, on a 1550 mAh pack. Stand-ins: XING2 2207 1855KV for the real XING-E Pro 1800KV, Apex EVO frame at the same 225 mm wheelbase. The O4 HD model has a separate 436 g dry specification.</p>
         <p class="vsrc">Source: <a href="https://shop.iflight.com/Nazgul-Evoque-F5-V2-6S-Pro1954" target="_blank" rel="noopener">iFlight — Nazgul Evoque F5 V2 6S ↗</a></p>
       </div>
 
       <div class="vbuild">
         <div class="vhead"><b>GEPRC CineLog35 V3 O4 Pro</b><span>3.5″ ducted cinewhoop · catalog check</span></div>
         <table class="vtable">
-          <thead><tr><th>Metric</th><th>Published</th><th>DroneForge</th><th>Δ</th></tr></thead>
+          <thead><tr><th>Metric</th><th>Published</th><th>DroneForge</th><th>Central Δ</th></tr></thead>
           <tbody>
             <tr><td>All-up weight</td><td>491 g</td><td>485 g</td><td class="dgood">−1.3%</td></tr>
-            <tr><td>Cruise time</td><td>7–8.5 min</td><td>18.5 min</td><td class="dbad">+138%</td></tr>
-            <tr><td>Top speed</td><td>not published</td><td>196 km/h</td><td>—</td></tr>
+            <tr><td>Cruise time</td><td>7–8.5 min</td><td>8.0–9.1 min</td><td class="dmid">+10.1%</td></tr>
+            <tr><td>Top speed</td><td>not published</td><td>unavailable</td><td>—</td></tr>
           </tbody>
         </table>
-        <p class="vnote">Published weight is GEPRC's 280 g dry plus the catalog pack's 211 g (CNHL 1100 mAh 6S, inside GEPRC's recommended range). The frame is the exact GEP-CL35 V3 from the catalog; motor and prop are the closest stand-ins — and the stand-in prop is higher-pitch than the real D-T90, which inflates the speed figure, so treat that one as unchecked. The cruise-time miss is real, and it's the hover model (see below).</p>
+        <p class="vnote">Published weight is GEPRC's 280 g dry plus the catalog pack's 211 g (CNHL 1100 mAh 6S, inside GEPRC's recommended range). The catalog frame matches. The stand-in motor has only a 4″ bench point, so the solver leaves speed unknown with this 3.5″ prop. Cruise error uses the published midpoint.</p>
         <p class="vsrc">Source: <a href="https://geprc.com/product/geprc-cinelog35-v3-o4-pro-fpv-drone/" target="_blank" rel="noopener">GEPRC — CineLog35 V3 O4 Pro ↗</a></p>
       </div>
 
       <div class="vbuild">
         <div class="vhead"><b>iFlight Chimera7 Pro V2 6S HD</b><span>7.5″ long-range cruiser · catalog check</span></div>
         <table class="vtable">
-          <thead><tr><th>Metric</th><th>Published</th><th>DroneForge</th><th>Δ</th></tr></thead>
+          <thead><tr><th>Metric</th><th>Published</th><th>DroneForge</th><th>Central Δ</th></tr></thead>
           <tbody>
             <tr><td>All-up weight</td><td>1,621 g</td><td>1,556 g</td><td class="dgood">−4.0%</td></tr>
-            <tr><td>Hover time</td><td>30 min</td><td>27.8 min</td><td class="dmid">−7.3%</td></tr>
-            <tr><td>Top speed</td><td>140 km/h</td><td>94 km/h</td><td class="dbad">−33.1%</td></tr>
+            <tr><td>Hover time</td><td>30 min</td><td>26.6–30.4 min</td><td class="dmid">−5.1%</td></tr>
+            <tr><td>Top speed</td><td>140 km/h</td><td>77–94 km/h</td><td class="dbad">−39.6%</td></tr>
           </tbody>
         </table>
-        <p class="vnote">The frame is the exact catalog part. Motors and props are the closest stand-ins (EMAX 2807 1300KV, HQ 7×3.5×3, vs the real 2809 1250KV and 7.5×3.7). The 8000 mAh Li-ion pack isn't in the catalog, so it is modeled at its published capacity (177.6 Wh) with its mass taken from iFlight's own two weights: 1,621 g takeoff − 725 g dry = 896 g.</p>
+        <p class="vnote">The historical comparison uses the 271 g HD frame and retains EMAX 2807 1300KV motors and HQ 7×3.5×3 props as stand-ins for the original XING2 2809 1250KV and HQ 7.5×3.7. The current O4 frame is heavier. The 8000 mAh Li-ion pack is modeled at its published capacity (177.6 Wh). Its 896 g mass comes from iFlight's 1,621 g takeoff weight minus 725 g dry.</p>
         <p class="vsrc">Source: <a href="https://shop.iflight.com/Chimera7-Pro-6S-HD-Commando-8-Pro1869" target="_blank" rel="noopener">iFlight — Chimera7 Pro V2 6S HD ↗</a></p>
       </div>
 
       <div class="vbuild">
         <div class="vhead"><b>DJI Avata 2</b><span>ducted cinewhoop · generative check — mission: 97 km/h, 23 min</span></div>
         <table class="vtable">
-          <thead><tr><th>Metric</th><th>Published</th><th>DroneForge design</th><th>Δ</th></tr></thead>
+          <thead><tr><th>Metric</th><th>Published</th><th>Closest candidate</th><th>Δ</th></tr></thead>
           <tbody>
-            <tr><td>All-up weight</td><td>377 g</td><td>246 g</td><td class="dbad">−34.9%</td></tr>
-            <tr><td>Pack energy</td><td>31.7 Wh</td><td>12 Wh</td><td class="dbad">−61.7%</td></tr>
-            <tr><td>Configuration</td><td>4S Li-ion</td><td>6S LiPo · 3.1″ props</td><td>—</td></tr>
+            <tr><td>All-up weight</td><td>377 g</td><td>2,306 g</td><td class="dbad">+511.6%</td></tr>
+            <tr><td>Pack energy</td><td>31.7 Wh</td><td>167.85 Wh</td><td class="dbad">+429.5%</td></tr>
+            <tr><td>Configuration</td><td>4S Li-ion</td><td>6S LiPo · 7.2″ props</td><td>—</td></tr>
           </tbody>
         </table>
-        <p class="vnote">Given only the mission numbers, the forge designs a much lighter, hotter machine. DJI's extra mass is the integrated prop guards, sensors and structure the forge doesn't model — and its pack is sized by real draw (~82 W averaged over DJI's 23-minute test) against the forge's weight-only hover estimate of ~25 W at this weight.</p>
+        <p class="vnote">The solver could not meet this mission. The closest candidate reaches 14.3–16.3 min cruise at the pack mass limit.</p>
         <p class="vsrc">Source: <a href="https://www.dji.com/avata-2/specs" target="_blank" rel="noopener">DJI — Avata 2 specs ↗</a></p>
       </div>
 
       <div class="vbuild">
         <div class="vhead"><b>DJI Mini 4 Pro</b><span>sub-250 g camera drone · generative check — mission: 58 km/h, 34 min</span></div>
         <table class="vtable">
-          <thead><tr><th>Metric</th><th>Published</th><th>DroneForge design</th><th>Δ</th></tr></thead>
+          <thead><tr><th>Metric</th><th>Published</th><th>Closest candidate</th><th>Δ</th></tr></thead>
           <tbody>
-            <tr><td>All-up weight</td><td>249 g</td><td>325 g</td><td class="dbad">+30.4%</td></tr>
-            <tr><td>Pack energy</td><td>18.96 Wh</td><td>26 Wh</td><td class="dbad">+38.0%</td></tr>
-            <tr><td>Configuration</td><td>2S Li-ion</td><td>4S LiPo · 3.6″ props</td><td>—</td></tr>
+            <tr><td>All-up weight</td><td>249 g</td><td>1,845 g</td><td class="dbad">+640.9%</td></tr>
+            <tr><td>Pack energy</td><td>18.96 Wh</td><td>134.30 Wh</td><td class="dbad">+608.4%</td></tr>
+            <tr><td>Configuration</td><td>2S Li-ion</td><td>6S LiPo · 6.5″ props</td><td>—</td></tr>
           </tbody>
         </table>
-        <p class="vnote">The miss runs the other way here: DJI's integrated airframe is 171 g dry — lighter than the forge's generic mass allowances — and DJI's 34 minutes is a wind-tunnel figure flown to forced landing (100% → 0%), while the forge sizes packs to 80% usable energy.</p>
+        <p class="vnote">The closest candidate falls short at 14.4–16.5 min cruise. DJI measures to forced landing. The solver assumes 70–80% usable energy.</p>
         <p class="vsrc">Source: <a href="https://www.dji.com/mini-4-pro/specs" target="_blank" rel="noopener">DJI — Mini 4 Pro specs ↗</a></p>
       </div>
 
       <h3>What the check exposed</h3>
       <ul class="vfindings">
         <li><b>Weight is the strong suit.</b> All three catalog builds land within ±4% on all-up weight.</li>
-        <li><b>Flight time runs optimistic as props get small.</b> Hover power is a weight-only model with no disk-loading term: +40% on the 5″, +138% on the 3.5″ ducted, −7% on the 7.5″. The offline BEMT cross-check flagged the same bias (<code>src/AERO.md</code>) — this set puts numbers on it.</li>
-        <li><b>Top speed reads conservative on low-pitch long-range props</b> (−33% on the Chimera): the pitch-speed model carries fixed load/slip factors, and the catalog stand-in prop is slightly smaller than the real one.</li>
-        <li><b>Generative mode optimizes the mission, not the product category</b> — handed DJI's missions, it designs different aircraft, in both directions.</li>
-        <li><b>One honest failure of method:</b> asked for the Chimera's exact mission from scratch (140 km/h + 30 min + no payload), the lightest-design search exploited the hover model and specced a 302 g 3.6″ quad nobody would fly — which is why that build is checked by catalog evaluation instead. (The long-range preset, with a payload aboard, produces a sane 7.4″ / 1,483 g design.)</li>
-        <li><b>Dropped from the set:</b> the Flywoo Explorer LR 4 V2 — Flywoo publishes no top speed, and its only endurance figure is for a Li-ion pack the catalog doesn't carry. Nothing honest to compare, so it isn't here.</li>
+        <li>Central endurance errors are +11.0% on Nazgul, +10.1% on CineLog35 and −5.1% on Chimera7. The ranges reflect usable pack energy only.</li>
+        <li>Speed estimates dropped with loaded voltage. Both published speeds exceed the estimated ranges. The props have no measured slip in the database.</li>
+        <li>These fixed combinations check mass and energy only. The two smaller packs exceed their derated current limits at full throttle. The Chimera reference pack has no documented C rating here.</li>
       </ul>
-      <p class="note">Checked Dec 2026 against the manufacturers' published pages linked above. The solver was not retuned for any of this — Phase 4 is a measurement, not a tune-up.</p>
+      <p class="note">The calibration uses the Dec 2026 manufacturer comparisons linked above. Verify performance on the actual hardware.</p>
     </div>
   </section>
 </main>
@@ -305,23 +365,18 @@
   <button type="button" id="designBtn" hidden>Generate design</button>
 </nav>
 
-<div id="forgeFx" hidden>
-  <div class="forgebox">
-    <div class="forgering" aria-hidden="true"></div>
-    <div class="forgetext">FORGING</div>
-    <div class="forgesub" id="forgeSub">Sizing motors…</div>
-  </div>
-</div>
-
 <footer>
   <p>DroneForge · Estimation approach follows <em>Kalman and Bayesian Filters in Python</em> by Roger Labbe (CC BY 4.0) — <a href="https://github.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python">github.com/rlabbe</a>. Fly legally: FAA registration / Remote ID and local rules apply; speed builds belong at sanctioned fields.</p>
 </footer>
 
 <script src="three.min.js?v=1"></script>
-<script src="mounts.js?v=1"></script>
-<script src="viz3d.js?v=8"></script>
-<script src="parts.js?v=1"></script>
-<script src="app.js?v=13"></script>
-<script src="flow.js?v=6"></script>
+<script src="mounts.js?v=2"></script>
+<script src="stl-measure.js?v=1"></script>
+<script src="viz3d.js?v=9"></script>
+<script src="parts.js?v=3"></script>
+<script src="solver.js?v=4"></script>
+<script src="frame-geometry.js?v=1"></script>
+<script src="app.js?v=17"></script>
+<script src="flow.js?v=7"></script>
 </body>
 </html>

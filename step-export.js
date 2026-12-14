@@ -2,10 +2,13 @@
  *
  * Lazy-loaded as an ES module the first time the user clicks Export:
  * pulls Replicad + the OpenCascade WASM kernel from jsDelivr (pinned
- * 1.2.1, MIT wrapper / LGPL OCCT) and builds a real B-rep solid —
- * a unibody main plate (center plate + arms) with motor mounting
- * holes and stack holes, plus a top plate — then downloads it as
- * .step for Fusion 360 / FreeCAD / printing services.
+ * 1.2.1, MIT wrapper / LGPL OCCT) and builds a real B-rep solid from the
+ * plan in frame-geometry.js — a unibody main plate (centre plate, arms
+ * and motor pads) with motor, stack and standoff holes, plus a top plate —
+ * then downloads it as .step for Fusion 360 / FreeCAD / printing services.
+ * The plan is audited (arm reach, hole edge distance) before any CAD runs;
+ * a plan that fails the audit is refused, never exported.
+ * Plates only: no camera, battery-strap or wiring cutouts.
  * Nothing is sent to a server; the CAD runs entirely in the browser.
  */
 
@@ -29,63 +32,57 @@ function loadKernel(){
   return kernelPromise;
 }
 
-function buildFramePlates(R, { wb, n = 4, dIn }){
-  const plateT = dIn >= 6 ? 4 : 3;                 // main plate thickness (mm)
-  const stackMm = dIn < 4 ? 25.5 : 30.5;           // stack mounting pattern
-  const stackH = dIn < 4 ? 20 : 25;                // standoff height to top plate
-  const Rring = wb / 2;                            // centre → motor (wb = diagonal)
-  const propMm = dIn * 25.4;
-  const armW = Math.max(13, Math.min(22, propMm * 0.14));
-  const armLen = Rring + armW * 0.5;
-  const plateSide = Math.max(stackMm + 38, Rring * 0.95);
+/* Audited plan for a design; throws with the audit's findings. */
+export function auditedPlan(design, FG = globalThis.FrameGeometry){
+  if (!FG) throw new Error("frame geometry module not loaded");
+  const P = FG.plan(design);
+  const { ok, problems } = FG.audit(P);
+  if (!ok) throw new Error("frame geometry failed its check — " + problems.slice(0, 3).join("; "));
+  return P;
+}
 
-  let plate = R.drawRoundedRectangle(plateSide, plateSide, 6).sketchOnPlane("XY").extrude(plateT);
-  const angles = [];
-  for (let i = 0; i < n; i++) angles.push(45 + (i * 360) / n);
-  for (const a of angles){
-    const arm = R.drawRoundedRectangle(armLen, armW, armW / 2 - 0.1)
-      .translate(armLen / 2 - plateSide * 0.16, 0)
-      .rotate(a)
+/* Replicad solid for a plan. Exported so the offline OCCT check
+   (verify-step.mjs) builds exactly what the browser builds. */
+export function buildFramePlates(R, P){
+  const cyl = (h, t, z0) =>
+    R.drawCircle(h.r).translate(h.x, h.y).sketchOnPlane("XY").extrude(t + 2).translateZ(z0 - 1);
+
+  let plate = R.drawRoundedRectangle(P.plateSide, P.plateSide, P.plateCorner).sketchOnPlane("XY").extrude(P.plateT);
+  for (const a of P.arms){
+    const arm = R.drawRoundedRectangle(a.length, a.width, a.corner)
+      .translate(a.start + a.length / 2, 0)       // from the centre out past the motor
+      .rotate((a.angle * 180) / Math.PI)
       .sketchOnPlane("XY")
-      .extrude(plateT);
+      .extrude(P.plateT);
     plate = plate.fuse(arm);
   }
-  const hole = (x, y, r, t, z0) =>
-    R.drawCircle(r).translate(x, y).sketchOnPlane("XY").extrude(t + 2).translateZ(z0 - 1);
-  const pattern = dIn < 4.5 ? 16 : 19;             // motor mount pattern (mm)
-  for (const a of angles){
-    const rad = (a * Math.PI) / 180;
-    const mx = Math.cos(rad) * Rring, my = Math.sin(rad) * Rring;
-    plate = plate.cut(hole(mx, my, 3, plateT, 0));                       // centre bore
-    for (let k = 0; k < 4; k++){
-      const ha = rad + Math.PI / 4 + (k * Math.PI) / 2;
-      plate = plate.cut(hole(mx + Math.cos(ha) * (pattern / Math.SQRT2),
-                             my + Math.sin(ha) * (pattern / Math.SQRT2), 1.6, plateT, 0));
-    }
-  }
-  for (const sx of [-1, 1]) for (const sy of [-1, 1])
-    plate = plate.cut(hole((sx * stackMm) / 2, (sy * stackMm) / 2, 1.6, plateT, 0));
+  for (const p of P.pads)
+    plate = plate.fuse(R.drawCircle(p.r).translate(p.x, p.y).sketchOnPlane("XY").extrude(P.plateT));
+  for (const h of P.holes)
+    if (h.plate === "main" || h.plate === "both") plate = plate.cut(cyl(h, P.plateT, 0));
 
-  const topSide = plateSide * 0.86;
-  let top = R.drawRoundedRectangle(topSide, topSide, 5).sketchOnPlane("XY").extrude(2).translateZ(stackH);
-  for (const sx of [-1, 1]) for (const sy of [-1, 1])
-    top = top.cut(hole((sx * stackMm) / 2, (sy * stackMm) / 2, 1.6, 2, stackH));
+  let top = R.drawRoundedRectangle(P.topSide, P.topSide, P.topCorner).sketchOnPlane("XY").extrude(P.topT).translateZ(P.stackH);
+  for (const h of P.holes)
+    if (h.plate === "both") top = top.cut(cyl(h, P.topT, P.stackH));
 
-  return { solid: R.makeCompound([plate, top]), stackMm, plateT };
+  return { plate, top, solid:R.makeCompound([plate, top]) };
 }
 
 export async function exportFrameSTEP(design, setStatus){
+  const P = auditedPlan(design);                 // refuse before the 15 MB download
   setStatus("Loading CAD kernel (one-time, ~15 MB)…");
   const R = await loadKernel();
   setStatus("Building frame solid…");
-  const { solid, stackMm, plateT } = buildFramePlates(R, design);
+  const { solid } = buildFramePlates(R, P);
   const volumeMm3 = R.measureVolume(solid);
+  if (!(volumeMm3 > 0)) throw new Error("the CAD kernel produced an empty solid");
   const blob = solid.blobSTEP();
-  const filename = `droneforge-frame-${design.wb}mm.step`;
+  const filename = `droneforge-frame-${Math.round(design.wb)}mm.step`;
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url; a.download = filename;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
-  return { filename, stackMm, plateT, massG: Math.round(volumeMm3 * 1.55e-3) };
+  return { filename, stackPatterns:P.stackPatterns, motorPatterns:P.motorPatterns, plateT:P.plateT,
+    notes:P.notes, massG:Math.round(volumeMm3 * 1.55e-3) };
 }

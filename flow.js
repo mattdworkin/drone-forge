@@ -9,7 +9,6 @@
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let step = 1;
   let maxReached = 1;
-  let forging = false;
 
   const panels = {};
   document.querySelectorAll(".step").forEach((s) => (panels[+s.dataset.step] = s));
@@ -43,7 +42,7 @@
   }
 
   function go(n) {
-    if (forging || n === step) return;
+    if (n === step) return;
     step = Math.max(1, Math.min(4, n));
     maxReached = Math.max(maxReached, step);
     paint();
@@ -55,7 +54,7 @@
     if (step === 3) {
       // The 3D canvas was sized while hidden — force a fresh render pass
       // now that it has real dimensions. Re-render through designBtn, not
-      // a slider event: sliders stop at 600 km/h and snap to steps of 5,
+      // a slider event: sliders stop at the envelope cap and snap to steps,
       // so firing one would overwrite the exact number the user typed.
       requestAnimationFrame(() => {
         window.dispatchEvent(new Event("resize"));
@@ -64,39 +63,21 @@
     }
   }
 
-  const FORGE_WORDS = ["Sizing motors…", "Bending carbon…", "Winding stators…", "Balancing props…", "Charging the pack…"];
-  function forge() {
-    if (forging) return;
-    forging = true;
-    const fx = $("forgeFx");
-    const sub = $("forgeSub");
-    fx.hidden = false;
-    let i = 0;
-    sub.textContent = FORGE_WORDS[0];
-    const cycler = setInterval(() => {
-      i = (i + 1) % FORGE_WORDS.length;
-      sub.textContent = FORGE_WORDS[i];
-    }, 260);
-    // The solver itself is instant and already ran on every input; this
-    // beat is the ceremony. Re-run render via the original button so the
-    // machine is guaranteed current, then reveal it.
+  // The solver is instant and already ran on every input: show the
+  // machine straight away (no fake "forging" delay).
+  function showMachine() {
     $("designBtn").click();
-    setTimeout(() => {
-      clearInterval(cycler);
-      fx.hidden = true;
-      forging = false;
-      go(3);
-      const v = $("verdict");
-      if (v) {
-        v.classList.remove("reveal");
-        void v.offsetWidth;
-        v.classList.add("reveal");
-      }
-    }, reducedMotion.matches ? 300 : 1250);
+    go(3);
+    const v = $("verdict");
+    if (v && !reducedMotion.matches) {
+      v.classList.remove("reveal");
+      void v.offsetWidth;
+      v.classList.add("reveal");
+    }
   }
 
   $("nextBtn").addEventListener("click", () => {
-    if (step === 2) forge();
+    if (step === 2) showMachine();
     else if (step === 4) go(1);
     else go(step + 1);
   });

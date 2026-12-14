@@ -7,7 +7,7 @@
  * mounts live at the arm tips: the outermost ring of material, clustered
  * at a few distinct angles. So: take the outer ring of vertices, build an
  * angular histogram, and find the clusters. From the clusters we derive
- * motor count, positions, wheelbase (2 x centre-to-motor radius), and the
+ * motor count, positions, wheelbase (longest motor span), and the
  * largest prop the spacing clears (nearest-neighbour distance).
  *
  * Honest by design: it reports a confidence. "high" only when the layout
@@ -108,12 +108,6 @@
     const meanRad = radii.reduce((s, v) => s + v, 0) / radii.length;
     const cv = Math.sqrt(radii.reduce((s, v) => s + (v - meanRad) ** 2, 0) / radii.length) / meanRad;
 
-    let minPair = Infinity;
-    for (let i = 0; i < mounts.length; i++)
-      for (let j = i + 1; j < mounts.length; j++) {
-        const d = Math.hypot(mounts[i].x - mounts[j].x, mounts[i].z - mounts[j].z);
-        if (d < minPair) minPair = d;
-      }
     // smallest angular gap between neighbouring mounts
     let minGap = 360;
     for (let i = 0; i < mounts.length; i++) {
@@ -126,13 +120,32 @@
     return {
       count: mounts.length,
       mounts,
-      wheelbaseMm: Math.round(2 * meanRad),
-      maxPropIn: Math.round(minPair * 0.97 / 25.4 * 10) / 10,
+      ...spacing(mounts),
       confidence,
     };
   }
 
-  const api = { analyze };
+  // Longest centre-to-centre span handles asymmetric quads. A tricopter
+  // has no opposite pair, so retain its motor circle diameter convention.
+  function spacing(mounts) {
+    let nearestMm = Infinity, farthestMm = 0;
+    for (let i = 0; i < mounts.length; i++) {
+      for (let j = i + 1; j < mounts.length; j++) {
+        const d = Math.hypot(mounts[i].x - mounts[j].x, mounts[i].z - mounts[j].z);
+        nearestMm = Math.min(nearestMm, d);
+        farthestMm = Math.max(farthestMm, d);
+      }
+    }
+    if (mounts.length === 3) {
+      const [a,b,c] = mounts;
+      const area2 = Math.abs((b.x-a.x)*(c.z-a.z) - (c.x-a.x)*(b.z-a.z));
+      if (area2 > 0) farthestMm = Math.hypot(a.x-b.x,a.z-b.z) * Math.hypot(b.x-c.x,b.z-c.z)
+        * Math.hypot(c.x-a.x,c.z-a.z) / area2;
+    }
+    return { nearestMm, wheelbaseMm: Math.round(farthestMm), maxPropIn: nearestMm * 0.97 / 25.4 };
+  }
+
+  const api = { analyze, spacing };
   if (typeof window !== "undefined") window.MountDetect = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })();

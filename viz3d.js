@@ -28,7 +28,7 @@ window.DroneViz = (function(){
         svgEl.parentElement.insertBefore(n, svgEl);
       }
     }
-    return { available: false, update(){}, clear(){}, setUserModel(){ return { error: "3D unavailable in this browser" }; }, clearUserModel(){} };
+    return { available: false, update(){}, clear(){}, setUserModel(){}, clearUserModel(){} };
   }
 
   if (typeof THREE === "undefined" || !wrap || !holder) return fallback();
@@ -165,8 +165,9 @@ window.DroneViz = (function(){
     spinners = [];
     root = new THREE.Group();
     const S = 1 / 100;                                   // scene units per mm
+    const placement = inp.frame?.placement;
     const R = c.wb / 2 * S;                              // centre → motor
-    const propR = c.dIn * 25.4 / 2 * S;
+    const propR = (d.catalog?.combo.P.diameterMm ?? c.dIn*25.4) / 2 * S;
     const accentColor = d.level >= 3 ? "#ff5d5d" : d.level >= 1 ? "#ffb020" : "#39d0ff";
     accentMat.color.set(accentColor); accentMat.emissive.set(accentColor);
     const accent = accentMat;
@@ -197,7 +198,7 @@ window.DroneViz = (function(){
       root.add(box(bodyW * 1.0, 0.022, bodyD * 0.2, accent, 0, -bodyH * 0.2, 0));            // accent stripe
       /* battery — height grows with cell count, footprint with pack size */
       const packH = 0.05 + c.cells * 0.011;
-      root.add(box(bodyW * 0.8, packH, bodyD * 0.52, MAT.pack, 0, bodyH / 2 + packH / 2 + bodyH * 0.28, bodyD * 0.05));
+      root.add(box(bodyW * 0.8, packH, bodyD * 0.52, MAT.pack, placement ? placement.battery.x*S : 0, bodyH / 2 + packH / 2 + bodyH * 0.28, placement ? placement.battery.z*S : bodyD * 0.05));
     }
     /* landing legs */
     if (d.bat.auwKg < 12){
@@ -215,28 +216,33 @@ window.DroneViz = (function(){
       root.add(cyl(0.05, 0.05, 0.025, MAT.dark, bodyW * 0.22, bodyH / 2 + 0.17, bodyD * 0.3));
     }
     /* payload: action-cam class slung under the nose, cargo class centred */
+    const load = placement?.payload;
     if (inp.payload >= 1000){
       const s = 0.16 + Math.cbrt(inp.payload / 1000) * 0.13;
-      root.add(box(bodyW * 0.66, s, bodyD * 0.66, MAT.gray, 0, -bodyH / 2 - s / 2 - 0.02, 0));
+      root.add(box(bodyW * 0.66, s, bodyD * 0.66, MAT.gray, load ? load.x*S : 0, -bodyH / 2 - s / 2 - 0.02, load ? load.z*S : 0));
     } else if (inp.payload >= 100){
-      root.add(box(0.2, 0.15, 0.07, MAT.dark, 0, -bodyH / 2 - 0.06, -bodyD * 0.3));
+      root.add(box(0.2, 0.15, 0.07, MAT.dark, load ? load.x*S : 0, -bodyH / 2 - 0.06, load ? load.z*S : -bodyD * 0.3));
     }
 
     const ducted = bodyStyle === "ducted";
     const pitchAng = 0.16 + c.pitchRatio * 0.22;
     for (let i = 0; i < stations; i++){
       const a = Math.PI / 4 + i * 2 * Math.PI / stations;
-      const mx = R * Math.cos(a), mz = R * Math.sin(a);
-      const arm = box(R, 0.055, Math.max(0.07, propR * 0.16), MAT.carbon, mx / 2, 0, mz / 2);
-      arm.rotation.y = -a; root.add(arm);
-      root.add(cyl(Math.max(0.05, propR * 0.17), Math.max(0.06, propR * 0.2), 0.13, MAT.dark, mx, 0.02, mz));
-      root.add(cyl(Math.max(0.055, propR * 0.18), Math.max(0.055, propR * 0.18), 0.03, accent, mx, 0.1, mz));
+      const mount = inp.frame?.positions?.length === c.n && inp.frame.positions[i];
+      const mx = mount ? mount.x*S : R*Math.cos(a), mz = mount ? mount.z*S : R*Math.sin(a);
+      const base = mount ? mount.y*S : 0;
+      if (!mount){
+        const arm = box(R, 0.055, Math.max(0.07, propR * 0.16), MAT.carbon, mx / 2, 0, mz / 2);
+        arm.rotation.y = -a; root.add(arm);
+      }
+      root.add(cyl(Math.max(0.05, propR * 0.17), Math.max(0.06, propR * 0.2), 0.13, MAT.dark, mx, base+0.02, mz));
+      root.add(cyl(Math.max(0.055, propR * 0.18), Math.max(0.055, propR * 0.18), 0.03, accent, mx, base+0.1, mz));
       if (ducted){
         const duct = new THREE.Mesh(new THREE.TorusGeometry(propR * 1.05, propR * 0.09, 10, 36), MAT.carbon);
-        duct.rotation.x = Math.PI / 2; duct.position.set(mx, 0.1, mz); root.add(duct);
+        duct.rotation.x = Math.PI / 2; duct.position.set(mx, base+0.1, mz); root.add(duct);
       }
       for (let L = 0; L < layers; L++){
-        const y = L === 0 ? 0.13 : -0.06;
+        const y = base + (L === 0 ? 0.13 : -0.06);
         const prop = new THREE.Group(); prop.position.set(mx, y, mz);
         const dir = (i % 2 === 0 ? 1 : -1) * (L === 0 ? 1 : -1);
         for (const bs of [0, Math.PI]){
@@ -283,90 +289,25 @@ window.DroneViz = (function(){
   requestAnimationFrame(frame);
 
   /* ---- user-uploaded frame model (STL, binary or ASCII) ---- */
-  let userGeo = null, userMesh = null;
-  function parseSTL(buf){
-    const dv = new DataView(buf);
-    let isBinary = false, triCount = 0;
-    if (buf.byteLength >= 84){
-      triCount = dv.getUint32(80, true);
-      const expected = 84 + triCount * 50;
-      // some exporters pad the end; accept that unless the file says it's ASCII
-      const saysAscii = new TextDecoder().decode(new Uint8Array(buf, 0, 5)) === "solid";
-      isBinary = expected === buf.byteLength || (triCount > 0 && expected < buf.byteLength && !saysAscii);
-    }
-    const pos = [];
-    if (isBinary){
-      let off = 84;
-      for (let i = 0; i < triCount; i++){
-        off += 12;                                        // face normal
-        for (let k = 0; k < 3; k++){
-          pos.push(dv.getFloat32(off, true), dv.getFloat32(off + 4, true), dv.getFloat32(off + 8, true));
-          off += 12;
-        }
-        off += 2;                                         // attribute byte count
-      }
-    } else {
-      const text = new TextDecoder().decode(buf);
-      if (!/facet/.test(text)) return { error: "not a recognizable STL file" };
-      const re = /vertex\s+([-\d.eE+]+)\s+([-\d.eE+]+)\s+([-\d.eE+]+)/g;
-      let m; while ((m = re.exec(text))) pos.push(+m[1], +m[2], +m[3]);
-      if (pos.length % 9) return { error: "the file looks cut off or damaged" };
-      triCount = pos.length / 9;
-    }
-    if (!triCount) return { error: "no triangles found in the file" };
-    if (!pos.every(Number.isFinite)) return { error: "the file contains invalid coordinates" };
-    let vol = 0;                                          // signed tetra volume (mm³)
-    for (let i = 0; i < pos.length; i += 9){
-      const ax = pos[i], ay = pos[i + 1], az = pos[i + 2],
-            bx = pos[i + 3], by = pos[i + 4], bz = pos[i + 5],
-            cx = pos[i + 6], cy = pos[i + 7], cz = pos[i + 8];
-      vol += (ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx)) / 6;
-    }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-    geo.computeBoundingBox();
-    const bb = geo.boundingBox;
-    const sx = bb.max.x - bb.min.x, sy = bb.max.y - bb.min.y, sz = bb.max.z - bb.min.z;
-    if (sz <= sx && sz <= sy) geo.rotateX(Math.PI / 2);        // flat dimension → vertical
-    else if (sx <= sy && sx <= sz) geo.rotateZ(Math.PI / 2);
-    geo.computeBoundingBox();
-    const b2 = geo.boundingBox;
-    geo.translate(-(b2.min.x + b2.max.x) / 2, -b2.min.y, -(b2.min.z + b2.max.z) / 2);
-    geo.computeVertexNormals();
-    geo.computeBoundingBox();
-    const b3 = geo.boundingBox;
-    return { geo, sizeMm: { x: b3.max.x - b3.min.x, y: b3.max.y - b3.min.y, z: b3.max.z - b3.min.z },
-             volumeCm3: Math.abs(vol) / 1000, triCount };
-  }
+  let userMesh = null;
   /* No design to show: hide the last one rather than let it pass for current. */
   function clear(){
     if (root) root.visible = false;
     if (caption) caption.textContent = "No design to show";
   }
 
-  let markerGroup = null;
-  function setUserModel(buf){
-    const r = parseSTL(buf);
-    if (r.error) return r;
-    if (userGeo) userGeo.dispose();
-    userGeo = r.geo;
-    if (!userMesh){
-      userMesh = new THREE.Mesh(userGeo, new THREE.MeshStandardMaterial({
-        color: 0xe8933c, roughness: 0.75, metalness: 0.05, flatShading: true, transparent: true, opacity: 0.96 }));
-      userMesh.scale.setScalar(1 / 100);                  // STL units are mm; scene is mm/100
-      userMesh.position.y = 0.03;
-    } else userMesh.geometry = userGeo;
-    if (root && !userMesh.parent) root.add(userMesh);
-    /* motor-mount detection on the parsed geometry (mm, y-up, centred) —
-       markers are children of the mesh, so they inherit its mm->scene scale */
-    let mounts = null;
-    if (markerGroup){ userMesh.remove(markerGroup); markerGroup = null; }
-    if (typeof window !== "undefined" && window.MountDetect){
-      try { mounts = window.MountDetect.analyze(userGeo.getAttribute("position").array); } catch (e) { mounts = null; }
-    }
-    if (mounts && mounts.mounts && mounts.mounts.length){
-      markerGroup = new THREE.Group();
-      const mat = new THREE.MeshBasicMaterial({ color: 0x39d0ff });
+  function setUserModel({pos, mounts}){
+    clearUserModel();
+    const userGeo = new THREE.BufferGeometry();
+    userGeo.setAttribute("position", new THREE.BufferAttribute(pos,3));
+    userGeo.computeVertexNormals();
+    userMesh = new THREE.Mesh(userGeo, new THREE.MeshStandardMaterial({
+      color:0xe8933c, roughness:0.75, metalness:0.05, flatShading:true, side:THREE.DoubleSide }));
+    userMesh.scale.setScalar(1/100);
+    if (root) root.add(userMesh);
+    if (mounts){
+      const markerGroup = new THREE.Group();
+      const mat = new THREE.MeshBasicMaterial({ color:0x39d0ff });
       for (const m of mounts.mounts){
         const s = new THREE.Mesh(new THREE.SphereGeometry(6, 12, 10), mat);
         s.position.set(m.x, m.y + 5, m.z);
@@ -377,18 +318,18 @@ window.DroneViz = (function(){
       }
       userMesh.add(markerGroup);
     }
-    return { sizeMm: r.sizeMm, volumeCm3: r.volumeCm3, triCount: r.triCount, mounts };
   }
   function clearUserModel(){
-    if (userMesh && userMesh.parent) userMesh.parent.remove(userMesh);
-    if (userGeo) userGeo.dispose();
-    userMesh = null; userGeo = null; markerGroup = null;
+    if (!userMesh) return;
+    if (userMesh.parent) userMesh.parent.remove(userMesh);
+    userMesh.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); });
+    userMesh = null;
   }
 
   return {
     available: true,
     update(c, inp, d){ try { build(c, inp, d); } catch (e) { if (caption) caption.textContent = "3D view error: " + (e && e.message); if (window.console) console.error("DroneViz build failed", e); } },
-    setUserModel(buf){ try { return setUserModel(buf); } catch (e) { return { error: (e && e.message) || "parse failed" }; } },
+    setUserModel,
     clear,
     clearUserModel,
   };

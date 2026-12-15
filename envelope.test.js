@@ -117,7 +117,7 @@ test("the physics note only claims what the solver does", () => {
 
 test("asset versions are bumped and the frame geometry ships before app.js", () => {
   const html = read("index.html"), app = read("app.js");
-  assert.match(html, /solver\.js\?v=5[\s\S]*frame-geometry\.js\?v=2[\s\S]*app\.js\?v=17[\s\S]*flow\.js\?v=7/);
+  assert.match(html, /solver\.js\?v=5[\s\S]*frame-geometry\.js\?v=2[\s\S]*share-link\.js\?v=1[\s\S]*app\.js\?v=18[\s\S]*flow\.js\?v=7/);
   assert.match(html, /styles\.css\?v=11/);
   assert.match(app, /step-export\.js\?v=3/);
 });

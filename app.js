@@ -1,5 +1,6 @@
 "use strict";
 const { MACH, bodyOf, designFor, ENVELOPE, CATALOG, PRESETS, available, motorPrice, framePrice } = window.DroneSolver;
+const { encodeShareLink, decodeShareLink } = window.ShareLink;
 let STLINFO = null; // raw STL vertices plus the current measurements
 const STL_MATS = { pla:["PLA", 1.24], petg:["PETG", 1.27], abs:["ABS", 1.05], tpu:["TPU", 1.21], carbon:["carbon plate", 1.55] };
 const stlMaterial = () => STL_MATS[$("stlMat").value] || STL_MATS.pla; // [name, g/cm³] of the selected print material
@@ -572,9 +573,7 @@ function buildShareURL(){
   if (!lastShare) return location.href;
   // href minus its hash, not origin + path: origin is "null" on file:// pages
   const base = location.href.split(/[?#]/)[0];
-  const enc = btoa(unescape(encodeURIComponent(JSON.stringify(lastShare))))
-    .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-  return base + "#b=" + enc;
+  return base + "#b=" + encodeShareLink(lastShare);
 }
 /* Pre-async-clipboard fallback. Returns whether the copy really happened. */
 function legacyCopy(text){
@@ -691,32 +690,11 @@ $("stlClear").addEventListener("click", () => {
 });
 
 /* ---- shared build links: rebuild the design a link describes ---- */
-/* A link is untrusted text. Decode it and check every field before any of
-   it reaches the form; returns null if any of it doesn't hold up. */
-function decodeShareLink(hash){
-  try {
-    const enc = /^#b=([A-Za-z0-9\-_]+)/.exec(hash)[1];
-    const s = JSON.parse(decodeURIComponent(escape(atob(enc.replace(/-/g, "+").replace(/_/g, "/")))));
-    const isNum = (v, min) => typeof v === "number" && Number.isFinite(v) && v >= min;
-    const isOption = (id, v) => [...$(id).options].some(o => o.value === v);
-    const ok = s.v === 1 && isNum(s.ts, 1) && isNum(s.ft, 1) && isNum(s.pl, 0) &&
-      isOption("style", s.st) && isOption("body", s.bd) && isOption("partsMode", s.pm) &&
-      (s.pc === undefined || (isNum(s.pc,0) && isOption("propClass", String(s.pc)))) &&
-      (s.vid === undefined || isOption("video",s.vid));
-    if (!ok) return null;
-    s.bg = isNum(s.bg, 0) ? s.bg : 0;
-    if (s.fr){
-      const f = s.fr;
-      if (!isNum(f.wb, 1) || !isNum(f.mp, 0.1)) return null;
-      s.fr = { n: [3, 4, 6, 8].includes(f.n) ? f.n : null, wb: f.wb, mp: f.mp,
-               pg: isNum(f.pg, 0) ? f.pg : 0, source:["print","scale","wheelbase","solid"].includes(f.source) ? f.source : null, nm: String(f.nm || "shared frame").slice(0, 120) };
-    }
-    return s;
-  } catch (e) { return null; }
-}
+/* Encode/decode and field validation live in share-link.js (tested there);
+   decode checks link values against this form's current options. */
 function applyShareLink(){
   const hash = location.hash || "";
-  const s = hash.startsWith("#b=") ? decodeShareLink(hash) : null;
+  const s = hash.startsWith("#b=") ? decodeShareLink(hash, (id, v) => [...$(id).options].some(o => o.value === v)) : null;
   window.__dfShareApplied = !!s; // flow.js opens The Machine only for a link that worked
   $("linkError").hidden = !!s || !hash.startsWith("#b=");
   if (!s) return;

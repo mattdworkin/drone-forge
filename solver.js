@@ -400,7 +400,7 @@ function fullDesign(n, dIn, pitchRatio, inp){
   return best;
 }
 
-function solve(inp){
+function solve(inp, inputViolations = []){
   const twTarget = inp.style === "race" ? 9 : inp.style === "freestyle" ? 8 : 7;
   let best = null, bestScore = -Infinity, bestMeet = null;
   const E = ENVELOPE, wide = !!inp.whatIf;
@@ -419,7 +419,7 @@ function solve(inp){
         // "Lightest that meets" is only safe with floors under it: T/W and
         // disk loading keep the search from picking an underpowered toy.
         const meets = c.vmax >= inp.topSpeed && c.tip < 0.85 * MACH && c.bat.closed
-          && c.tw >= MIN_TW && (wide || c.diskLoading <= MAX_DISK_LOADING);
+          && c.tw >= MIN_TW && c.diskLoading <= MAX_DISK_LOADING;
         // among designs that meet the target, the lightest is the practical
         // one — with a small penalty per extra motor (fewer, simpler wins ties)
         const meetScore = c.bat.auwKg + 0.02 * (c.n - 4);
@@ -450,16 +450,23 @@ function solve(inp){
   } else if (vRatio < 0.8){
     level = 3; label = "PHYSICS WALL — drag";
     binding = `Best achievable estimate is ${Math.round(c.vmax)} km/h. Drag power grows with the cube of speed — holding ${inp.topSpeed} km/h would take roughly ${Math.pow(inp.topSpeed / Math.max(c.vmax, 1), 3).toFixed(1)}× the power this configuration can carry. The shape, not the motors, is the limit.`;
+  } else if (c.tw < MIN_TW || c.diskLoading > MAX_DISK_LOADING){
+    // The floors that gate "targets met" also gate the verdict: a fallback
+    // candidate that fails them is never presented as meeting targets.
+    level = 3; label = "FEASIBILITY FLOOR — thrust / disk loading";
+    const fails = [c.tw < MIN_TW && `thrust-to-weight ${c.tw.toFixed(2)} is below the ${MIN_TW} floor`,
+      c.diskLoading > MAX_DISK_LOADING && `disk loading ${c.diskLoading.toFixed(1)} kg/m² is above the ${MAX_DISK_LOADING} kg/m² ceiling`].filter(Boolean);
+    binding = `No candidate in this search clears the sane-design floors: ${fails.join("; ")}. Figures below describe the closest candidate, not a design that meets targets.`;
   } else if (vRatio < 1 || beyondCatalog){
     level = 2; label = "BEYOND CATALOG — extrapolated design";
     binding = vRatio < 1
-      ? `No configuration quite reaches ${inp.topSpeed} km/h — this is the closest physics allows (${Math.round(c.vmax)} km/h, ${c.n} motors, ${c.dIn.toFixed(1)}" props at pitch ratio ${c.pitchRatio}). Everything below is generated, not picked from a shelf.`
+      ? `No configuration in this search quite reaches ${inp.topSpeed} km/h — this is the closest candidate found (${Math.round(c.vmax)} km/h, ${c.n} motors, ${c.dIn.toFixed(1)}" props at pitch ratio ${c.pitchRatio}). Everything below is generated, not picked from a shelf.`
       : `This target leaves the catalog behind (${c.dIn.toFixed(1)}" props, ${c.cells}S, ${bat.tier.name.toLowerCase()}). The parts below are extrapolated — custom fabrication and prototype sourcing, priced accordingly.`;
   } else if (c.dIn > 7.5 || c.cells > 6 || inp.body === "bullet"){
     level = 1; label = "CUSTOM / PROTOTYPE PARTS";
     binding = inp.body === "bullet"
-      ? "Buildable, but the streamlined fuselage is a fabricated shell (molded composite or printed), not a shelf part — the drag benefit is real, the sourcing is custom."
-      : "Buildable, but not off the shelf: oversized or prototype components are doing real work in this design.";
+      ? "Modeled as buildable, but the streamlined fuselage is a fabricated shell (molded composite or printed), not a shelf part — the drag benefit is an assumption of the model, and manufacturability is not validated."
+      : "Modeled as buildable, but not off the shelf: oversized or prototype components are doing real work in this design.";
   } else {
     level = 0; label = "GENERATED DESIGN — targets met";
     binding = "Central estimates meet both targets. Verify generated component specifications with suppliers.";
@@ -468,8 +475,12 @@ function solve(inp){
     binding += ` Your frame's motor spacing caps propellers at ${inp.frame.maxPropIn.toFixed(1)}" — a larger frame is what this target needs.`;
   if (wide){
     const past = [c.dIn > E.maxPropIn && `${c.dIn.toFixed(1)}″ props`, c.cells > E.maxCells && `${c.cells}S`,
-      c.n > E.maxMotors && `${c.n} motors`].filter(Boolean);
-    if (past.length) binding = `Outside the supported envelope (${past.join(", ")}). ` + binding;
+      c.n > E.maxMotors && `${c.n} motors`,
+      c.dIn < 5 && c.cells >= 8 && `sub-5″ props at ${c.cells}S`].filter(Boolean);
+    const parts = [];
+    if (inputViolations.length) parts.push(inputViolations.map(v => v.message).join(" "));
+    if (past.length) parts.push(`Design crosses: ${past.join(", ")}.`);
+    if (parts.length) binding = `Outside the supported envelope — ${parts.join(" ")} ` + binding;
   }
   label = "WHAT-IF · " + label;
   return { cfg:c, bat, tw:c.tw, level, label, binding, electrical:c.electrical, explorer:true,
@@ -480,11 +491,11 @@ function solve(inp){
    Outside the envelope (and without Explorer's what-if toggle) there is
    no design, only the plain-language reasons. */
 function designFor(inp){
-  const generative = inp.partsMode !== "catalog";
+  const generative = inp.partsMode === "generative";   // real parts is the default
   const violations = checkEnvelope(inp);
   if (violations.length && !(generative && inp.whatIf)) return { outside:violations };
   const run = generative ? inp : { ...inp, whatIf:false };
-  return generative ? solve(run) : solveCatalogMode(run);
+  return generative ? solve(run, violations) : solveCatalogMode(run);
 }
 
 return { CATALOG, PRESETS, ENVELOPE, MIN_TW, MAX_DISK_LOADING, checkEnvelope, designFor, diskLoading, available, catalogBench, catalogBOM, MACH, CELL_TIERS, bodyOf, motorPrice, framePrice, frameMassG, motorMassG, hoverW, flightTimes,

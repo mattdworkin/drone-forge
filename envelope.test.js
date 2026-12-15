@@ -78,7 +78,7 @@ test("lightest-design exploit: 140 km/h + 30 min never returns a tiny 8S 'target
 test("what-if designs past the envelope say which limit they cross", () => {
   const d = designFor({ ...base, topSpeed:60, flightTime:5, payload:2000, partsMode:"generative", whatIf:true });
   assert.ok(d.cfg.dIn > 10, "this what-if needs props past the 10\" cap");
-  assert.match(d.binding, /^Outside the supported envelope \(\d+\.\d″ props\)/);
+  assert.match(d.binding, /^Outside the supported envelope — Design crosses: \d+\.\d″ props\./);
   // the same mission without the toggle stays at the cap
   assert.ok(designFor({ ...base, topSpeed:60, flightTime:5, payload:2000, partsMode:"generative" }).cfg.dIn <= 10);
 });
@@ -117,7 +117,34 @@ test("the physics note only claims what the solver does", () => {
 
 test("asset versions are bumped and the frame geometry ships before app.js", () => {
   const html = read("index.html"), app = read("app.js");
-  assert.match(html, /solver\.js\?v=4[\s\S]*frame-geometry\.js\?v=1[\s\S]*app\.js\?v=17[\s\S]*flow\.js\?v=7/);
+  assert.match(html, /solver\.js\?v=5[\s\S]*frame-geometry\.js\?v=2[\s\S]*app\.js\?v=17[\s\S]*flow\.js\?v=7/);
   assert.match(html, /styles\.css\?v=11/);
   assert.match(app, /step-export\.js\?v=3/);
+});
+
+test("fallback candidate failing T/W or disk floors is never 'targets met' (6.3 review M3)", () => {
+  const { PRESETS } = require("./solver.js");
+  const d = designFor({ ...PRESETS.freestyle, partsMode:"generative", topSpeed:1, flightTime:1,
+    payload:500, frame:{ n:4, maxPropIn:3, wbMm:120, printG:100 } });
+  assert.ok(d.cfg.tw < MIN_TW || d.cfg.diskLoading > MAX_DISK_LOADING, "repro still exercises the floors");
+  assert.equal(d.level, 3);
+  assert.doesNotMatch(d.label, /targets met/);
+  assert.match(d.binding, /floor|ceiling/);
+});
+
+test("what-if override still names the exceeded mission limits (6.3 review M4)", () => {
+  const { PRESETS } = require("./solver.js");
+  const d = designFor({ ...PRESETS.freestyle, partsMode:"generative", whatIf:true, topSpeed:351,
+    payload:0, frame:{ n:4, maxPropIn:4, wbMm:180, printG:70 } });
+  assert.match(d.binding, /Top speed 351 km\/h is above the 350 km\/h limit/);
+  const heavy = designFor({ ...base, partsMode:"generative", whatIf:true, payload:2001, flightTime:61 });
+  assert.match(heavy.binding, /above the 2 kg limit/);
+  assert.match(heavy.binding, /above the 60 min limit/);
+});
+
+test("designFor defaults to real parts when partsMode is omitted (6.3 review m2)", () => {
+  const { PRESETS } = require("./solver.js");
+  const d = designFor({ ...PRESETS.freestyle });
+  assert.ok(d.catalog, "catalog build, not Explorer");
+  assert.doesNotMatch(d.label, /WHAT-IF/);
 });

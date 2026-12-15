@@ -31,7 +31,10 @@ const CASES = [
   { name:'7.5" long range', design:{ wb:327, n:4, dIn:7.5, motorKgf:2.3, stackMm:30.5, frameStackMm:[30.5], motorMountMm:19, frameMotorMm:[16, 19] } },
 ];
 
-const vol = s => { try { return R.measureVolume(s); } catch { return 0; } };
+// Strict: a measurement error is a verification failure, never a silent 0
+// (a swallowed error would fake a through hole / full ring).
+const vol = s => { const v = R.measureVolume(s);
+  if (!Number.isFinite(v) || v < 0) throw new Error(`measureVolume returned ${v}`); return v; };
 const cylAt = (x, y, r, z0, h) => R.drawCircle(r).translate(x, y).sketchOnPlane("XY").extrude(h).translateZ(z0);
 let failures = 0;
 const fail = m => { failures++; console.log("  FAIL", m); };
@@ -48,6 +51,18 @@ for (const { name, design } of CASES){
   const blob = solid.blobSTEP();
   const back = await R.importSTEP(blob);          // round trip through the STEP file
   const bb = back.boundingBox;
+  // Round trip must preserve the solid: same volume and bounding box as the
+  // pre-export compound, and exactly the two plate solids when the kernel
+  // exposes topology (a detached pad/arm fragment changes the count).
+  const vBefore = vol(solid), vBack = vol(back);
+  if (Math.abs(vBack - vBefore) > Math.max(1, vBefore * 0.001))
+    fail(`round-trip volume ${vBack.toFixed(1)} vs pre-export ${vBefore.toFixed(1)} mm³`);
+  const bb0 = solid.boundingBox;
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++)
+    if (Math.abs(bb.bounds[j][i] - bb0.bounds[j][i]) > 0.01) fail(`round-trip bbox axis ${i} side ${j}`);
+  const solids = back.solids;
+  if (Array.isArray(solids) && solids.length !== 2)
+    fail(`re-imported STEP has ${solids.length} solids, expected 2 plates`);
   console.log(`${name}: STEP ${(blob.size / 1024).toFixed(0)} kB, volume ${vol(back).toFixed(0)} mm³, bbox z ${bb.bounds[0][2].toFixed(2)}..${bb.bounds[1][2].toFixed(2)}`);
   if (Math.abs(bb.bounds[1][2] - (P.stackH + P.topT)) > 0.01) fail("top plate Z");
 
@@ -55,12 +70,12 @@ for (const { name, design } of CASES){
   for (const h of P.holes){
     const plates = h.plate === "both" ? [[0, P.plateT], [P.stackH, P.topT]] : [[0, P.plateT]];
     for (const [z0, t] of plates){
-      const core = vol(back.clone().intersect(cylAt(h.x, h.y, h.r * 0.98, z0 + 0.05, t - 0.1)));
+      const core = vol(back.clone().intersect(cylAt(h.x, h.y, h.r * 0.98, z0 - 0.5, t + 1)));  // full thickness incl. both faces: a blind skin fails
       if (core > 1e-3) fail(`${h.kind} hole at (${h.x.toFixed(1)},${h.y.toFixed(1)}) not through (${core.toFixed(3)} mm³ material)`);
-      const ringOuter = cylAt(h.x, h.y, h.r + 1.5, z0 + 0.05, t - 0.1);
+      const ringOuter = cylAt(h.x, h.y, h.r + 1.5, z0, t);
       const ringFull = vol(ringOuter.clone().cut(cylAt(h.x, h.y, h.r * 1.02, z0, t)));
       const ringGot = vol(back.clone().intersect(ringOuter).cut(cylAt(h.x, h.y, h.r * 1.02, z0, t)));
-      if (ringGot < ringFull * 0.999) fail(`${h.kind} hole at (${h.x.toFixed(1)},${h.y.toFixed(1)}) z${z0}: ring ${ringGot.toFixed(2)}/${ringFull.toFixed(2)} mm³`);
+      if (!(ringFull > 0) || ringGot < ringFull * 0.999) fail(`${h.kind} hole at (${h.x.toFixed(1)},${h.y.toFixed(1)}) z${z0}: ring ${ringGot.toFixed(2)}/${ringFull.toFixed(2)} mm³`);
       checked++;
     }
   }

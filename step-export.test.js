@@ -114,3 +114,18 @@ test("the pre-fix arm geometry is caught by the audit (export refuses it)", asyn
   assert.throws(() => auditedPlan({}, broken), /failed its check/);
   assert.doesNotThrow(() => auditedPlan({ wb:225, n:4, dIn:5.1, stackMm:30.5 }, FG));
 });
+
+test("motor holes form the advertised square: side p, diagonal p√2 (6.3 review B1)", () => {
+  for (const p of [12, 16, 19]){
+    const P = FG.plan({ wb:225, n:4, dIn:5.1, motorMountMm:p });
+    assert.ok(FG.audit(P).ok, `${p} mm audit`);
+    const holes = P.holes.filter(h => h.kind === "motor" && h.motor === 0 && h.pattern === p);
+    assert.equal(holes.length, 4);
+    const dists = [];
+    for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++)
+      dists.push(Math.hypot(holes[i].x - holes[j].x, holes[i].y - holes[j].y));
+    dists.sort((a, b) => a - b);
+    for (let i = 0; i < 4; i++) assert.ok(Math.abs(dists[i] - p) < 1e-9, `${p} side ${dists[i]}`);
+    for (let i = 4; i < 6; i++) assert.ok(Math.abs(dists[i] - p * Math.SQRT2) < 1e-9, `${p} diagonal ${dists[i]}`);
+  }
+});

@@ -117,9 +117,10 @@ function plan(design){
   }
   // shaft / e-clip bore, shrunk for small patterns so the ligament holds
   // (sized from the chosen motor; an extra pattern that would cut into it is dropped)
-  const boreR = Math.min(3, primary / 2 - motorHoleR(primary) - DESIGN_EDGE_MM);
+  // Mount patterns are square side lengths (16x16 mm): centre-to-hole is p/√2.
+  const boreR = Math.min(3, primary / Math.SQRT2 - motorHoleR(primary) - DESIGN_EDGE_MM);
   if (!(boreR >= 1)) throw new Error("motor pattern too small for a shaft bore");
-  const padR = Math.max(...motorPatterns.map(m => m.p / 2 + motorHoleR(m.p))) + DESIGN_EDGE_MM;
+  const padR = Math.max(...motorPatterns.map(m => m.p / Math.SQRT2 + motorHoleR(m.p))) + DESIGN_EDGE_MM;
 
   const propMm = dIn * 25.4;
   const armW = Math.max(13, Math.min(22, propMm * 0.14));
@@ -139,7 +140,7 @@ function plan(design){
       const ring = [];
       for (let k = 0; k < 4; k++){
         const ha = a + Math.PI / 4 + rot + (k * Math.PI) / 2;
-        ring.push({ x:mx + Math.cos(ha) * p / 2, y:my + Math.sin(ha) * p / 2, r, kind:"motor", pattern:p, plate:"main", motor:i });
+        ring.push({ x:mx + Math.cos(ha) * p / Math.SQRT2, y:my + Math.sin(ha) * p / Math.SQRT2, r, kind:"motor", pattern:p, plate:"main", motor:i });
       }
       if (rot && ring.some(hh => motorHoles.some(o => o.motor === i && holeClear(hh, o) < DESIGN_EDGE_MM))){
         dropped = true; continue;

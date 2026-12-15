@@ -28,6 +28,10 @@ const diskLoading = (auwKg, n, dIn) => auwKg / ((n > 8 ? n / 2 : n) * Math.PI * 
 /* Plain-language reasons the inputs fall outside the supported envelope. */
 function checkEnvelope(inp){
   const E = ENVELOPE, out = [];
+  for (const [key, label, min] of [["topSpeed","Top speed (km/h)",1],["flightTime","Flight time (min)",1],["payload","Payload (g)",0]]) {
+    if (!Number.isFinite(inp[key]) || inp[key] < min)
+      out.push({limit:key, message:label+" must be a number of at least "+min+"."});
+  }
   if (inp.topSpeed > E.maxSpeedKmh)
     out.push({ limit:"speed", message:`Top speed ${inp.topSpeed} km/h is above the ${E.maxSpeedKmh} km/h limit DroneForge supports.` });
   if (inp.flightTime > E.maxFlightMin)
@@ -298,7 +302,7 @@ function catalogBOM({ F, M, P, B, S }, inp) {
   return items.map(([part, product, qty = 1]) => ({ part, product, qty, unit:product.price, total:qty * product.price }));
 }
 
-function solveCatalog(inp){
+function solveCatalog(inp, collect){
   let best = null, bestKey = null, fastest = null, evaluated = 0, onTarget = 0;
   const byDiameter = {};
   if (inp.frame?.n && inp.frame.n !== 4) return { best, fastest, evaluated, onTarget, byDiameter };
@@ -338,6 +342,7 @@ function solveCatalog(inp){
           const candidate = { ...r, combo, lines, meetsSpeed, meetsTime };
           if (!fastest || r.cfg.vmax > fastest.cfg.vmax) fastest = candidate;
           const cost = lines.reduce((sum, line) => sum + line.total, 0);
+          collect?.({ ...candidate, cost });
           const key = [rank, closeness, r.bat.auwKg, cost];
           const diff = bestKey && key.findIndex((x,i) => Math.abs(x - bestKey[i]) > 1e-9);
           if (!bestKey || (diff >= 0 && key[diff] < bestKey[diff])) {

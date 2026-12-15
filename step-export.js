@@ -68,7 +68,7 @@ export function buildFramePlates(R, P){
   return { plate, top, solid:R.makeCompound([plate, top]) };
 }
 
-export async function exportFrameSTEP(design, setStatus){
+export async function exportFrameSTEP(design, setStatus, format="step"){
   const P = auditedPlan(design);                 // refuse before the 15 MB download
   setStatus("Loading CAD kernel (one-time, ~15 MB)…");
   const R = await loadKernel();
@@ -76,8 +76,8 @@ export async function exportFrameSTEP(design, setStatus){
   const { solid } = buildFramePlates(R, P);
   const volumeMm3 = R.measureVolume(solid);
   if (!(volumeMm3 > 0)) throw new Error("the CAD kernel produced an empty solid");
-  const blob = solid.blobSTEP();
-  const filename = `droneforge-frame-${Math.round(design.wb)}mm.step`;
+  const blob = format === "stl" ? solid.blobSTL({binary:true}) : solid.blobSTEP();
+  const filename = `droneforge-frame-${Math.round(design.wb)}mm.${format}`;
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url; a.download = filename;

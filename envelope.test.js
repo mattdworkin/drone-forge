@@ -83,26 +83,18 @@ test("what-if designs past the envelope say which limit they cross", () => {
   assert.ok(designFor({ ...base, topSpeed:60, flightTime:5, payload:2000, partsMode:"generative" }).cfg.dIn <= 10);
 });
 
-test("UI defaults to real parts; generative is labelled Explorer (what-if); toggle off", () => {
+test("the UI searches only the dated catalog and exposes both envelope boundaries", () => {
   const html = read("index.html");
-  const select = /<select id="partsMode"[^>]*>([\s\S]*?)<\/select>/.exec(html)[1];
-  assert.match(select, /<option value="catalog" selected>/);
-  assert.doesNotMatch(select, /value="generative" selected/);
-  assert.match(html, /data-parts="catalog" class="choice sel"/);
-  assert.match(html, /data-parts="generative" class="choice"><b>Explorer \(what-if\)<\/b>/);
-  assert.match(html, /<input type="checkbox" id="whatIf">/);  // unchecked
-  assert.doesNotMatch(html, /<div id="catalogFields" hidden>/);
-  // sliders span the envelope
-  assert.match(html, /id="topSpeed" min="20" max="350"/);
-  assert.match(html, /id="flightTime" min="1" max="60"/);
-  assert.match(html, /id="payload" min="0" max="2000"/);
-  assert.doesNotMatch(html, /no cap<\/span>/);
+  assert.doesNotMatch(html, /generative|whatIf/);
+  assert.match(read("app.js"), /Planner.search/);
+  for (const [key,min,max] of [["topSpeed",1,350],["flightTime",1,60],["payload",0,2000]]) {
+    assert.ok(html.includes(`name="${key}" type="number" min="${min}" max="${max}"`));
+  }
 });
 
-test("no fake forging delay between Workshop and The Machine", () => {
-  const flow = read("flow.js"), html = read("index.html");
-  assert.doesNotMatch(flow, /setTimeout|setInterval|FORGE_WORDS|1250/);
-  assert.doesNotMatch(html, /id="forgeFx"/);
+test("mission edits run synchronously without a forging delay", () => {
+  assert.match(read("app.js"), /form.oninput=\(\)=>update\(\)/);
+  assert.doesNotMatch(read("index.html"), /forgeFx|flow.js/);
 });
 
 test("the physics note only claims what the solver does", () => {
@@ -117,9 +109,9 @@ test("the physics note only claims what the solver does", () => {
 
 test("asset versions are bumped and the frame geometry ships before app.js", () => {
   const html = read("index.html"), app = read("app.js");
-  assert.match(html, /solver\.js\?v=5[\s\S]*frame-geometry\.js\?v=2[\s\S]*share-link\.js\?v=1[\s\S]*app\.js\?v=18[\s\S]*flow\.js\?v=7/);
-  assert.match(html, /styles\.css\?v=11/);
-  assert.match(app, /step-export\.js\?v=3/);
+  assert.match(html, /solver\.js\?v=6[\s\S]*frame-geometry\.js\?v=3[\s\S]*planner\.js\?v=1[\s\S]*app\.js\?v=19/);
+  assert.match(html, /styles\.css\?v=12/);
+  assert.match(app, /step-export\.js\?v=5/);
 });
 
 test("fallback candidate failing T/W or disk floors is never 'targets met' (6.3 review M3)", () => {

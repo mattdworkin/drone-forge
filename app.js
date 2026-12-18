@@ -121,7 +121,7 @@ function select(index) {
   <button id="step">Download STEP</button> <button id="stl">Download STL</button><p id="status" role="status"></p></section>`;
   $("share").onclick=()=>copy(location.href,$("feedback"));
   const rows=[["Item","Product","Qty","Unit USD","Total USD","Mass each g","Stock","Checked","Source"],
-    ...lines.map(l=>[l.part,l.product.name,l.qty,l.unit,l.total.toFixed(2),l.product.massG??"Unknown","In stock",l.product.verified_date,l.product.source_url]),
+    ...lines.map(l=>[l.part,l.product.name,l.qty,l.unit,l.total.toFixed(2),l.product.massG??"Unknown",l.product.in_stock?"In stock":"Out of stock",l.product.verified_date,l.product.source_url]),
     ["Total","","","",r.cost.toFixed(2)]];
   $("copy").onclick=()=>copy(rows.map(row=>row.join("\t")).join("\n"),$("copied"));
   $("csv").onclick=()=>{

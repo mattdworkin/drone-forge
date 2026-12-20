@@ -3,6 +3,8 @@ const $ = id => document.getElementById(id);
 const form = $("mission");
 const number = n => n.toFixed(1);
 const usd = n => "$" + n.toFixed(2);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl = u => /^https:\/\//.test(u) ? esc(u) : "#";
 const fields = [...form.elements].filter(el=>el.name);
 let builds = [], selected, raw;
 const params = new URLSearchParams(location.search);
@@ -19,9 +21,9 @@ function update(index=0) {
     <p>${builds.length} eligible builds ranked by relative shortfall, battery preference, then price.</p>
     <div id="list">${builds.map((r,i)=>`<button data-index="${i}">
     <span class="row"><b>#${i+1} · ${r.cfg.dIn}″ / ${r.cfg.cells}S</b>${usd(r.cost)}</span>
-    ${r.combo.F.name}
-    <small>${r.combo.M.name} · ${r.combo.B.mah} mAh</small>
-    <small>${r.combo.S.name}</small>
+    ${esc(r.combo.F.name)}
+    <small>${esc(r.combo.M.name)} · ${r.combo.B.mah} mAh</small>
+    <small>${esc(r.combo.S.name)}</small>
     <small>${number(r.estFlightMin)} min · ${number(r.cfg.vmax)} km/h ${r.fits?"":"· Miss"}</small></button>`).join("")}</div>`
     : "<h2>No results</h2>";
   if (!builds.length) {
@@ -91,8 +93,8 @@ function select(index) {
   $("sheet").innerHTML=`
   <section>
   <div class="row"><span class="tag ${r.fits?"":"warn"}">${r.fits?"Central estimates fit":builds[0].fits?"Outside targets":"No feasible match"} · #${index+1}</span><button id="share">Copy build link</button></div>
-  <h1>${F.name}</h1>
-  <p>${M.name} × 4 · ${B.name} · ${lines[5].product.system}</p>
+  <h1>${esc(F.name)}</h1>
+  <p>${esc(M.name)} × 4 · ${esc(B.name)} · ${esc(lines[5].product.system)}</p>
   ${relax.length?`<p class="warn">For this option, ${relax.join(" and ")}.</p>`:""}
   ${!r.preferred?'<p class="warn">This pack differs from your preferred cell count.</p>':""}
   ${+form.elements.payload.value>0?'<p class="warn">Payload mass is modeled. Verify attachment, balance, drag and frame load capacity separately.</p>':""}
@@ -110,13 +112,13 @@ function select(index) {
   <section><h2>Shopping list <span>${usd(r.cost)}</span></h2>
   <p>USD before tax and shipping. Stock and prices checked 14 Dec 2026. Follow product links to reconfirm.</p>
   <div class="scroll"><table><thead><tr><th>Item / source</th><th>Stock</th><th>Mass each</th><th>Qty</th><th>Unit</th><th>Total</th></tr></thead><tbody>
-  ${lines.map(({part,product:p,qty,unit,total})=>`<tr><td><span>${part}</span><a href="${p.source_url}" target="_blank" rel="noopener">${p.name}</a></td><td>${p.in_stock?"In":"Out"}</td><td>${p.massG?p.massG+" g":"Unknown"}</td><td>${qty}</td><td>${usd(unit)}</td><td>${usd(total)}</td></tr>`).join("")}
+  ${lines.map(({part,product:p,qty,unit,total})=>`<tr><td><span>${esc(part)}</span><a href="${safeUrl(p.source_url)}" target="_blank" rel="noopener">${esc(p.name)}</a></td><td>${p.in_stock?"In":"Out"}</td><td>${p.massG?p.massG+" g":"Unknown"}</td><td>${qty}</td><td>${usd(unit)}</td><td>${usd(total)}</td></tr>`).join("")}
   </tbody></table></div>
   <p>AUW uses frame, four motors, one pack, payload and a combined ${c.dIn<4?68:187} g allowance for remaining installed items. Unknown weights need verification. Radio, goggles, charger and payload cost excluded.</p>
   <div class="actions"><button class="primary" id="csv">Download CSV</button><button id="copy">Copy list</button></div><p id="copied" role="status"></p></section>
   <section><h2>Frame plates</h2>
   <p>Motor patterns ${plan.motorPatterns.join(" / ")} mm · Stack ${plan.stackPatterns.join(" / ")} mm · Main plate ${plan.plateT} mm · Top ${plan.topT} mm</p>
-  <p>${plan.notes.join(" ")}</p>
+  <p>${esc(plan.notes.join(" "))}</p>
   <p class="warn">Custom geometry, separate from the priced frame. No ducts. Thickness is a rule of thumb. Recheck mass, fit and strength before fabrication.</p>
   <button id="step">Download STEP</button> <button id="stl">Download STL</button><p id="status" role="status"></p></section>`;
   $("share").onclick=()=>copy(location.href,$("feedback"));

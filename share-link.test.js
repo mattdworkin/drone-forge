@@ -35,6 +35,10 @@ test("a shared frame's constraints round-trip, unicode name included", () => {
 test("links that don't hold up are rejected whole", () => {
   assert.equal(decodeShareLink("#b=not!base64", isOption), null);
   assert.equal(decodeShareLink("#other", isOption), null);
+  // trailing junk after a valid payload is not part of the link — reject whole
+  const good = "#b=" + encodeShareLink(build);
+  assert.equal(decodeShareLink(good + "!junk", isOption), null);
+  assert.equal(decodeShareLink(good + "&admin=1", isOption), null);
   assert.equal(decode({ ...build, v: 2 }), null);            // unknown version
   assert.equal(decode({ ...build, ts: 0 }), null);           // below minimum
   assert.equal(decode({ ...build, pl: -1 }), null);

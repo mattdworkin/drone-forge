@@ -15,7 +15,7 @@
      current options. */
   function decodeShareLink(hash, isOption) {
     try {
-      const enc = /^#b=([A-Za-z0-9\-_]+)/.exec(hash)[1];
+      const enc = /^#b=([A-Za-z0-9\-_]+)$/.exec(hash)[1];
       const s = JSON.parse(decodeURIComponent(escape(atob(enc.replace(/-/g, "+").replace(/_/g, "/")))));
       const isNum = (v, min) => typeof v === "number" && Number.isFinite(v) && v >= min;
       const ok = s.v === 1 && isNum(s.ts, 1) && isNum(s.ft, 1) && isNum(s.pl, 0) &&

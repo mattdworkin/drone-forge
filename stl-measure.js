@@ -28,6 +28,12 @@
       const vertices = /\bvertex\s+([-\d.eE+]+)\s+([-\d.eE+]+)\s+([-\d.eE+]+)/gi;
       pos = [];
       for (const m of text.matchAll(vertices)) pos.push(+m[1],+m[2],+m[3]);
+      // A vertex line the pattern cannot read (nan/inf coordinates from a
+      // damaged export) must not vanish silently: dropping a whole facet
+      // leaves a count divisible by 3, so the check below would pass and
+      // the frame would be measured from incomplete geometry.
+      const declared = text.match(/^\s*vertex\b/gim)?.length ?? 0;
+      if (pos.length !== declared * 3) throw Error("Missing or damaged triangles");
     }
     if (!pos.length || pos.length % 9 || !pos.every(Number.isFinite)) throw Error("Missing or damaged triangles");
     return pos;

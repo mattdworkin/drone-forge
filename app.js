@@ -125,9 +125,15 @@ function select(index) {
   const rows=[["Item","Product","Qty","Unit USD","Total USD","Mass each g","Stock","Checked","Source"],
     ...lines.map(l=>[l.part,l.product.name,l.qty,l.unit,l.total.toFixed(2),l.product.massG??"Unknown",l.product.in_stock?"In stock":"Out of stock",l.product.verified_date,l.product.source_url]),
     ["Total","","","",r.cost.toFixed(2)]];
-  $("copy").onclick=()=>copy(rows.map(row=>row.join("\t")).join("\n"),$("copied"));
+  // Catalog strings are data, not spreadsheet formulas or extra columns:
+  // neutralize a leading = + - @ (formula injection when the export is
+  // opened/pasted into a spreadsheet) and flatten tabs/newlines in the
+  // tab-separated copy so a name cannot shift the columns.
+  const flat = v => String(v).replace(/[\t\r\n]+/g," ");
+  const cell = v => { const s=flat(v); return '"'+(/^[=+\-@]/.test(s.trimStart())?"'"+s:s).replaceAll('"','""')+'"'; };
+  $("copy").onclick=()=>copy(rows.map(row=>row.map(v=>{const s=flat(v);return /^[=+\-@]/.test(s.trimStart())?"'"+s:s;}).join("\t")).join("\n"),$("copied"));
   $("csv").onclick=()=>{
-    const csv=rows.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\r\n");
+    const csv=rows.map(row=>row.map(cell).join(",")).join("\r\n");
     const a=document.createElement("a");
     a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
     a.download="droneforge.csv";

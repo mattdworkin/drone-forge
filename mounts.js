@@ -26,6 +26,11 @@
     let rMaxAll = 0;
     for (let i = 0; i < nPts; i += stride) {
       const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2];
+      // A NaN/Infinity vertex (damaged export, hand-built array) must
+      // not poison the percentile sort and histogram below: comparisons
+      // against NaN are all false, so a few bad vertices used to make
+      // analyze() return null for an otherwise readable frame.
+      if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) continue;
       const r = Math.hypot(x, z);
       if (r > rMaxAll) rMaxAll = r;
       pts.push([x, y, z, r]);

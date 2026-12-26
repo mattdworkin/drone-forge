@@ -47,3 +47,32 @@ th{font-size:12px;color:#576776}
 .actions{margin-top:12px}
 @media(max-width:1050px){main{grid-template-columns:260px minmax(0,1fr);gap:14px}.overview{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(3,1fr)}section,form{padding:16px}}
 @media(max-width:760px){main{display:block;margin-top:14px}#list{max-height:185px}.metrics{grid-template-columns:1fr 1fr}header div{padding:10px 4vw}header span{font-size:11px}}
+.intro{max-width:1320px;margin:22px auto 0;padding:0 3vw;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.intro b{font-size:32px;letter-spacing:-1.5px}
+.intro p{margin:0}
+nav,.jump{display:flex;gap:15px;font-weight:600;flex-wrap:wrap;margin-top:10px}
+nav a,.jump{text-decoration:none}
+.jump{justify-content:center;background:#173a44;color:white;padding:11px;border-radius:8px}
+form h2:not(:first-child){margin-top:20px;border-top:1px solid #dae0e4;padding-top:16px}
+summary{cursor:pointer;font-weight:650;padding:10px 0;color:#185568}
+details{margin-top:10px}
+input{min-width:0;accent-color:#08765d}
+input[type=checkbox]{display:inline;width:auto;margin-right:10px}
+#sheet section:first-child{border-top:4px solid #13765e}
+#sheet,#buy,#fabricate{scroll-margin-top:12px}
+#saved:empty{display:none}
+#saved section{padding:12px 18px}
+#saved a{overflow-wrap:anywhere}
+#saved button{margin:4px}
+figure{background-color:#edf4f5}
+tbody th{background:#edf4f5;color:#153d49}
+header{position:sticky;top:0;z-index:2}
+html{scroll-padding-top:90px}
+@media(max-width:760px){.intro{margin-top:10px}nav{font-size:13px;gap:12px}.metrics b{font-size:19px}header div{gap:2px}.overview{grid-template-columns:minmax(0,1fr)}}
+@media print{header,aside,nav,button,.actions{display:none}main{display:block}.scroll{overflow:visible}table{font-size:10px}}
+#products{max-height:400px;overflow:auto}
+#products div{padding:12px 0;border-bottom:1px solid #dae0e4}
+#products p{margin:3px 0}
+#example{color:#146659;margin-top:10px;font-size:12px}
+#saved td{white-space:normal;min-width:145px}
+#saved th:first-child{min-width:90px}

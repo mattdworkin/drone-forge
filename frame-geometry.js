@@ -61,7 +61,7 @@ function plan(design){
   const notes = [];
   const Rring = wb / 2;
   const motorKgf = design.motorKgf > 0 ? design.motorKgf : genericMotorKgf(dIn);
-  const plateT = plateThickness(motorKgf);
+  const plateT = design.thickness || plateThickness(motorKgf);
   const topT = 2;
 
   /* ---- stack patterns: chosen first, then what the frame carries ---- */
@@ -123,7 +123,7 @@ function plan(design){
   const padR = Math.max(...motorPatterns.map(m => m.p / Math.SQRT2 + motorHoleR(m.p))) + DESIGN_EDGE_MM;
 
   const propMm = dIn * 25.4;
-  const armW = Math.max(13, Math.min(22, propMm * 0.14));
+  const armW = design.armWidth || Math.max(13, Math.min(22, propMm * 0.14));
   const tipExt = Math.max(padR, armW / 2);
   const armLen = Rring + tipExt;        // from the centre to the arm tip
 

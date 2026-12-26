@@ -1,14 +1,17 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DroneForge · Quad build planner</title>
-<link rel="stylesheet" href="./styles.css?v=12">
+<title>Dreamforge · DroneForge quad planner</title>
+<link rel="stylesheet" href="./styles.css?v=12.1">
 </head><body>
-<header><div><strong><svg viewBox="0 0 40 40" width="32" stroke="#ff7845" stroke-width="4" fill="none" aria-hidden="true"><path d="M11 11L29 29M11 29L29 11"/><circle cx="9" cy="9" r="6"/><circle cx="31" cy="9" r="6"/><circle cx="31" cy="31" r="6"/><circle cx="9" cy="31" r="6"/></svg>DroneForge</strong><span>Catalog snapshot · 14 Dec 2026</span></div></header>
-<main>
+<header><div><strong><svg viewBox="0 0 40 40" width="32" stroke="#ff7845" stroke-width="4" fill="none" aria-hidden="true"><path d="M11 11L29 29M11 29L29 11"/><circle cx="9" cy="9" r="6"/><circle cx="31" cy="9" r="6"/><circle cx="31" cy="31" r="6"/><circle cx="9" cy="31" r="6"/></svg>DroneForge</strong><span>All prices &amp; stock · 14 Dec 2026 · verify before buying</span></div></header>
+<div class="intro"><div><b>Dreamforge</b><p>Design a quad around your payload. Explore tradeoffs, then source the parts.</p></div><nav><a href="#mission">Mission</a><a href="#sheet">Simulation</a><a href="#fabricate">Fabrication</a><a href="#buy">Basket</a></nav></div><main>
 <aside>
 <form id="mission">
-<h2>Mission <button type="reset">Reset</button></h2>
+<h2>01 &nbsp; Mission <button type="reset">Reset</button></h2>
+<button type="button" id="example">Try the 500 g camera mission ↗</button>
+<label>Payload type<select name="cargo"><option>Camera</option><option>Sensor</option><option>Other cargo</option></select></label>
+
 <label>Prop class<select name="propClass"><option value="0">Any supported size</option><option value="3.5">3.5″ ducted</option><option value="4">4″</option><option value="5" selected>5″ / 5.1″</option><option value="7">7″</option></select></label>
 <div class="pair">
 <label>Cruise · min<input name="flightTime" type="number" min="1" max="60" step="any" value="6"></label>
@@ -17,13 +20,56 @@
 <label>Budget · USD<input name="budget" type="number" min="0.01" step=".01" value="500"></label>
 </div>
 <label>Battery preference<select name="cells"><option value="0">Any cell count</option><option value="4">Prefer 4S</option><option value="6">Prefer 6S</option></select></label>
+<div class="pair">
+<label>Route · km<input name="distance" type="number" min="0" max="500" step="any" value="0"></label>
+<label>Pace · km/h<input name="pace" type="number" min="1" max="350" value="35"></label>
+</div>
+<p>Total path including return. Distance ÷ pace sets a minimum cruise time. No radio range prediction.</p>
+<details><summary>Flight context &amp; video</summary>
+<label>Environment<select name="environment"><option>Open field</option><option>Wind exposure</option><option>Indoors</option></select></label>
+<label>Pilot experience<select name="skill"><option>Beginner</option><option>Experienced</option></select></label>
+<label>FPV system<select name="video"><option value="">Auto</option><option>analog</option><option>O4 Pro</option><option>Walksnail</option></select></label>
+</details>
+<h2>02 &nbsp; Airframe</h2>
+<label>Printer access<select name="printer"><option>None</option><option>Own printer</option><option>Print service</option></select></label>
+<label>Construction<select name="mode"><option value="commercial">Commercial kit</option><option value="hybrid">Hybrid · kit + mounts</option><option value="printed">Printed · open X</option></select></label>
+<p id="approach"></p>
+<details id="studio"><summary>Print studio · mm</summary>
+<p>Printed X only. Auto patterns follow the selected hardware.</p>
+<div class="pair">
+<label>Wheelbase<input name="wb" value="225" type="number" min="160" max="500"></label>
+<label>Arm width<input name="arm" value="18" type="number" min="10" max="36"></label>
+<label>Plate depth<input name="thick" value="5" type="number" min="2" max="12" step=".1"></label>
+<label>Motor pitch<select name="motor"><option value="0">Auto</option><option>12</option><option>16</option><option>19</option></select></label>
+<label>Stack pitch<select name="stack"><option value="0">Auto</option><option>20</option><option>25.5</option><option>30.5</option></select></label>
+</div>
+<p>Hybrid and printed accessories</p>
+<div class="pair">
+<label>Bay width<input name="bay" value="48" type="number" min="10" max="200"></label>
+<label>Bay length<input name="depth" value="55" type="number" min="10" max="250"></label>
+<label>Side height<input name="lip" value="8" type="number" min="2" max="50"></label>
+<label>Canopy rise<input name="roof" value="30" type="number" min="10" max="80"></label>
+<label>Wall<input name="wall" value="2" type="number" min="1" max="6" step=".1"></label>
+<label>Bed side<input name="bed" value="220" type="number" min="50" max="1000"></label>
+<label>Material<select name="material"><option>PETG</option><option>PLA</option><option>TPU</option><option>CF-nylon</option></select></label>
+<label>Density g/cm³<input name="density" type="number" value="1.25" min=".2" max="3" step=".01"></label>
+</div>
+<p>Replace the example density with your spool data. Solid volume assumes 100% fill.</p>
+</details>
+<h2>03 &nbsp; Priorities</h2>
+<label>Rank matches by<select name="rank"><option value="-1">Balanced</option><option value="0">Cheapest</option><option value="1">Longest flight</option><option value="2">Fastest</option><option value="3">Lightest</option></select></label>
+<a class="jump" href="#sheet">Review design ↓</a>
 </form>
-<section id="ranking"></section>
+<section id="ranking" aria-live="polite"></section>
 </aside>
 <article>
-<div id="sheet"></div>
+<div id="saved"></div><div id="sheet"></div>
 <section>
-<h2>Inspect an STL</h2>
+<details><summary>Browse all 107 catalog parts</summary>
+<label>Filter by brand, category or model<input id="filter" type="search"></label>
+<p>14 Dec 2026 · verify before buying. Live links unverified. Excluded offers remain visible.</p>
+<div id="products"></div></details></section>
+<section><h2>Inspect an STL</h2>
 <p>Check a flat frame locally. This measurement is independent of the shopping list and flight model.</p>
 <input id="file" aria-label="STL file" type="file" accept=".stl">
 <select id="units" aria-label="STL units"><option value="auto">Detect units</option><option>mm</option><option>cm</option><option>inch</option></select>
@@ -31,11 +77,12 @@
 </section>
 <p class="note">Sizing uses disc area, estimated drag and bench thrust. Search requires T/W ≥ 2.5, disk loading ≤ 35 kg/m² and a pack ≤ 52% of flying mass. Speed is weakly validated. Ranges reflect model assumptions only. No physical build or flight test.</p>
 </article></main>
-<script src="./mounts.js?v=4"></script>
-<script src="./stl-measure.js?v=3"></script>
+<script src="./mounts.js?v=3"></script>
+<script src="./stl-measure.js?v=2"></script>
 <script src="./parts.js?v=4"></script>
 <script src="./solver.js?v=6"></script>
-<script src="./frame-geometry.js?v=3"></script>
+<script src="./frame-geometry.js?v=3.1"></script>
 <script src="./planner.js?v=1"></script>
-<script src="./app.js?v=22"></script>
+<script src="./accessory.js"></script>
+<script src="./dream.js"></script><script src="./app.js?v=19.1"></script>
 </body></html>

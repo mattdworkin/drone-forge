@@ -8,6 +8,18 @@ let missionState, builds = [], selected, raw;
 const params = new URLSearchParams(location.search);
 for (const el of fields) if (params.has(el.name)) el.value = params.get(el.name);
 
+for (const field of fields) {
+  if (field.name !== "video") field.required = true;
+  const error = document.createElement("small");
+  error.id = field.name + "-error";
+  error.className = "field-error";
+  error.setAttribute("aria-live", "polite");
+  field.setAttribute("aria-describedby", error.id);
+  const label = field.closest("label");
+  field.setAttribute("aria-label", label.firstChild.textContent.trim());
+  label.append(error);
+}
+
 function update(index=0) {
   const input=Object.fromEntries(fields.map(el=>[el.name,
     el.type==="number"||["rank","cells","propClass","motor","stack"].includes(el.name)?Number(el.value):el.value]));
@@ -21,6 +33,14 @@ function update(index=0) {
     commercial:"Use the listed frame weight and price. Printed parts remain preview-only."
   }[input.mode]||"Choose a frame type.";
   if(modeChanged)$("studio").open=input.mode!=="commercial";
+  for (const field of fields) {
+    const error = $(field.name + "-error");
+    const message = field.validationMessage;
+    if (message === error.textContent) continue;
+    error.textContent = message;
+    field.setAttribute("aria-invalid", String(Boolean(message)));
+  }
+  if (invalid?.closest("details")) invalid.closest("details").open = true;
   builds = errors.length ? [] : results;
   const count = builds.filter(r=>r.fits).length;
   $("ranking").innerHTML = builds.length ? `
@@ -157,8 +177,8 @@ function select(index) {
   <button id="step">Download STEP</button> <button id="stl">Download STL</button><p id="status" role="status"></p></section>
   <section id="buy"><h2>Shopping list <span>${usd(r.cost)}</span></h2>
   <p>USD before tax and shipping. Stock and prices checked 14 Dec 2026. Verify before buying. All links unverified live. Check exact variants. Printing, fittings and ground equipment excluded.</p>
-  <div class="scroll"><table><thead><tr><th>Item / source</th><th>Stock</th><th>Mass each</th><th>Qty</th><th>Unit</th><th>Total</th></tr></thead><tbody>
-  ${groups.map(group=>`<tr><th colspan="6">${group.name} · ${usd(group.cents/100)}</th></tr>${group.lines.map(({part,product:p,qty,unit,total})=>`<tr><td><span>${part}</span><a href="${p.source_url}" target="_blank" rel="noopener">${p.name}</a></td><td>In<br>Unverified</td><td>${p.massG?p.massG+" g":"Unknown"}</td><td>${qty}</td><td>${usd(unit)}</td><td>${usd(total)}</td></tr>`).join("")}`).join("")}
+  <div class="scroll" tabindex="0" role="region" aria-label="Parts and prices"><table><thead><tr><th>Item / source</th><th>Stock</th><th>Mass each</th><th>Qty</th><th>Unit</th><th>Total</th></tr></thead><tbody>
+  ${groups.map(group=>`<tr><th colspan="6">${group.name} · ${usd(group.cents/100)}</th></tr>${group.lines.map(({part,product:p,qty,unit,total})=>`<tr><td><span>${part}</span><a href="${p.source_url}" target="_blank" rel="noopener">${p.name}</a></td><td data-field="Stock">In · Unverified</td><td data-field="Mass each">${p.massG?p.massG+" g":"Unknown"}</td><td data-field="Qty">${qty}</td><td data-field="Unit">${usd(unit)}</td><td data-field="Total">${usd(total)}</td></tr>`).join("")}`).join("")}
   </tbody></table></div>
   <p>AUW uses frame, four motors, one pack, payload and a combined ${c.dIn<4?68:187} g allowance for remaining installed items. Unknown weights need verification. Radio, goggles, charger and payload cost excluded.</p>
   <div class="actions"><button class="primary" id="csv">Download CSV</button><button id="copy">Copy list</button></div><p id="copied" role="status"></p></section>
@@ -200,7 +220,7 @@ function select(index) {
 }
 async function copy(value,node){
   try{await navigator.clipboard.writeText(value);node.textContent="Copied.";}
-  catch{const area=document.createElement("textarea");area.value=value;node.replaceChildren(area);area.select();}
+  catch{const area=document.createElement("textarea");area.setAttribute("aria-label","Copy manually");area.value=value;node.replaceChildren(area);area.select();}
 }
 
 function inspect(){
@@ -237,6 +257,15 @@ $("file").onchange=async e=>{
   catch(err){$("measurement").textContent=err.message;}
 };
 $("units").onchange=inspect;
+$("ranking").onkeydown = e => {
+  const button = e.target.closest("[data-index]");
+  if (!button) return;
+  const index = Number(button.dataset.index);
+  const next = {ArrowUp:index-1, ArrowDown:index+1, Home:0, End:builds.length-1}[e.key];
+  if (!Number.isInteger(next)) return;
+  e.preventDefault();
+  $("list").children[next]?.focus();
+};
 $("ranking").onclick=e=>{
   const button=e.target.closest("button");
   if(button) select(+button.dataset.index);
@@ -246,6 +275,7 @@ $("example").onclick=()=>{
   for(const [k,v] of Object.entries({cargo:"Camera",propClass:0,flightTime:15,topSpeed:50,payload:500,budget:400,printer:"Own printer",mode:"printed"}))
     form.elements[k].value=v;
   update();
+  $("sheet").focus({preventScroll:true});
   $("sheet").scrollIntoView?.();
 };
 form.oninput=()=>update();
@@ -277,8 +307,8 @@ function controls(r,options,margin,i){
     <p>Change one part to find the highest ranked eligible build using it. Other parts may change too.</p>
     <div class="pair">${Object.entries({B:"Battery",P:"Propeller",M:"Motor",S:"Stack",...(r.combo.F?{F:"Frame"}:{})}).map(([k,t])=>{
       const list=options(k),idx=list.indexOf(r.combo[k]);
-      return `<label>${t}<select data-swap="${k}">${list.map((p,j)=>`<option value="${j}" ${j===idx?"selected":""}>${p.name}</option>`).join("")}</select>
-      ${["B","P"].includes(k)?`<input aria-label="${t} option" type="range" data-swap="${k}" max="${list.length-1}" value="${idx}" ${list.length===1?"disabled":""}>`:""}</label>`;
+      return `<div><label>${t}<select data-swap="${k}">${list.map((p,j)=>`<option value="${j}" ${j===idx?"selected":""}>${p.name}</option>`).join("")}</select></label>
+      ${["B","P"].includes(k)?`<input aria-label="${t} option" type="range" data-swap="${k}" max="${list.length-1}" value="${idx}" ${list.length===1?"disabled":""}>`:""}</div>`;
     }).join("")}</div>
     <p id="changes" role="status"></p>
     <details><summary>Why these parts?</summary>
@@ -341,7 +371,7 @@ function showSaved(){
     if(!b)return null;
     return [j?`<a href="?${values}">Open ${j}</a>`:"Current",b.combo.F?.name||"Printed X",b.combo.F?(b.kit.grams?"Hybrid":"Commercial"):"Printed",b.combo.B.mah+" mAh",b.combo.P.name,input.payload+" g",usd(b.cost),number(b.estFlightMin)+" min",number(b.cfg.vmax)+" km/h",Math.round(b.bat.auwKg*1000)+" g"];
   }).filter(Boolean);
-  host.innerHTML=`<section><details open><summary>Compare · saved on this device (${list.length})</summary><div class="scroll"><table>${["Design","Frame","Construction","Pack","Prop","Payload","Basket","Cruise","Speed","Weight"].map((t,k)=>`<tr><th>${t}</th>${columns.map(c=>`<td>${c[k]}</td>`).join("")}</tr>`).join("")}</table></div><button id="clear">Clear saved builds</button></details></section>`;
+  host.innerHTML=`<section><details open><summary>Compare · saved on this device (${list.length})</summary><div class="scroll" tabindex="0" role="region" aria-label="Saved design comparison"><table>${["Design","Frame","Construction","Pack","Prop","Payload","Basket","Cruise","Speed","Weight"].map((t,k)=>`<tr><th>${t}</th>${columns.map(c=>`<td>${c[k]}</td>`).join("")}</tr>`).join("")}</table></div><button id="clear">Clear saved builds</button></details></section>`;
   $("clear").onclick=()=>{localStorage.removeItem("df1");showSaved();};
 }
 
@@ -375,6 +405,7 @@ function renderProducts(){
 $("products").onclick=e=>{
   if(e.target.dataset.use){
     select(+e.target.dataset.use);
-    $("sheet").scrollIntoView?.();
+    $("sheet").focus({preventScroll:true});
+  $("sheet").scrollIntoView?.();
   }
 };

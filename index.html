@@ -2,14 +2,14 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dreamforge · DroneForge quad planner</title>
-<link rel="stylesheet" href="./styles.css?v=12.2">
+<link rel="stylesheet" href="./styles.css?v=12.3">
 </head><body>
-<header><div><strong><svg viewBox="0 0 40 40" width="32" stroke="#ff7845" stroke-width="4" fill="none" aria-hidden="true"><path d="M11 11L29 29M11 29L29 11"/><circle cx="9" cy="9" r="6"/><circle cx="31" cy="9" r="6"/><circle cx="31" cy="31" r="6"/><circle cx="9" cy="31" r="6"/></svg>DroneForge</strong><span>All prices &amp; stock · 14 Dec 2026 · verify before buying</span></div></header>
-<div class="intro"><div><b>Dreamforge</b><p>Design a quad around your payload. Explore tradeoffs, then source the parts.</p></div><nav><a href="#mission">Mission</a><a href="#sheet">Simulation</a><a href="#fabricate">Fabrication</a><a href="#buy">Basket</a></nav></div><main>
+<header><div><strong><svg viewBox="0 0 40 40" width="32" height="32" stroke="#ff7845" stroke-width="4" fill="none" aria-hidden="true"><path d="M11 11L29 29M11 29L29 11"/><circle cx="9" cy="9" r="6"/><circle cx="31" cy="9" r="6"/><circle cx="31" cy="31" r="6"/><circle cx="9" cy="31" r="6"/></svg>DroneForge</strong><span>All prices &amp; stock · 14 Dec 2026 · verify before buying</span></div></header>
+<div class="intro"><div><b>Dreamforge</b><p>Design a quad around your payload. Explore tradeoffs, then source the parts.</p></div><nav aria-label="Planner sections"><a href="#mission">Mission</a><a href="#sheet">Simulation</a><a href="#fabricate">Fabrication</a><a href="#buy">Basket</a></nav></div><main>
 <aside>
-<form id="mission">
+<form id="mission" aria-label="Mission settings">
 <h2>01 &nbsp; Mission <button type="reset">Reset</button></h2>
-<button type="button" id="example">Try the 500 g camera mission ↗</button>
+<button type="button" id="example">Try the 500 g camera mission <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 15 15 5M5 5h10v10"/></svg></button>
 <label>Payload type<select name="cargo"><option>Camera</option><option>Sensor</option><option>Other cargo</option></select></label>
 
 <label>Prop class<select name="propClass"><option value="0">Any supported size</option><option value="3.5">3.5″ ducted</option><option value="4">4″</option><option value="5" selected>5″ / 5.1″</option><option value="7">7″</option></select></label>
@@ -58,7 +58,7 @@
 </details>
 <h2>03 &nbsp; Priorities</h2>
 <label>Rank matches by<select name="rank"><option value="-1">Balanced</option><option value="0">Cheapest</option><option value="1">Longest flight</option><option value="2">Fastest</option><option value="3">Lightest</option></select></label>
-<a class="jump" href="#sheet">Review design ↓</a>
+<a class="jump" href="#sheet">Review design <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 3v14M4 11l6 6 6-6"/></svg></a>
 </form>
 <section id="ranking" aria-live="polite"></section>
 </aside>
@@ -68,9 +68,10 @@
 <small id="mode-label"></small>
 <div id="cards" aria-live="polite"></div>
 <div class="actions" id="ideas"><button>Compare builds</button><button>Show BOM</button><button>What if I change payload?</button><button>Why this build?</button></div>
-<form id="ask"><input required maxlength="400" aria-label="Ask Dreamforge" placeholder="Ask about this build…" autocomplete="off"><button>Ask</button></form>
+<label for="question">Ask Dreamforge</label>
+<form id="ask"><input id="question" required maxlength="400" aria-label="Ask Dreamforge" placeholder="Ask about this build…" autocomplete="off"><button>Ask</button></form>
 </section>
-<div id="saved"></div><div id="sheet"></div>
+<div id="saved"></div><div id="sheet" tabindex="-1" role="region" aria-label="Simulation results"></div>
 <section>
 <details><summary>Browse all 107 catalog parts</summary>
 <label>Filter by brand, category or model<input id="filter" type="search"></label>
@@ -78,9 +79,9 @@
 <div id="products"></div></details></section>
 <section><h2>Inspect an STL</h2>
 <p>Check a flat frame locally. This measurement is independent of the shopping list and flight model.</p>
-<input id="file" aria-label="STL file" type="file" accept=".stl">
-<select id="units" aria-label="STL units"><option value="auto">Detect units</option><option>mm</option><option>cm</option><option>inch</option></select>
-<p id="measurement" role="status"></p><canvas width="800" height="420" hidden></canvas>
+<label for="file">STL file</label><input id="file" aria-label="STL file" type="file" accept=".stl">
+<label for="units">STL units</label><select id="units" aria-label="STL units"><option value="auto">Detect units</option><option>mm</option><option>cm</option><option>inch</option></select>
+<p id="measurement" role="status"></p><canvas aria-label="STL projection" role="img" width="800" height="420" hidden></canvas>
 </section>
 <p class="note">Sizing uses disc area, estimated drag and bench thrust. Search requires T/W ≥ 2.5, disk loading ≤ 35 kg/m² and a pack ≤ 52% of flying mass. Speed is weakly validated. Ranges reflect model assumptions only. No physical build or flight test.</p>
 </article></main>
@@ -91,6 +92,6 @@
 <script src="./frame-geometry.js?v=3.1"></script>
 <script src="./planner.js?v=1"></script>
 <script src="./accessory.js"></script>
-<script src="./dream.js"></script><script src="./app.js?v=19.2"></script>
+<script src="./dream.js"></script><script src="./app.js?v=19.3"></script>
 <script src="./design.js"></script><script src="./openui.js"></script><script src="./panel.js"></script>
 </body></html>

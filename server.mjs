@@ -6,7 +6,7 @@ createServer(async(req,res)=>{
   if(!["127.0.0.1","localhost"].includes(req.headers.host?.split(":")[0])){res.writeHead(403);return res.end()}
   const path=req.url.split("?")[0].replace(/^\/(drone-forge\/)?/,"")||"index.html";
   if(path==="api/design") return handler(req,res);
-  if(/^[a-z-]+\.(html|css|js)$/.test(path)){
+  if(/^[a-z0-9][a-z0-9-]*(\.[a-z0-9-]+)*\.(html|css|js)$/.test(path)){
     try{
       const bytes=await readFile(new URL(path,import.meta.url));
       res.setHeader("Content-Type",({"js":"text/javascript","css":"text/css","html":"text/html"})[path.split(".").pop()]+"; charset=utf-8");

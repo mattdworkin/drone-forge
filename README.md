@@ -64,3 +64,30 @@ node verify-step.mjs /tmp/df-occt/node_modules
 The 81 tests include ranking, envelope, catalog, calibration, mesh and geometry regressions. The separate OpenCascade check exports and re-imports 3.5″, 5.1″ and 7.5″ fixtures and checks solid volume, plate heights, through holes, material rings and arm tips.
 
 For optional desktop and mobile captures, run `node verify-ui.cjs ~/workspace/droneforge-ui-review` with Playwright available to Node and Chromium installed. The script routes the subdirectory to local files. Set CHROMIUM_PATH for a custom binary.
+
+### Dreamforge design assistant
+
+Use Node 24 from this directory.
+
+```sh
+OPENUI_TELEMETRY_DISABLED=1 npm install
+npm run build
+npm test
+npm start
+```
+
+Open http://127.0.0.1:4173/drone-forge/ or the server root. The build replaces
+the native preview stub in openui.js with a local Lang Core bundle. Rebuild
+after changing library.mjs or design.js. Static hosting needs the generated
+file for OpenUI, but requires no API server for deterministic local cards.
+
+For conversational routing, export OPENAI_API_KEY in the server shell before
+starting Node. OPENAI_MODEL defaults to gpt-4.1-mini. Never put credentials in
+site files. The server sends the question, up to three previous turns and a
+selection summary to OpenAI. Without a key, shortcuts and keyword matches
+choose cards locally. A new selection clears context. The payload slider
+previews a fresh search before applying it.
+
+api/design.mjs exports a Node request/response handler. Mount at api/design
+relative to the page, with streaming enabled. The development server is for
+loopback only. Add access controls and usage limits before exposing a paid endpoint.

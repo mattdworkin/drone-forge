@@ -35,6 +35,7 @@ function update(index=0) {
     : "<h2>No results</h2>";
   if (!builds.length) {
     selected = null;
+    window.dispatchEvent(new Event("forgechange"));
     renderProducts();
     $("saved").replaceChildren();
     $("sheet").innerHTML="<section><h2>Mission unavailable</h2><p class='warn'></p></section>";
@@ -81,6 +82,7 @@ function drawing(p,diameter,B,kit) {
 
 function select(index) {
   const r = selected = builds[index];
+  window.dispatchEvent(new Event("forgechange"));
   const query = new URLSearchParams(new FormData(form));
   query.set("build",index);
   history.replaceState(null,"","?"+query);

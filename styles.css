@@ -76,3 +76,15 @@ html{scroll-padding-top:90px}
 #example{color:#146659;margin-top:10px;font-size:12px}
 #saved td{white-space:normal;min-width:145px}
 #saved th:first-child{min-width:90px}
+#design{border-top:4px solid #177a69;overflow-wrap:anywhere}
+#design small{color:#496675;font-size:13px;letter-spacing:0}
+#design h2{margin-bottom:0}
+#cards{margin:16px 0;display:grid;gap:8px}
+#cards>div{background:#f1f7f6;border-radius:9px;padding:14px}
+#cards p{margin:5px 0}
+#cards .turn{text-align:right;color:#496675}
+#ask{display:flex;gap:8px;border:none;padding:0;margin:12px 0 0}
+#ask input{flex:1;min-width:0}
+#ask button{background:#176e60;color:white;padding:8px 18px}
+#ideas button{border-radius:20px;font-size:12px}
+#cards input{width:100%;accent-color:#177a69}

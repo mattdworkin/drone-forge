@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dreamforge · DroneForge quad planner</title>
-<link rel="stylesheet" href="./styles.css?v=12.1">
+<link rel="stylesheet" href="./styles.css?v=12.2">
 </head><body>
 <header><div><strong><svg viewBox="0 0 40 40" width="32" stroke="#ff7845" stroke-width="4" fill="none" aria-hidden="true"><path d="M11 11L29 29M11 29L29 11"/><circle cx="9" cy="9" r="6"/><circle cx="31" cy="9" r="6"/><circle cx="31" cy="31" r="6"/><circle cx="9" cy="31" r="6"/></svg>DroneForge</strong><span>All prices &amp; stock · 14 Dec 2026 · verify before buying</span></div></header>
 <div class="intro"><div><b>Dreamforge</b><p>Design a quad around your payload. Explore tradeoffs, then source the parts.</p></div><nav><a href="#mission">Mission</a><a href="#sheet">Simulation</a><a href="#fabricate">Fabrication</a><a href="#buy">Basket</a></nav></div><main>
@@ -63,6 +63,13 @@
 <section id="ranking" aria-live="polite"></section>
 </aside>
 <article>
+<section id="design" hidden>
+<h2>Dreamforge <small>Design assistant</small></h2>
+<small id="mode-label"></small>
+<div id="cards" aria-live="polite"></div>
+<div class="actions" id="ideas"><button>Compare builds</button><button>Show BOM</button><button>What if I change payload?</button><button>Why this build?</button></div>
+<form id="ask"><input required maxlength="400" aria-label="Ask Dreamforge" placeholder="Ask about this build…" autocomplete="off"><button>Ask</button></form>
+</section>
 <div id="saved"></div><div id="sheet"></div>
 <section>
 <details><summary>Browse all 107 catalog parts</summary>
@@ -84,5 +91,6 @@
 <script src="./frame-geometry.js?v=3.1"></script>
 <script src="./planner.js?v=1"></script>
 <script src="./accessory.js"></script>
-<script src="./dream.js"></script><script src="./app.js?v=19.1"></script>
+<script src="./dream.js"></script><script src="./app.js?v=19.2"></script>
+<script src="./design.js"></script><script src="./openui.js"></script><script src="./panel.js"></script>
 </body></html>

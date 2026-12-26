@@ -1,0 +1,10 @@
+{
+  "name":"droneforge","private":true,
+  "scripts":{
+    "build":"esbuild library.mjs --bundle --platform=browser --format=iife --global-name=ForgeUI --minify --outfile=openui.js",
+    "start":"node server.mjs",
+    "test":"node --test --test-isolation=none *.test.js design.test.mjs check-openui.mjs"
+  },
+  "dependencies":{"@openuidev/lang-core":"1.4.2","zod":"^4.0.0"},
+  "devDependencies":{"esbuild":"^0.27.0"}
+}
